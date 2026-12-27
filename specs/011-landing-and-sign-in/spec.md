@@ -1,0 +1,183 @@
+# Feature Specification: Landing Page and Sign-In Dialogs
+
+**Feature Branch**: `feature/011-landing-and-sign-in`
+
+**Created**: 2026-12-27
+
+**Status**: Draft
+
+**Input**: User description: "I want the three pages restaurants, sign in and register to be changed. I want a landing page similar to the Zomato landing page. Don't worry if the backend is not ready for something, just build the Angular page for now. When I click sign in or register, the URL changes, which is not acceptable."
+
+## User Scenarios & Testing _(mandatory)_
+
+"Visitor" means anyone browsing, signed in or not. "Customer" means someone signed in who can order.
+
+### User Story 1 - Find a restaurant on an inviting landing page (Priority: P1)
+
+A visitor opens Methi and sees a page about food instead of a plain list: a search box, a row of cuisine pictures, filters and restaurant cards with pictures. They narrow the restaurants down until they find one they like.
+
+**Why this priority**: It is the first page every visitor sees, and it is useful without any change to signing in.
+
+**Independent Test**: Open the landing page in a city, then use the search, a cuisine picture and each filter in turn. Check that the right restaurants remain each time.
+
+**Acceptance Scenarios**:
+
+1. **Given** a visitor who opens Methi's home address, **When** the page has loaded, **Then** they see the header, the row "Inspiration for your first order", the filters and the restaurants of their city
+2. **Given** the restaurants of a city, **When** the visitor types part of a restaurant's name or cuisine in the search box, **Then** only the restaurants that match remain
+3. **Given** the row of cuisine pictures, **When** the visitor chooses one, **Then** only restaurants of that cuisine remain, and the cuisine filter shows the choice
+4. **Given** the "Open now" filter is on, **When** the visitor also chooses a cuisine, **Then** only restaurants that match both remain
+5. **Given** a search and filters that match nothing, **When** the list is shown, **Then** the visitor is told so and can clear them in one action
+6. **Given** a search or filters, **When** the visitor opens a restaurant and goes back, **Then** the search and filters are as they left them
+7. **Given** a phone, **When** the visitor opens the page, **Then** everything can be reached without scrolling the page sideways
+
+---
+
+### User Story 2 - Log in without leaving the page (Priority: P2)
+
+A visitor chooses "Log in" and a dialog opens over the page they are on. The page's address does not change.
+
+**Why this priority**: Being sent to another address with another look feels like leaving Methi. Existing customers sign in far more often than new ones register.
+
+**Independent Test**: Open the dialog from a restaurant's page, log in with simulated answers, and check that the address stayed the same throughout.
+
+**Acceptance Scenarios**:
+
+1. **Given** a visitor on any page, **When** they choose "Log in", **Then** a dialog asks for their email address and password, and the page's address stays the same
+2. **Given** correct details, **When** they submit them, **Then** the dialog closes, they are on the same page and the header shows their name
+3. **Given** wrong details, **When** they submit them, **Then** the dialog stays open with a message that does not say whether the account exists, and the email address is kept
+4. **Given** the open dialog, **When** they close it, **Then** they are back on the page as they left it, and the entered details are gone
+5. **Given** the log in dialog, **When** they choose "Create account", **Then** the sign up dialog takes its place
+
+---
+
+### User Story 3 - Sign up without leaving the page (Priority: P3)
+
+A new visitor chooses "Sign up", fills in a dialog and is signed in as a customer, still on the same page.
+
+**Why this priority**: It completes the change, but the first two stories are useful without it.
+
+**Independent Test**: Sign up with simulated answers for success, an email address in use and a refused password. Check the messages and that the address stayed the same.
+
+**Acceptance Scenarios**:
+
+1. **Given** a visitor on any page, **When** they choose "Sign up", **Then** a dialog asks for their first name, last name, email address and password, shows the password rules, and the page's address stays the same
+2. **Given** acceptable details, **When** they submit them, **Then** the dialog closes and they are signed in on the same page
+3. **Given** a missing or invalid value, **When** they submit the form, **Then** each problem is shown beside its field and nothing is sent
+4. **Given** an email address that already has an account, **When** they submit it, **Then** they are told so and can go to "Log in" with the address filled in
+
+---
+
+### User Story 4 - Asked to log in only when it is needed (Priority: P4)
+
+A visitor who does something that needs an account gets the same dialog, and afterwards continues where they were.
+
+**Why this priority**: Without it, some paths would still leave the page. It builds on the log in dialog.
+
+**Independent Test**: While signed out, open the orders page by its link and log in. Then let a session end during checkout, log in again and check that the typed address is still there.
+
+**Acceptance Scenarios**:
+
+1. **Given** a visitor who is not signed in, **When** they open a protected page by its link, **Then** the log in dialog opens over the landing page, and after logging in they see the page they asked for
+2. **Given** that dialog, **When** they close it without logging in, **Then** they stay on the landing page and nothing of the protected page was shown
+3. **Given** a visitor who is not signed in, **When** they add an item to the basket, **Then** the dialog opens, and after logging in they are still on the restaurant's page
+4. **Given** a customer filling in checkout, **When** their session has ended and they place the order, **Then** the dialog opens over checkout, and after logging in what they typed is still there and the order has not been sent by itself
+5. **Given** a signed-in user without the needed role, **When** they open a protected page, **Then** they are told they have no access, as today, and no dialog opens
+
+---
+
+### Edge Cases
+
+- **No city chosen yet**: the visitor is asked for one, as in spec 010. The search and filters have nothing to work on until then.
+- **Another city is chosen**: the search and filters are cleared, because the new city may not have that cuisine.
+- **A cuisine without its own picture**: the restaurant card shows a general food picture.
+- **A picture cannot be loaded**: the restaurant's name and details stay readable and the layout does not jump.
+- **Restaurants cannot be loaded**: the page says so and offers to try again. The header still works.
+- **Submitting twice**: a second click while the first is being answered does nothing.
+- **Too many wrong passwords**: the visitor is asked to try later, without being told whether the account exists.
+- **Signing in is unavailable**: the dialog says so and offers to try again. Browsing still works.
+- **Several requests are refused at once**: only one dialog opens.
+- **Another account logs in after a session ended**: details typed by the previous customer are not shown to them.
+- **Back button with a dialog open**: the dialog closes with the page it belongs to, and does not stay open over another page.
+
+## Requirements _(mandatory)_
+
+### Functional Requirements
+
+**Landing page**
+
+- **FR-001**: Methi's home address MUST lead to the landing page, which replaces the current restaurants page. Existing links to the restaurants page MUST keep working
+- **FR-002**: The header MUST show the logo, the city choice from spec 010 and the search box, and "Log in" and "Sign up" for visitors who are not signed in. Signed-in users MUST keep the links they have today
+- **FR-003**: The page MUST show a row of round cuisine pictures under "Inspiration for your first order". Choosing one MUST filter the restaurants by that cuisine. Only cuisines available in the chosen city MUST be shown
+- **FR-004**: Visitors MUST be able to search the chosen city's restaurants by name and cuisine, ignoring letter case
+- **FR-005**: Visitors MUST be able to filter by cuisine and by "Open now", and to clear all filters at once
+- **FR-006**: The search and filters MUST apply together, and to all restaurants of the chosen city, not only those currently on the screen
+- **FR-007**: Each restaurant MUST be shown as a card with a picture that suits its cuisine, its name, its cuisine and whether it is open
+- **FR-008**: The page MUST NOT show controls for things Methi cannot do yet
+- **FR-009**: The page MUST use Methi's own name, logo and colours. Zomato's logo, pictures, icons and text MUST NOT be used, and every picture MUST have a licence that allows its use, with its source recorded
+
+**Dialogs**
+
+- **FR-010**: Logging in and signing up MUST each happen in a dialog over the current page, without changing the page's address or loading another page
+- **FR-011**: The log in dialog MUST ask for an email address and password. The sign up dialog MUST ask for first name, last name, email address and password, and show the existing password rules: at least 12 characters, and not the email address
+- **FR-012**: Visitors MUST be able to show and hide the password, and to switch between the two dialogs, keeping the email address
+- **FR-013**: The dialogs MUST have clear messages for missing or invalid values, wrong details, an email address in use, a refused password, too many attempts and signing in being unavailable
+- **FR-014**: Passwords MUST NOT be stored in the browser by Methi, put in an address or recorded in a log, and MUST be cleared when the dialog closes
+- **FR-015**: Password managers MUST be able to recognise and fill in the fields
+
+**When logging in is needed**
+
+- **FR-016**: Everywhere the app sends visitors to sign in today, it MUST open the log in dialog instead, and continue to the page they asked for afterwards
+- **FR-017**: When a session ends, the dialog MUST open over the current page, and what the customer typed there MUST be kept if the same customer logs in again
+- **FR-018**: After logging in, an action that failed MUST NOT be repeated by itself. The customer decides
+
+**Before the server is ready**
+
+- **FR-019**: What the dialogs send and which answers they expect MUST be written down as a contract before they are built
+- **FR-020**: Until the server supports that contract, the dialogs MUST work with simulated answers during development only. The simulation MUST NOT be part of what the running system serves
+- **FR-021**: Until then, the running system MUST keep today's way of signing in and registering, so that basket, checkout and orders keep working. One setting MUST switch it to the dialogs
+
+**Quality**
+
+- **FR-022**: The landing page and both dialogs MUST work with the keyboard alone and with a screen reader. Opening a dialog MUST move the focus into it, and closing it MUST return the focus
+- **FR-023**: Screen readers MUST hear how many restaurants remain after a search or filter
+- **FR-024**: The landing page and dialogs MUST be readable and complete in light and dark mode, and on screens from 360 pixels wide
+
+### Key Entities
+
+- **Restaurant**: As today: name, cuisine, whether it is open, and its city. It has no picture of its own.
+- **Cuisine picture**: A picture for one cuisine, delivered with the app and used in the row and on the cards.
+- **Dialog result**: What came of logging in or signing up: success, wrong details, email address in use, refused password, too many attempts or unavailable.
+
+### Out of Scope
+
+- The server side of the dialogs, planned as spec 012: logging in, signing up and signing out without leaving the page, and the update of ADR-002 that this needs
+- Signing out, which keeps working as today
+- Signing in with a mobile number and one-time password, or with Google or another provider
+- Dining out and nightlife, because Methi only delivers
+- Searching for dishes, and a "Pure Veg" filter, because the list of restaurants does not have that information
+- Pictures uploaded by restaurants, ratings, prices for two, delivery times and offers
+- Resetting a password
+- Admin, driver and staff pages
+
+## Success Criteria _(mandatory)_
+
+### Measurable Outcomes
+
+- **SC-001**: With a city already chosen, a visitor reaches the menu of an open restaurant of a given cuisine in at most 3 actions from the landing page
+- **SC-002**: With the dialogs switched on, the page's address stays the same in 100% of the tested ways to open, submit and close them, apart from moving on to a protected page the visitor asked for
+- **SC-003**: For every sample city and cuisine, the search and filters show all matching restaurants and no others
+- **SC-004**: On the local environment, the list changes within 0.5 seconds of a search or filter, and 95% of landing page visits show the restaurants within 2 seconds
+- **SC-005**: No typed checkout details are lost when a session ends and the same customer logs in again
+- **SC-006**: Automated accessibility checks find no violations on the landing page and both dialogs, in each of their states, in light and dark mode
+- **SC-007**: In the running system, all existing sign-in, basket, checkout and order tests pass, apart from changes for the new layout and wording
+
+## Assumptions
+
+- **Similar, not the same**: the page follows the structure of the Zomato page the user showed (header with city and search, row of pictures, filters, cards), in Methi's own look.
+- **Passwords pass through Methi**: the user accepted on 2026-12-27 that the dialogs mean the app and gateway handle passwords. ADR-002 keeps passwords with the identity provider, so it must be changed before spec 012 is built. This feature sends no password to the server in the running system.
+- **Replaces part of spec 003**: FR-020a there, which keeps the identity tool's own pages, stops applying once the dialogs are switched on.
+- **Dependency on spec 010**: the city choice is built first. This feature moves it into the header and keeps its rules, including asking a first-time visitor for a city and keeping the city in the page's address. Only signing in and up must leave the address alone.
+- **Number of restaurants**: few enough in one city (4 or 5 in the sample data, 50 at most) to search and filter in the browser. A larger city needs a search on the server.
+- **Names**: first and last name are separate fields, unlike Zomato's single one, because accounts already hold them separately.
+- **Language**: the app is in English only.
+- **Numbering**: 009 is reserved for payment webhooks and reconciliation, and 010 is the city picker.
