@@ -6,7 +6,7 @@ Browse restaurants and read their menus, without signing in.
 
 | Route              | Component               | Shows                                                                  |
 | ------------------ | ----------------------- | ---------------------------------------------------------------------- |
-| `/restaurants`     | `RestaurantsPage`       | One city's restaurants, 20 a page, open ones first; `?cityId=…&page=2` |
+| `/`                | `RestaurantsPage`       | One city's restaurants, 20 a page, open ones first; `?cityId=…&page=2` |
 | `/restaurants/:id` | `RestaurantDetailsPage` | Address, opening hours and menu of one restaurant                      |
 
 The city is part of the address, so it can be shared and Back works. `ChosenCity` remembers the last one in

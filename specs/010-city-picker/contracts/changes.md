@@ -38,6 +38,6 @@ them. 008 merges first. If this feature has to go first, 008 moves on to 0.11.0 
 
 | Address | Shows |
 |---|---|
-| `/restaurants` | The remembered city, or the question which city |
-| `/restaurants?cityId={id}` | The first page of the city |
-| `/restaurants?cityId={id}&page={n}` | That page of the city |
+| `/` | The remembered city, or the question which city |
+| `/?cityId={id}` | The first page of the city |
+| `/?cityId={id}&page={n}` | That page of the city |

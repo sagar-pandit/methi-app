@@ -94,7 +94,7 @@ describe('RestaurantsPage', () => {
       select().value = chennai.id;
       select().dispatchEvent(new Event('change'));
 
-      expect(navigate).toHaveBeenCalledWith(['/restaurants'], {
+      expect(navigate).toHaveBeenCalledWith(['/'], {
         queryParams: { cityId: chennai.id },
       });
     });
@@ -189,7 +189,7 @@ describe('RestaurantsPage', () => {
 
         await openWithCities(undefined, page);
 
-        expect(navigate).toHaveBeenCalledExactlyOnceWith(['/restaurants'], {
+        expect(navigate).toHaveBeenCalledExactlyOnceWith(['/'], {
           queryParams: { cityId: pune.id },
           replaceUrl: true,
         });
@@ -258,7 +258,7 @@ describe('RestaurantsPage', () => {
 
       button(label).click();
 
-      expect(navigate).toHaveBeenCalledWith(['/restaurants'], {
+      expect(navigate).toHaveBeenCalledWith(['/'], {
         queryParams: { cityId: pune.id, page: to },
       });
     });
@@ -275,7 +275,7 @@ describe('RestaurantsPage', () => {
       await show(listing({ items: [], page: 9 }), '9');
 
       expect(element.textContent).toContain('There are no restaurants on this page.');
-      expect(element.querySelector('a')?.getAttribute('href')).toBe('/restaurants?cityId=c2');
+      expect(element.querySelector('a')?.getAttribute('href')).toBe('/?cityId=c2');
     });
 
     it('shows the list after trying again, without asking for the cities again', async () => {
@@ -300,7 +300,7 @@ describe('RestaurantsPage', () => {
       await settle();
 
       expect(element.textContent).toContain('Not found');
-      expect(element.querySelector('a')?.getAttribute('href')).toBe('/restaurants');
+      expect(element.querySelector('a')?.getAttribute('href')).toBe('/');
     });
 
     it('tries again by itself after too many requests', async () => {

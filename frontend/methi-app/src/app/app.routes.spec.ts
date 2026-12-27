@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { SessionService } from './core/auth/session.service';
@@ -37,6 +37,12 @@ describe('routes', () => {
     const harness = await RouterTestingHarness.create(url);
 
     expect(harness.routeNativeElement?.querySelector('h2')?.textContent).toBe(heading);
+  });
+
+  it('takes old links to the restaurants home, with their city and page', async () => {
+    await RouterTestingHarness.create('/restaurants?cityId=c2&page=2');
+
+    expect(TestBed.inject(Router).url).toBe('/?cityId=c2&page=2');
   });
 
   it('sends a visitor from the account page to sign in', async () => {

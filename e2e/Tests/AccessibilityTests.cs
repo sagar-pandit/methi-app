@@ -17,7 +17,7 @@ public partial class AccessibilityTests : IAsyncLifetime
 {
     private const string BaseUrl = LocalStack.DevServer;
     private const string Api = "**/api/**";
-    private const string CityPath = "restaurants?cityId=c2";
+    private const string CityPath = "?cityId=c2";
     private const string RestaurantPath = "restaurants/10000000-0000-0000-0000-000000000001";
 
     private static readonly AxeRunOptions WcagRules = new()
@@ -108,8 +108,8 @@ public partial class AccessibilityTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("restaurants", 200, "list", "Choose a city to see its restaurants.")]
-    [InlineData("restaurants?cityId=nonsense", 200, "list", "City not found. Choose another city.")]
+    [InlineData("", 200, "list", "Choose a city to see its restaurants.")]
+    [InlineData("?cityId=nonsense", 200, "list", "City not found. Choose another city.")]
     [InlineData(CityPath, 200, "list", "Page 1 of 3")]
     [InlineData(CityPath, 200, "no restaurants", "There are no restaurants in Pune yet. Choose another city.")]
     [InlineData($"{CityPath}&page=999", 200, "past the end", "There are no restaurants on this page.")]
@@ -135,10 +135,43 @@ public partial class AccessibilityTests : IAsyncLifetime
     {
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.RouteAsync(Api, route => AnswerAsync(route, 500, new { }));
-        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await page.GotoAsync($"{BaseUrl}/");
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Try again" })).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);
+    }
+
+    // The browser draws the open list outside the page, where axe does not look.
+    [Theory]
+    [InlineData(ColorScheme.Light)]
+    [InlineData(ColorScheme.Dark)]
+    public async Task The_names_in_the_list_of_cities_can_be_read(ColorScheme scheme)
+    {
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await page.EmulateMediaAsync(new() { ColorScheme = scheme });
+        await FakeCitiesAsync(page);
+        await page.GotoAsync(BaseUrl);
+
+        var contrast = await page.GetByLabel("City").Locator("option").Last.EvaluateAsync<double>(
+            """
+            option => {
+              const canvas = document.createElement('canvas').getContext('2d');
+              const luminance = color => {
+                canvas.fillStyle = color;
+                canvas.fillRect(0, 0, 1, 1);
+                const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data]
+                  .map(part => part / 255)
+                  .map(part => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+              };
+              const style = getComputedStyle(option);
+              const [dark, light] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => a - b);
+              return (light + 0.05) / (dark + 0.05);
+            }
+            """);
+
+        // WCAG 2.2 AA, 1.4.3.
+        Assert.True(contrast >= 4.5, $"The contrast is {contrast:F1}.");
     }
 
     [Fact]
@@ -147,7 +180,7 @@ public partial class AccessibilityTests : IAsyncLifetime
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
         await FakeCitiesAsync(page);
-        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await page.GotoAsync($"{BaseUrl}/");
 
         await page.TypeWithKeyboardAsync("select", "Pune");
 
@@ -163,7 +196,7 @@ public partial class AccessibilityTests : IAsyncLifetime
         var page = await LocalStack.OpenPageAsync(_browser);
         // No answer, so the page keeps loading.
         await page.RouteAsync(Api, _ => Task.CompletedTask);
-        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await page.GotoAsync($"{BaseUrl}/");
         await Expect(page.GetByRole(AriaRole.Progressbar, new() { Name = "Loading" })).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);

@@ -73,7 +73,7 @@ docs/architecture/flows/02-browse-restaurants.md, README.md
 ```
 
 **Structure Decision**: The existing feature folders. The choice of city stays in `restaurants/`, because
-no other page needs it: links to `/restaurants` without a city are completed there.
+no other page needs it: links to `/` without a city are completed there.
 
 ## Order of work
 

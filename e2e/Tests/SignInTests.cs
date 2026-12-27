@@ -33,11 +33,11 @@ public class SignInTests : IAsyncLifetime
     public async Task A_visitor_signs_in_and_returns_to_the_page_they_were_on()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants?page=2");
+        await page.GotoAsync($"{Gateway}/?page=2");
 
         await LocalStack.SignInFromTheHeaderAsync(page, Customer);
 
-        await Expect(page).ToHaveURLAsync($"{Gateway}/restaurants?page=2");
+        await Expect(page).ToHaveURLAsync($"{Gateway}/?page=2");
         await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Asha Rao" })).ToBeVisibleAsync();
     }
 
@@ -45,7 +45,7 @@ public class SignInTests : IAsyncLifetime
     public async Task Wrong_details_stay_on_the_sign_in_page_without_saying_whether_the_account_exists()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants");
+        await page.GotoAsync($"{Gateway}/");
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true }).ClickAsync();
 
         await LocalStack.FillSignInAsync(page, "nobody@methi.local", "Not-The-Password-1");
@@ -75,11 +75,11 @@ public class SignInTests : IAsyncLifetime
     public async Task After_signing_out_the_account_page_asks_for_the_details_again()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants");
+        await page.GotoAsync($"{Gateway}/");
         await LocalStack.SignInFromTheHeaderAsync(page, Customer);
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
-        await Expect(page).ToHaveURLAsync($"{Gateway}/restaurants");
+        await Expect(page).ToHaveURLAsync($"{Gateway}/");
         await page.GotoAsync($"{Gateway}/profile");
 
         await Expect(page.Locator("#password")).ToBeVisibleAsync();
@@ -90,9 +90,9 @@ public class SignInTests : IAsyncLifetime
     {
         var page = await LocalStack.OpenPageAsync(_browser);
 
-        var response = await page.GotoAsync("http://localhost:5000/restaurants");
+        var response = await page.GotoAsync("http://localhost:5000/");
 
-        await Expect(page).ToHaveURLAsync($"{Gateway}/restaurants");
+        await Expect(page).ToHaveURLAsync($"{Gateway}/");
         Assert.Equal(308, (await response!.Request.RedirectedFrom!.ResponseAsync())!.Status);
     }
 
@@ -100,7 +100,7 @@ public class SignInTests : IAsyncLifetime
     public async Task Signing_in_and_out_works_with_the_keyboard_alone()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants");
+        await page.GotoAsync($"{Gateway}/");
 
         await page.PressWithKeyboardAsync("Sign in");
         await page.TypeWithKeyboardAsync("#username", Customer);

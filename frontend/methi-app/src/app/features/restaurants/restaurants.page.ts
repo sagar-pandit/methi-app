@@ -16,7 +16,7 @@ import { City, RestaurantPage } from './restaurant.models';
   styleUrl: './restaurants.page.scss',
 })
 export class RestaurantsPage {
-  /** The city and page number from the address, such as `/restaurants?cityId=…&page=2`. */
+  /** The city and page number from the address, such as `/?cityId=…&page=2`. */
   readonly cityId = input<string>();
   readonly page = input<string>();
 
@@ -73,14 +73,14 @@ export class RestaurantsPage {
   }
 
   protected choose(cityId: string): void {
-    void this.router.navigate(['/restaurants'], { queryParams: { cityId } });
+    void this.router.navigate(['/'], { queryParams: { cityId } });
   }
 
   protected goTo(page: number): void {
     // The buttons go away while the next page loads, which would lose the keyboard's place.
     this.heading().nativeElement.focus();
     const queryParams = { cityId: this.cityId(), page: page > 1 ? page : undefined };
-    void this.router.navigate(['/restaurants'], { queryParams });
+    void this.router.navigate(['/'], { queryParams });
   }
 
   protected tryAgain(): void {
@@ -96,7 +96,7 @@ export class RestaurantsPage {
     const city = this.find(this.chosenCity.read());
     if (city) {
       const queryParams = { cityId: city.id };
-      void this.router.navigate(['/restaurants'], { queryParams, replaceUrl: true });
+      void this.router.navigate(['/'], { queryParams, replaceUrl: true });
     } else {
       this.chosenCity.forget();
     }

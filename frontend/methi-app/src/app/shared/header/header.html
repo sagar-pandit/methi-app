@@ -10,8 +10,9 @@
     <nav aria-label="Main">
       <a
         mat-button
-        routerLink="/restaurants"
+        routerLink="/"
         routerLinkActive="current"
+        [routerLinkActiveOptions]="homeOnly"
         ariaCurrentWhenActive="page"
         >Restaurants</a
       >

@@ -25,13 +25,13 @@ All pass, and coverage stays at 70% or more.
 
 ## By hand
 
-Use a private window, so that nothing is remembered, and open `https://localhost:5001/restaurants`.
+Use a private window, so that nothing is remembered, and open `https://localhost:5001/`.
 
 1. **First visit**: the page asks for a city and shows no restaurants.
 2. **Choose Pune**: only Pune's restaurants appear, the page names Pune, and the address has a `cityId`.
 3. **Change to Chennai, then press Back**: Chennai's restaurants, then Pune's again.
-4. **Close and reopen the tab at `/restaurants`** in the same window: a city is shown without asking.
-5. **Open `/restaurants?cityId=nonsense`**: the city is not found, and another can be chosen.
+4. **Close and reopen the tab at `/`** in the same window: a city is shown without asking.
+5. **Open `/?cityId=nonsense`**: the city is not found, and another can be chosen.
 6. **Stop Catalog** (`docker compose --project-directory infra/docker stop methi-catalog`) and reload: the
    page offers to try again. Start it, try again, and the page loads.
 7. **Sign in as the sample customer**, add a dish from a Pune restaurant and check out: the city is Pune and

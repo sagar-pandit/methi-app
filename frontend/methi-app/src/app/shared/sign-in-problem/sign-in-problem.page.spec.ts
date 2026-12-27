@@ -17,8 +17,8 @@ describe('SignInProblemPage', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h2')?.textContent).toBe('Sign-in problem');
     expect(element.textContent).toContain('Sign-in is unavailable or did not work.');
-    expect(element.querySelector('a')?.getAttribute('href')).toBe('/restaurants');
+    expect(element.querySelector('a')?.getAttribute('href')).toBe('/');
     element.querySelector('button')!.click();
-    expect(sessions.signIn).toHaveBeenCalledWith('/restaurants');
+    expect(sessions.signIn).toHaveBeenCalledWith('/');
   });
 });

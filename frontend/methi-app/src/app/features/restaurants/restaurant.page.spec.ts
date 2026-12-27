@@ -155,7 +155,7 @@ describe('RestaurantDetailsPage', () => {
     await fixture.whenStable();
 
     expect(element.querySelector('[role="status"]')?.textContent).toContain('Not found');
-    expect(element.querySelector('a')?.getAttribute('href')).toBe('/restaurants');
+    expect(element.querySelector('a')?.getAttribute('href')).toBe('/');
   });
 
   it('shows the restaurant after trying again', async () => {

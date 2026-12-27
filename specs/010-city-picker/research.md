@@ -24,7 +24,8 @@ migration, message or extra request: the basket view already loads that restaura
 
 ## 3. What the address holds
 
-**Decision**: `/restaurants?cityId={id}&page={n}`, with `page` left out for the first page.
+**Decision**: `/?cityId={id}&page={n}`, with `page` left out for the first page. Changed on 2026-12-27,
+after a first look at the app: the page was at `/restaurants`, whose links still work and lead to `/`.
 
 **Rationale**: The list takes the city's id, so the address needs no translation, and it keeps working if
 renaming a city is ever allowed. Back, Forward, sharing and reloading then work without extra code.
@@ -60,7 +61,7 @@ The account would need sign-in and a backend change, and is out of scope.
 the browser's history and without any page number. With nothing remembered, or a city that is no longer
 active, it asks.
 
-**Rationale**: Every existing link to `/restaurants` keeps working unchanged. Replacing rather than adding
+**Rationale**: Every existing link without a city keeps working. Replacing rather than adding
 means Back does not return to an address that immediately moves on.
 
 ## 7. The control

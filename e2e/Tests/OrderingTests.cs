@@ -158,7 +158,7 @@ public class OrderingTests : IAsyncLifetime
     private async Task<IPage> SignInAsync(string email)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants");
+        await page.GotoAsync($"{Gateway}/");
         await LocalStack.SignInFromTheHeaderAsync(page, email);
         return page;
     }

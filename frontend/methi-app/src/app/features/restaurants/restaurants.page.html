@@ -54,7 +54,7 @@
     </nav>
   } @else if (result.totalCount > 0) {
     <p>There are no restaurants on this page.</p>
-    <a mat-stroked-button routerLink="/restaurants" [queryParams]="{ cityId: city()?.id }"
+    <a mat-stroked-button routerLink="/" [queryParams]="{ cityId: city()?.id }"
       >Go to the first page</a
     >
   }

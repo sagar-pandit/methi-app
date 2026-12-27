@@ -54,12 +54,12 @@ public class BrowseRestaurantsTests : IAsyncLifetime
         // Two tabs share what the browser remembers only when they share a context.
         await using var browser = await _browser.NewContextAsync(new() { IgnoreHTTPSErrors = true });
         var page = await browser.NewPageAsync();
-        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await page.GotoAsync($"{BaseUrl}/");
         await ChooseAsync(page, "Pune");
         var address = page.Url;
 
         var tab = await browser.NewPageAsync();
-        await tab.GotoAsync($"{BaseUrl}/restaurants");
+        await tab.GotoAsync($"{BaseUrl}/");
         await ExpectCityAsync(tab, "Pune");
         await tab.GetByRole(AriaRole.Navigation, new() { Name = "Restaurants" })
             .GetByRole(AriaRole.Link).First.ClickAsync();
@@ -167,7 +167,7 @@ public class BrowseRestaurantsTests : IAsyncLifetime
     private async Task<IPage> OpenRestaurantsAsync()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await page.GotoAsync($"{BaseUrl}/");
         return page;
     }
 

@@ -11,11 +11,9 @@ import { SessionService } from '../../core/auth/session.service';
     <h2>Sign-in problem</h2>
     <p>Sign-in is unavailable or did not work. You can still browse without it.</p>
     <p>
-      <button mat-flat-button type="button" (click)="sessions.signIn('/restaurants')">
-        Sign in again
-      </button>
+      <button mat-flat-button type="button" (click)="sessions.signIn('/')">Sign in again</button>
     </p>
-    <p><a routerLink="/restaurants">See the restaurants</a></p>
+    <p><a routerLink="/">See the restaurants</a></p>
   `,
   host: { class: 'narrow' },
 })
