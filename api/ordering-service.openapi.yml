@@ -4,7 +4,7 @@ info:
   description: |
     Baskets and orders, and the caller's account. Basket and order requests need an access token with
     the customer role, and each customer sees only their own data. The gateway adds the token and checks request forgery.
-  version: '0.6.0'
+  version: '0.7.0'
   contact:
     name: Sagar Pandit
 servers:
@@ -721,6 +721,10 @@ components:
         restaurantName:
           type: string
           nullable: true
+        restaurantCity:
+          type: string
+          nullable: true
+          description: The city the restaurant delivers in. Null when the basket is empty
         isOpen:
           type: boolean
         items:

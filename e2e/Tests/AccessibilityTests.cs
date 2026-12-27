@@ -17,6 +17,7 @@ public partial class AccessibilityTests : IAsyncLifetime
 {
     private const string BaseUrl = LocalStack.DevServer;
     private const string Api = "**/api/**";
+    private const string CityPath = "restaurants?cityId=c2";
     private const string RestaurantPath = "restaurants/10000000-0000-0000-0000-000000000001";
 
     private static readonly AxeRunOptions WcagRules = new()
@@ -69,7 +70,8 @@ public partial class AccessibilityTests : IAsyncLifetime
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
         await FakeSessionAsync(page, signedIn);
-        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await FakeCitiesAsync(page);
+        await page.GotoAsync($"{BaseUrl}/{CityPath}");
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = button, Exact = true })).ToBeVisibleAsync();
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
 
@@ -82,7 +84,8 @@ public partial class AccessibilityTests : IAsyncLifetime
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
         await page.RouteAsync("**/api/v1/session", route => AnswerAsync(route, 503, new { }));
-        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await FakeCitiesAsync(page);
+        await page.GotoAsync($"{BaseUrl}/{CityPath}");
         await Expect(page.GetByText("Sign-in unavailable")).ToBeVisibleAsync();
         // Browsing keeps working.
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
@@ -105,23 +108,53 @@ public partial class AccessibilityTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("restaurants", 200, "list", "Page 1 of 3")]
-    [InlineData("restaurants", 200, "no restaurants", "No restaurants are available.")]
-    [InlineData("restaurants?page=999", 200, "past the end", "There are no restaurants on this page.")]
+    [InlineData("restaurants", 200, "list", "Choose a city to see its restaurants.")]
+    [InlineData("restaurants?cityId=nonsense", 200, "list", "City not found. Choose another city.")]
+    [InlineData(CityPath, 200, "list", "Page 1 of 3")]
+    [InlineData(CityPath, 200, "no restaurants", "There are no restaurants in Pune yet. Choose another city.")]
+    [InlineData($"{CityPath}&page=999", 200, "past the end", "There are no restaurants on this page.")]
     [InlineData(RestaurantPath, 200, "restaurant", "Unavailable")]
     [InlineData(RestaurantPath, 200, "empty menu", "This restaurant has no menu yet.")]
     [InlineData(RestaurantPath, 404, "problem", "Not found.")]
-    [InlineData("restaurants", 429, "problem", "Too many requests.")]
-    [InlineData("restaurants", 500, "problem", "Something went wrong.")]
+    [InlineData(CityPath, 429, "problem", "Too many requests.")]
+    [InlineData(CityPath, 500, "problem", "Something went wrong.")]
     public async Task Restaurant_pages_and_states_have_no_violations(
         string path, int status, string answer, string expected)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.RouteAsync(Api, route => AnswerAsync(route, status, Body(answer)));
+        await FakeCitiesAsync(page);
         await page.GotoAsync($"{BaseUrl}/{path}");
         await Expect(page.GetByText(expected)).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);
+    }
+
+    [Fact]
+    public async Task Cities_that_cannot_be_loaded_have_no_violations()
+    {
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await page.RouteAsync(Api, route => AnswerAsync(route, 500, new { }));
+        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Try again" })).ToBeVisibleAsync();
+
+        await ExpectNoViolationsAsync(page);
+    }
+
+    [Fact]
+    public async Task Choosing_a_city_works_with_the_keyboard_and_is_announced()
+    {
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
+        await FakeCitiesAsync(page);
+        await page.GotoAsync($"{BaseUrl}/restaurants");
+
+        await page.TypeWithKeyboardAsync("select", "Pune");
+
+        await Expect(page.GetByRole(AriaRole.Status).Filter(new() { HasText = "50 restaurants in Pune" }))
+            .ToBeVisibleAsync();
+        await Expect(page).ToHaveURLAsync($"{BaseUrl}/{CityPath}");
+        await Expect(page.GetByLabel("City")).ToBeFocusedAsync();
     }
 
     [Fact]
@@ -142,7 +175,8 @@ public partial class AccessibilityTests : IAsyncLifetime
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.RouteAsync(Api, route =>
             AnswerAsync(route, 200, Listing(route.Request.Url.Contains("page=2") ? 2 : 1)));
-        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await FakeCitiesAsync(page);
+        await page.GotoAsync($"{BaseUrl}/{CityPath}");
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
 
         await page.PressWithKeyboardAsync("Next");
@@ -160,7 +194,8 @@ public partial class AccessibilityTests : IAsyncLifetime
         var status = 500;
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.RouteAsync(Api, route => AnswerAsync(route, status, Listing(1)));
-        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await FakeCitiesAsync(page);
+        await page.GotoAsync($"{BaseUrl}/{CityPath}");
         await Expect(page.GetByText("Something went wrong.")).ToBeVisibleAsync();
         // A reload of the app would lose this.
         await page.EvaluateAsync("() => window.stillLoaded = true");
@@ -259,6 +294,12 @@ public partial class AccessibilityTests : IAsyncLifetime
             Json = signedIn
                 ? new { isSignedIn = true, name = "Asha Rao", roles = new[] { role } }
                 : (object)new { isSignedIn = false },
+        }));
+
+    private static Task FakeCitiesAsync(IPage page) =>
+        page.RouteAsync("**/api/v1/cities", route => AnswerAsync(route, 200, new
+        {
+            items = new[] { new { id = "c1", name = "Chennai" }, new { id = "c2", name = "Pune" } },
         }));
 
     private static Task FakeAccountAsync(IPage page, int status) =>

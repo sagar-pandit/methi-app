@@ -23,6 +23,7 @@ function basket(changes: Partial<Basket> = {}): Basket {
   return {
     restaurantId: 'a1',
     restaurantName: 'Spice Route',
+    restaurantCity: 'Pune',
     isOpen: true,
     items: [dosa],
     total: 240,

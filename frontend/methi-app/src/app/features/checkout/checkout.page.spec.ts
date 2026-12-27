@@ -22,6 +22,7 @@ function basket(price = 120, changes: Partial<Basket> = {}): Basket {
   return {
     restaurantId: 'a1',
     restaurantName: 'Spice Route',
+    restaurantCity: 'Pune',
     isOpen: true,
     items: [{ ...item, status: 'available' }],
     total: price * 2,
@@ -83,7 +84,7 @@ describe('CheckoutPage', () => {
   }
 
   it('says that there is nothing to check out', async () => {
-    await show(basket(120, { restaurantId: null, items: [], total: 0 }));
+    await show(basket(120, { restaurantId: null, restaurantCity: null, items: [], total: 0 }));
 
     expect(element.textContent).toContain('Your basket is empty.');
     expect(element.querySelector('form')).toBeNull();
@@ -99,7 +100,6 @@ describe('CheckoutPage', () => {
 
   it.each([
     ['addressLine', ''],
-    ['city', ''],
     ['pincode', '011004'],
     ['phone', '12345'],
   ])('does not send a wrong %s', async (name, value) => {
@@ -186,17 +186,57 @@ describe('CheckoutPage', () => {
     expect(alert()).toContain(words);
   });
 
-  it('names the city the restaurant delivers in, and keeps what was entered', async () => {
+  it('shows the city as text, which cannot be changed', async () => {
     await show(basket());
-    const city = element.querySelector<HTMLInputElement>('input[formcontrolname="city"]')!;
-    const entered = city.value;
 
-    await answer(placeOrder(), 409, { code: 'delivery-city-mismatch', city: 'Mumbai' });
+    expect(element.textContent).toContain('City: Pune. This restaurant delivers only there.');
+    expect(element.querySelector('input[formControlName="city"]')).toBeNull();
+  });
+
+  it.each(['pune', ' Pune '])('fills in the last address in the same city, "%s"', async (city) => {
+    await show(basket(120, { deliveryDetails: { ...delivery, city } }));
+
+    expect(field('addressLine').value).toBe('12 FC Road');
+    expect(field('pincode').value).toBe('411004');
+  });
+
+  it('fills in only the mobile number when the last delivery was in another city', async () => {
+    await show(basket(120, { restaurantCity: 'Chennai' }));
+
+    expect(field('addressLine').value).toBe('');
+    expect(field('pincode').value).toBe('');
+    expect(field('phone').value).toBe('9876543210');
+  });
+
+  it('cannot order until the city is known, and offers to try again', async () => {
+    await show(basket(120, { restaurantCity: null }));
+    expect(button().disabled).toBe(true);
+    expect(element.textContent).toContain('could not be loaded');
+
+    const again = Array.from(element.querySelectorAll('button')).find(
+      (candidate) => candidate.textContent?.trim() === 'Try again',
+    );
+    again!.click();
+    TestBed.tick();
     http.expectOne('/api/v1/basket').flush(basket());
     await fixture.whenStable();
 
+    expect(button().disabled).toBe(false);
+    expect(field('addressLine').value).toBe('12 FC Road');
+  });
+
+  it('follows the basket to another city after a refusal, and keeps what was typed', async () => {
+    await show(basket());
+    type('addressLine', '7 Hill Road');
+
+    await answer(placeOrder(), 409, { code: 'delivery-city-mismatch', city: 'Mumbai' });
+    http.expectOne('/api/v1/basket').flush(basket(120, { restaurantCity: 'Mumbai' }));
+    await fixture.whenStable();
+
     expect(alert()).toContain('delivers only in Mumbai');
-    expect(city.value).toBe(entered);
+    expect(element.textContent).toContain('City: Mumbai.');
+    expect(field('addressLine').value).toBe('7 Hill Road');
+    expect(placeOrder().request.body.delivery.city).toBe('Mumbai');
   });
 
   it('asks for the details to be checked after a refused request', async () => {

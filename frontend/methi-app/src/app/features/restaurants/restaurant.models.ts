@@ -1,5 +1,10 @@
 // The shapes in api/gateway.openapi.yml.
 
+export interface City {
+  id: string;
+  name: string;
+}
+
 export interface RestaurantSummary {
   id: string;
   name: string;

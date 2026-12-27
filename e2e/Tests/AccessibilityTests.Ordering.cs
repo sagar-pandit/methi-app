@@ -55,7 +55,6 @@ public partial class AccessibilityTests
         await ExpectNoViolationsAsync(page);
 
         await page.TypeWithKeyboardAsync("input[formcontrolname=addressLine]", "12 Lake Road");
-        await page.TypeWithKeyboardAsync("input[formcontrolname=city]", "Chennai");
         await page.TypeWithKeyboardAsync("input[formcontrolname=pincode]", "600002");
         await page.TypeWithKeyboardAsync("input[formcontrolname=phone]", "9876543210");
         await page.PressWithKeyboardAsync("Place order");
@@ -73,6 +72,18 @@ public partial class AccessibilityTests
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Place order" }).ClickAsync();
         await Expect(page.GetByText("Enter the 6 digits of the PIN code.")).ToBeVisibleAsync();
+
+        await ExpectNoViolationsAsync(page);
+    }
+
+    [Fact]
+    public async Task Checkout_without_a_delivery_city_has_no_violations()
+    {
+        var page = await OpenAsCustomerAsync();
+        await page.RouteAsync(Basket, route => AnswerAsync(route, 200, BasketOf("no city")));
+        await page.GotoAsync($"{BaseUrl}/checkout");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Try again" })).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Place order" })).ToBeDisabledAsync();
 
         await ExpectNoViolationsAsync(page);
     }
@@ -151,6 +162,7 @@ public partial class AccessibilityTests
     {
         restaurantId = state == "empty" ? null : "a1",
         restaurantName = state == "empty" ? null : "Dosa Corner",
+        restaurantCity = state is "empty" or "no city" ? null : "Chennai",
         isOpen = state == "filled",
         items = state == "empty"
             ? []

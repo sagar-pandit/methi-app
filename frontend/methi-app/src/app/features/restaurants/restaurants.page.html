@@ -1,11 +1,26 @@
-<h2 #heading tabindex="-1">Restaurants</h2>
+@if (cities.hasValue()) {
+  <mat-form-field>
+    <mat-label>City</mat-label>
+    <select matNativeControl #choice (change)="choose(choice.value)">
+      <option value="" disabled [selected]="!city()">Choose a city</option>
+      @for (option of cities.value().items; track option.id) {
+        <option [value]="option.id" [selected]="option.id === city()?.id">{{ option.name }}</option>
+      }
+    </select>
+  </mat-form-field>
+}
+
+<h2 #heading tabindex="-1">Restaurants{{ city() ? ' in ' + city()?.name : '' }}</h2>
 
 <app-request-status
-  [loading]="restaurants.isLoading()"
-  [error]="restaurants.error()"
+  [loading]="cities.isLoading() || restaurants.isLoading()"
+  [error]="cities.error() ?? restaurants.error()"
   [retryIn]="retryIn()"
-  (retry)="restaurants.reload()"
+  (retry)="tryAgain()"
 />
+
+<!-- Always on the page, so that screen readers hear each change. -->
+<p role="status">{{ summary() }}</p>
 
 @if (restaurants.hasValue()) {
   @let result = restaurants.value();
@@ -37,10 +52,10 @@
         Next
       </button>
     </nav>
-  } @else if (result.totalCount === 0) {
-    <p>No restaurants are available.</p>
-  } @else {
+  } @else if (result.totalCount > 0) {
     <p>There are no restaurants on this page.</p>
-    <a mat-stroked-button routerLink="/restaurants">Go to the first page</a>
+    <a mat-stroked-button routerLink="/restaurants" [queryParams]="{ cityId: city()?.id }"
+      >Go to the first page</a
+    >
   }
 }

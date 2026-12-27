@@ -27,7 +27,7 @@ const MESSAGES: Record<string, string> = {
 export function refusalFor({ status, error }: HttpErrorResponse): Refusal {
   if (error?.code === 'delivery-city-mismatch') {
     return {
-      message: `This restaurant delivers only in ${error.city}. Change the delivery city.`,
+      message: `This restaurant delivers only in ${error.city}. Check your address and place the order again.`,
       items: [],
     };
   }
