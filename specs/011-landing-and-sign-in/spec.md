@@ -31,7 +31,7 @@ A visitor opens Methi and sees a page about food instead of a plain list: a sear
 
 **Acceptance Scenarios**:
 
-1. **Given** a visitor with a remembered city who opens Methi's home address, **When** the page has loaded, **Then** they see the header, the row "Inspiration for your first order", the filters and the restaurants of their city
+1. **Given** a visitor with a remembered city who opens Methi's home address, **When** the page has loaded, **Then** they see the header, the row "What are you craving?", the filters and the restaurants of their city
 2. **Given** the restaurants of a city, **When** the visitor types part of a restaurant's name or cuisine in the search box, **Then** only the restaurants that match remain
 3. **Given** the row of cuisine pictures, **When** the visitor chooses one, **Then** only restaurants of that cuisine remain, and the cuisine filter shows the choice
 4. **Given** the "Open now" filter is on, **When** the visitor also chooses a cuisine, **Then** only restaurants that match both remain
@@ -119,7 +119,7 @@ A visitor who does something that needs an account gets the same dialog, and aft
 
 - **FR-001**: Methi's home address MUST lead to the landing page, which replaces the current restaurants page. Existing links to the restaurants page MUST keep working
 - **FR-002**: On every page, the header MUST show the logo, and "Log in" and "Sign up" for visitors who are not signed in. On the landing page only, it MUST also show the city choice from spec 010 and the search box. Signed-in users MUST keep the links they have today
-- **FR-003**: The page MUST show a row of round cuisine pictures under "Inspiration for your first order". Choosing one MUST filter the restaurants by that cuisine. Only cuisines available in the chosen city MUST be shown
+- **FR-003**: The page MUST show a row of round cuisine pictures under "What are you craving?". Choosing one MUST filter the restaurants by that cuisine. Only cuisines available in the chosen city MUST be shown
 - **FR-003a**: Without a chosen or remembered city, the page MUST show the pictures for all cuisines and a "Choose your city" prompt in place of the restaurants. Choosing a cuisine MUST ask for the city and then apply that cuisine
 - **FR-004**: Visitors MUST be able to search the chosen city's restaurants by name and cuisine, ignoring letter case
 - **FR-005**: Visitors MUST be able to filter by cuisine and by "Open now", and to clear all filters at once
