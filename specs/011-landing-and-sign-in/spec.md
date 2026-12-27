@@ -8,6 +8,15 @@
 
 **Input**: User description: "I want the three pages restaurants, sign in and register to be changed. I want a landing page similar to the Zomato landing page. Don't worry if the backend is not ready for something, just build the Angular page for now. When I click sign in or register, the URL changes, which is not acceptable."
 
+## Clarifications
+
+### Session 2026-12-27
+
+- Q: What should a first-time visitor see on the landing page before they have chosen a city? → A: The pictures for all cuisines and a clear "Choose your city" prompt where the restaurants will be. Choosing a cuisine first asks for the city, then applies that cuisine
+- Q: Should the search box appear in the header on every page, or only on the landing page? → A: Only on the landing page, together with the city choice. Other pages keep the logo and links
+- Q: Should the food pictures be real photographs or drawn illustrations? → A: Real photographs with a free licence, one per cuisine plus one general food photograph, stored in the app with their sources recorded
+- Q: Should the landing page show all of a city's restaurants in one scrolling list, or split them into pages as today? → A: One scrolling list, without page buttons
+
 ## User Scenarios & Testing _(mandatory)_
 
 "Visitor" means anyone browsing, signed in or not. "Customer" means someone signed in who can order.
@@ -22,13 +31,15 @@ A visitor opens Methi and sees a page about food instead of a plain list: a sear
 
 **Acceptance Scenarios**:
 
-1. **Given** a visitor who opens Methi's home address, **When** the page has loaded, **Then** they see the header, the row "Inspiration for your first order", the filters and the restaurants of their city
+1. **Given** a visitor with a remembered city who opens Methi's home address, **When** the page has loaded, **Then** they see the header, the row "Inspiration for your first order", the filters and the restaurants of their city
 2. **Given** the restaurants of a city, **When** the visitor types part of a restaurant's name or cuisine in the search box, **Then** only the restaurants that match remain
 3. **Given** the row of cuisine pictures, **When** the visitor chooses one, **Then** only restaurants of that cuisine remain, and the cuisine filter shows the choice
 4. **Given** the "Open now" filter is on, **When** the visitor also chooses a cuisine, **Then** only restaurants that match both remain
 5. **Given** a search and filters that match nothing, **When** the list is shown, **Then** the visitor is told so and can clear them in one action
 6. **Given** a search or filters, **When** the visitor opens a restaurant and goes back, **Then** the search and filters are as they left them
 7. **Given** a phone, **When** the visitor opens the page, **Then** everything can be reached without scrolling the page sideways
+8. **Given** a first-time visitor without a city, **When** they open the page, **Then** they see the pictures for all cuisines and a "Choose your city" prompt, and no restaurants
+9. **Given** that visitor, **When** they choose a cuisine picture and then a city, **Then** they see that city's restaurants of that cuisine
 
 ---
 
@@ -87,9 +98,10 @@ A visitor who does something that needs an account gets the same dialog, and aft
 
 ### Edge Cases
 
-- **No city chosen yet**: the visitor is asked for one, as in spec 010. The search and filters have nothing to work on until then.
-- **Another city is chosen**: the search and filters are cleared, because the new city may not have that cuisine.
-- **A cuisine without its own picture**: the restaurant card shows a general food picture.
+- **No city chosen yet**: the search and the filters cannot be used until a city is chosen. The cuisine pictures can, and ask for the city.
+- **The cuisine chosen before the city is not available there**: the visitor is told that nothing matches and can clear the filter.
+- **The visitor changes from one city to another**: the search and filters are cleared, because the new city may not have that cuisine.
+- **A cuisine without its own picture**: the restaurant card shows the general food photograph.
 - **A picture cannot be loaded**: the restaurant's name and details stay readable and the layout does not jump.
 - **Restaurants cannot be loaded**: the page says so and offers to try again. The header still works.
 - **Submitting twice**: a second click while the first is being answered does nothing.
@@ -106,14 +118,17 @@ A visitor who does something that needs an account gets the same dialog, and aft
 **Landing page**
 
 - **FR-001**: Methi's home address MUST lead to the landing page, which replaces the current restaurants page. Existing links to the restaurants page MUST keep working
-- **FR-002**: The header MUST show the logo, the city choice from spec 010 and the search box, and "Log in" and "Sign up" for visitors who are not signed in. Signed-in users MUST keep the links they have today
+- **FR-002**: On every page, the header MUST show the logo, and "Log in" and "Sign up" for visitors who are not signed in. On the landing page only, it MUST also show the city choice from spec 010 and the search box. Signed-in users MUST keep the links they have today
 - **FR-003**: The page MUST show a row of round cuisine pictures under "Inspiration for your first order". Choosing one MUST filter the restaurants by that cuisine. Only cuisines available in the chosen city MUST be shown
+- **FR-003a**: Without a chosen or remembered city, the page MUST show the pictures for all cuisines and a "Choose your city" prompt in place of the restaurants. Choosing a cuisine MUST ask for the city and then apply that cuisine
 - **FR-004**: Visitors MUST be able to search the chosen city's restaurants by name and cuisine, ignoring letter case
 - **FR-005**: Visitors MUST be able to filter by cuisine and by "Open now", and to clear all filters at once
 - **FR-006**: The search and filters MUST apply together, and to all restaurants of the chosen city, not only those currently on the screen
+- **FR-006a**: The page MUST show all matching restaurants of the city in one scrolling list, open ones first, without page buttons. An address with a page number MUST still open the list, ignoring the number
 - **FR-007**: Each restaurant MUST be shown as a card with a picture that suits its cuisine, its name, its cuisine and whether it is open
 - **FR-008**: The page MUST NOT show controls for things Methi cannot do yet
 - **FR-009**: The page MUST use Methi's own name, logo and colours. Zomato's logo, pictures, icons and text MUST NOT be used, and every picture MUST have a licence that allows its use, with its source recorded
+- **FR-009a**: The food pictures MUST be real photographs: one for each cuisine in the sample data and one general food photograph. They MUST be delivered with the app, not loaded from another website
 
 **Dialogs**
 
@@ -145,7 +160,7 @@ A visitor who does something that needs an account gets the same dialog, and aft
 ### Key Entities
 
 - **Restaurant**: As today: name, cuisine, whether it is open, and its city. It has no picture of its own.
-- **Cuisine picture**: A picture for one cuisine, delivered with the app and used in the row and on the cards.
+- **Cuisine picture**: A photograph for one cuisine, delivered with the app and used in the row and on the cards. Restaurants of the same cuisine share it.
 - **Dialog result**: What came of logging in or signing up: success, wrong details, email address in use, refused password, too many attempts or unavailable.
 
 ### Out of Scope
@@ -176,7 +191,7 @@ A visitor who does something that needs an account gets the same dialog, and aft
 - **Similar, not the same**: the page follows the structure of the Zomato page the user showed (header with city and search, row of pictures, filters, cards), in Methi's own look.
 - **Passwords pass through Methi**: the user accepted on 2026-12-27 that the dialogs mean the app and gateway handle passwords. ADR-002 keeps passwords with the identity provider, so it must be changed before spec 012 is built. This feature sends no password to the server in the running system.
 - **Replaces part of spec 003**: FR-020a there, which keeps the identity tool's own pages, stops applying once the dialogs are switched on.
-- **Dependency on spec 010**: the city choice is built first. This feature moves it into the header and keeps its rules, including asking a first-time visitor for a city and keeping the city in the page's address. Only signing in and up must leave the address alone.
+- **Dependency on spec 010**: the city choice is built first. This feature moves it into the landing page's header and keeps its rules, including asking a first-time visitor for a city and keeping the city in the page's address. Its page numbers are the exception: FR-006a replaces them. Only signing in and up must leave the address alone.
 - **Number of restaurants**: few enough in one city (4 or 5 in the sample data, 50 at most) to search and filter in the browser. A larger city needs a search on the server.
 - **Names**: first and last name are separate fields, unlike Zomato's single one, because accounts already hold them separately.
 - **Language**: the app is in English only.
