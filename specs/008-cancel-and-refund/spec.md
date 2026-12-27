@@ -8,6 +8,16 @@
 
 **Input**: User description: "Start spec 008, cancel and refund. Use specs/008-cancel-and-refund/brief.md as the input." The brief: customers cancel before the restaurant accepts, staff and administrators cancel accepted orders, and taken money is refunded.
 
+## Clarifications
+
+### Session 2026-12-27
+
+- Q: Do customers get a Cancel button on the order page in this feature? → A: Yes. They have no other practical way to cancel.
+- Q: Are refunds always for the full amount? → A: Yes. Partial refunds are out of scope.
+- Q: Who must give a reason for cancelling? → A: Only administrators. Customers and restaurants do not see it.
+- Q: What happens when a refund keeps failing? → A: An alert, as for overdue payments in spec 006, instead of the administrators' list in the design.
+- Q: Do cancelled items go back into the basket? → A: No, as when a restaurant rejects an order.
+
 ## User Scenarios & Testing _(mandatory)_
 
 Customers use the order page. Restaurant staff and administrators use the system's interface
@@ -156,7 +166,7 @@ check what was refunded and what was alerted.
 - **SC-004**: 100% of attempts to cancel another customer's or another restaurant's order are refused
 - **SC-005**: After any one part is stopped and restarted, every cancellation is kept and its money returned
 - **SC-006**: The changed order pages have no violations in the automated accessibility checks
-- **SC-007**: Ordering, restaurant order handling and restaurant management pass their existing tests with unchanged behaviour
+- **SC-007**: Ordering, restaurant order handling and restaurant management pass their existing tests with unchanged behaviour, except the one that kept taken money from being returned
 
 ## Assumptions
 
