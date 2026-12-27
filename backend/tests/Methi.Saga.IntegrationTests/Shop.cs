@@ -1,3 +1,4 @@
+extern alias CatalogApp;
 extern alias OrderingApp;
 extern alias PaymentApp;
 
@@ -16,6 +17,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 using RabbitMQ.Client;
+using CatalogDbContext = CatalogApp::Methi.Services.Catalog.Data.CatalogDbContext;
 using OrderingDbContext = OrderingApp::Methi.Services.Ordering.Data.OrderingDbContext;
 using PaymentDbContext = PaymentApp::Methi.Services.Payment.Data.PaymentDbContext;
 
@@ -23,7 +25,8 @@ namespace Methi.Saga.IntegrationTests;
 
 /// <summary>
 /// Ordering and Payment as they run in the local stack: each with its own database, talking only
-/// through the broker. Either can be started late, stopped or started twice.
+/// through the broker. Either can be started late, stopped or started twice. Catalog joins them when a test
+/// needs more than its news.
 /// </summary>
 public sealed class Shop : IAsyncDisposable
 {
@@ -32,6 +35,7 @@ public sealed class Shop : IAsyncDisposable
 
     public static readonly Guid Restaurant = new("10000000-0000-0000-0000-000000000001");
     public static readonly Guid Dosa = new("20000000-0000-0000-0000-000000000001");
+    public const string Staff = "vikram";
 
     private readonly Dictionary<string, string?> _broker;
     private readonly string _orderingDatabase;
@@ -82,6 +86,25 @@ public sealed class Shop : IAsyncDisposable
             new AuthenticationHeaderValue("Bearer", TestTokens.Create(roles: ["customer"]));
     }
 
+    /// <summary>Starts Catalog with an empty database, and returns an administrator's client.</summary>
+    public async Task<HttpClient> StartCatalogAsync(ContainerStack stack)
+    {
+        var database = stack.NewDatabase();
+        await MigrateAsync(new CatalogDbContext(Options<CatalogDbContext>(database)));
+        var factory = new WebApplicationFactory<CatalogApp::Program>().WithWebHostBuilder(builder =>
+        {
+            Configure(builder, database);
+            builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
+            builder.ConfigureTestServices(services => services.PostConfigure<JwtBearerOptions>(
+                JwtBearerDefaults.AuthenticationScheme, TestTokens.Trust));
+        });
+        _running.Add(factory);
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", TestTokens.Create(roles: ["admin"]));
+        return client;
+    }
+
     public void StartPayment()
     {
         var factory = new WebApplicationFactory<PaymentApp::Program>().WithWebHostBuilder(builder =>
@@ -95,6 +118,24 @@ public sealed class Shop : IAsyncDisposable
         _running.Add(factory);
     }
 
+    /// <summary>Catalog's news that a person works at the restaurant.</summary>
+    public async Task AnnounceStaffAsync()
+    {
+        await PublishAsync(new StaffChanged(Staff, Restaurant, 1, IsActive: true));
+        await ContainerStack.EventuallyAsync(
+            () => OrderingAsync(database => database.Staff.AnyAsync()), "the staff link is copied");
+    }
+
+    /// <summary>What the restaurant says about an order: accept, reject or ready.</summary>
+    public async Task<HttpStatusCode> AnswerAsync(Guid order, string answer)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/staff/orders/{order}/{answer}");
+        request.Headers.Authorization = new AuthenticationHeaderValue(
+            "Bearer", TestTokens.Create(subject: Staff, roles: ["restaurant-staff"]));
+        using var response = await Customer.SendAsync(request, TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
     /// <summary>Stops every copy of Ordering, as a restart does.</summary>
     public async Task StopOrderingAsync()
     {
@@ -105,6 +146,17 @@ public sealed class Shop : IAsyncDisposable
         }
 
         _ordering.Clear();
+    }
+
+    public async Task StopPaymentAsync()
+    {
+        foreach (var factory in _running.OfType<WebApplicationFactory<PaymentApp::Program>>().ToList())
+        {
+            await factory.DisposeAsync();
+            _running.Remove(factory);
+        }
+
+        _payment.Clear();
     }
 
     /// <summary>Catalog's news of one open restaurant that sells dosa.</summary>
@@ -135,16 +187,25 @@ public sealed class Shop : IAsyncDisposable
     /// <summary>Fills the basket with one dosa and checks out.</summary>
     public async Task<Guid> PlaceOrderAsync(string token = "tok_approve")
     {
+        using var response = await CheckOutAsync(Restaurant, Dosa, 120m, token);
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<Accepted>(TestContext.Current.CancellationToken))!.Id;
+    }
+
+    /// <summary>Fills the basket with one dish and tries to order it.</summary>
+    public async Task<HttpResponseMessage> CheckOutAsync(
+        Guid restaurant, Guid dish, decimal price, string token = "tok_approve")
+    {
         var cancellationToken = TestContext.Current.CancellationToken;
         using var put = await Customer.PutAsJsonAsync(
-            $"/api/v1/basket/items/{Dosa}", new { quantity = 1 }, cancellationToken);
+            $"/api/v1/basket/items/{dish}", new { quantity = 1 }, cancellationToken);
         Assert.Equal(HttpStatusCode.OK, put.StatusCode);
         using var message = new HttpRequestMessage(HttpMethod.Post, "/api/v1/orders")
         {
             Content = JsonContent.Create(new
             {
-                restaurantId = Restaurant,
-                items = new[] { new { itemId = Dosa, quantity = 1, price = 120m } },
+                restaurantId = restaurant,
+                items = new[] { new { itemId = dish, quantity = 1, price } },
                 delivery = new
                 {
                     addressLine = "12 FC Road",
@@ -156,9 +217,7 @@ public sealed class Shop : IAsyncDisposable
             }),
         };
         message.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
-        using var response = await Customer.SendAsync(message, cancellationToken);
-        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<Accepted>(cancellationToken))!.Id;
+        return await Customer.SendAsync(message, cancellationToken);
     }
 
     public async Task<OrderState> GetOrderAsync(Guid id) =>
@@ -214,7 +273,7 @@ public sealed class Shop : IAsyncDisposable
         }
     }
 
-    private sealed record Accepted(Guid Id);
+    public sealed record Accepted(Guid Id);
 
     public sealed record OrderState(string Status, string? CancellationReason, bool PaymentReleased);
 }
