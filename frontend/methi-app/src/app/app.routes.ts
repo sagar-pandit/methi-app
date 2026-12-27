@@ -3,9 +3,16 @@ import { roleGuard, signedInGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
-    path: 'restaurants',
+    path: '',
+    pathMatch: 'full',
     loadComponent: () =>
       import('./features/restaurants/restaurants.page').then((m) => m.RestaurantsPage),
+  },
+  // The page's address until spec 010. It keeps the city and page of an old link.
+  {
+    path: 'restaurants',
+    pathMatch: 'full',
+    redirectTo: '',
   },
   {
     path: 'restaurants/:id',
@@ -55,10 +62,5 @@ export const routes: Routes = [
     path: 'sign-in-problem',
     loadComponent: () =>
       import('./shared/sign-in-problem/sign-in-problem.page').then((m) => m.SignInProblemPage),
-  },
-  {
-    path: '',
-    pathMatch: 'full',
-    redirectTo: 'restaurants',
   },
 ];

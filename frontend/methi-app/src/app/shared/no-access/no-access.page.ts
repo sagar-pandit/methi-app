@@ -8,7 +8,7 @@ import { RouterLink } from '@angular/router';
   template: `
     <h2>No access</h2>
     <p>Your account does not have access to this page.</p>
-    <p><a routerLink="/restaurants">See the restaurants</a></p>
+    <p><a routerLink="/">See the restaurants</a></p>
   `,
   host: { class: 'narrow' },
 })

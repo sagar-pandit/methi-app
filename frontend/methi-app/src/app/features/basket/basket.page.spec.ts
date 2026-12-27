@@ -23,6 +23,7 @@ function basket(changes: Partial<Basket> = {}): Basket {
   return {
     restaurantId: 'a1',
     restaurantName: 'Spice Route',
+    restaurantCity: 'Pune',
     isOpen: true,
     items: [dosa],
     total: 240,
@@ -64,7 +65,7 @@ describe('BasketPage', () => {
     const { element } = await show(basket({ restaurantId: null, items: [], total: 0 }));
 
     expect(element.textContent).toContain('Your basket is empty.');
-    expect(element.querySelector('a[href="/restaurants"]')).not.toBeNull();
+    expect(element.querySelector('a[href="/"]')).not.toBeNull();
     expect(link(element)).toBeNull();
   });
 

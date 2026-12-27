@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { Role } from '../../core/auth/session.models';
 import { SessionService } from '../../core/auth/session.service';
 
@@ -13,6 +13,14 @@ const areas: { path: string; name: string; role: Role }[] = [
   { path: '/admin', name: 'Admin', role: 'admin' },
 ];
 
+// Every address starts with "/", so the link to the restaurants needs the whole path to match.
+const homeOnly: IsActiveMatchOptions = {
+  paths: 'exact',
+  queryParams: 'ignored',
+  matrixParams: 'ignored',
+  fragment: 'ignored',
+};
+
 /** The top of every page: where to go, and whether you are signed in. */
 @Component({
   selector: 'app-header',
@@ -23,6 +31,7 @@ const areas: { path: string; name: string; role: Role }[] = [
 export class Header implements OnInit {
   protected readonly sessions = inject(SessionService);
   protected readonly areas = areas;
+  protected readonly homeOnly = homeOnly;
 
   ngOnInit(): void {
     // The page does not wait for this.

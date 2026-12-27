@@ -60,7 +60,7 @@ describe('RequestStatus', () => {
     const state = await show({ error: failure(status) });
 
     expect(state.announced).toContain('Not found');
-    expect(state.link?.getAttribute('href')).toBe('/restaurants');
+    expect(state.link?.getAttribute('href')).toBe('/');
     expect(state.button).toBeNull();
   });
 

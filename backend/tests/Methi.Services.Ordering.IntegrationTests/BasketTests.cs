@@ -33,6 +33,7 @@ public sealed class BasketTests(ContainerStack stack) : IAsyncLifetime
         var basket = await GetAsync(_client);
 
         Assert.Null(basket.RestaurantId);
+        Assert.Null(basket.RestaurantCity);
         Assert.Empty(basket.Items);
         Assert.Equal(0, basket.Total);
         Assert.Null(basket.DeliveryDetails);
@@ -58,6 +59,21 @@ public sealed class BasketTests(ContainerStack stack) : IAsyncLifetime
         Assert.Null((await ReadAsync(emptied)).RestaurantId);
         using var again = await _client.DeleteAsync(Item(SampleMenu.Idli), Cancel);
         Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+    }
+
+    [Fact]
+    public async Task Every_answer_names_the_city_the_restaurant_delivers_in()
+    {
+        using var set = await SendAsync(SampleMenu.Dosa, 1);
+        await PutAsync(SampleMenu.Idli, 1);
+        var read = await GetAsync(_client);
+        using var removed = await _client.DeleteAsync(Item(SampleMenu.Dosa), Cancel);
+        using var emptied = await _client.DeleteAsync(Item(SampleMenu.Idli), Cancel);
+
+        Assert.Equal("Pune", (await ReadAsync(set)).RestaurantCity);
+        Assert.Equal("Pune", read.RestaurantCity);
+        Assert.Equal("Pune", (await ReadAsync(removed)).RestaurantCity);
+        Assert.Null((await ReadAsync(emptied)).RestaurantCity);
     }
 
     [Theory]

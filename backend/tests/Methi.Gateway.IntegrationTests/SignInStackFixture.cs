@@ -22,7 +22,7 @@ public sealed class SignInStackFixture : IAsyncLifetime
         .WithEnvironment("SAMPLE_USER_PASSWORD", SamplePassword)
         .Build();
 
-    private readonly RedisContainer _redis = new RedisBuilder("redis:8.6").Build();
+    private readonly RedisContainer _redis = new RedisBuilder("redis:8.12").Build();
 
     public Uri Authority => new(new Uri(_keycloak.GetBaseAddress()), "realms/methi");
 

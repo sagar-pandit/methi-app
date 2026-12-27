@@ -35,6 +35,10 @@ function required(...validators: ReturnType<typeof Validators.pattern>[]) {
   });
 }
 
+function isSameCity(one: string, other: string | null): boolean {
+  return one.trim().toLowerCase() === other?.trim().toLowerCase();
+}
+
 @Component({
   selector: 'app-checkout-page',
   imports: [
@@ -62,7 +66,6 @@ export class CheckoutPage {
   protected readonly busy = signal(false);
   protected readonly form = new FormGroup({
     addressLine: required(Validators.maxLength(200)),
-    city: required(Validators.maxLength(100)),
     pincode: required(Validators.pattern(/^[1-9][0-9]{5}$/)),
     phone: required(Validators.pattern(/^[6-9][0-9]{9}$/)),
     paymentToken: new FormControl(PAYMENT_METHODS[0].token, { nonNullable: true }),
@@ -73,15 +76,14 @@ export class CheckoutPage {
 
   constructor() {
     effect(() => {
-      const details = this.basket.hasValue() ? this.basket.value().deliveryDetails : null;
-      if (details && this.form.pristine) {
-        this.form.patchValue(details);
+      if (this.basket.hasValue() && this.form.pristine) {
+        this.fillInLastDelivery(this.basket.value());
       }
     });
   }
 
   protected canOrder(basket: Basket): boolean {
-    return basket.items.every((item) => item.status === 'available');
+    return !!basket.restaurantCity && basket.items.every((item) => item.status === 'available');
   }
 
   protected async placeOrder(basket: Basket): Promise<void> {
@@ -102,13 +104,26 @@ export class CheckoutPage {
     }
   }
 
+  // An address in another city is of no use, but the mobile number is.
+  private fillInLastDelivery({ deliveryDetails, restaurantCity }: Basket): void {
+    if (!deliveryDetails) {
+      return;
+    }
+
+    const { addressLine, pincode, phone, city } = deliveryDetails;
+    const address = isSameCity(city, restaurantCity)
+      ? { addressLine, pincode }
+      : { addressLine: '', pincode: '' };
+    this.form.patchValue({ ...address, phone });
+  }
+
   private send(basket: Basket): Promise<{ id: string }> {
-    const { paymentToken, ...delivery } = this.form.getRawValue();
+    const { paymentToken, ...entered } = this.form.getRawValue();
     const request = {
       restaurantId: basket.restaurantId,
       // What the customer is looking at. The server refuses it if anything has changed.
       items: basket.items.map(({ itemId, quantity, price }) => ({ itemId, quantity, price })),
-      delivery,
+      delivery: { ...entered, city: basket.restaurantCity },
       paymentToken,
     };
     const body = JSON.stringify(request);

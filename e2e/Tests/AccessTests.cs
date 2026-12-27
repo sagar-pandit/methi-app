@@ -48,7 +48,7 @@ public class AccessTests : IAsyncLifetime
     public async Task A_signed_in_user_opens_only_what_their_roles_allow(string email, string roles)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants");
+        await page.GotoAsync($"{Gateway}/");
         await LocalStack.SignInFromTheHeaderAsync(page, email);
 
         foreach (var (path, heading, role) in ProtectedPages)
@@ -116,7 +116,7 @@ public class AccessTests : IAsyncLifetime
     public async Task A_form_posted_from_another_origin_does_not_sign_the_user_out(string origin, int status)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants");
+        await page.GotoAsync($"{Gateway}/");
         await LocalStack.SignInFromTheHeaderAsync(page, "customer@methi.local");
         await page.RouteAsync($"{origin}/**", route => route.FulfillAsync(new()
         {
