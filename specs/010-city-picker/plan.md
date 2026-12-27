@@ -69,7 +69,7 @@ frontend/methi-app/src/app/features/
 └── checkout/                           city shown instead of typed; what is filled in
 e2e/Tests/                              browsing by city, checkout, accessibility states
 load/gateway.js                         lists one city's restaurants, as the app now does
-docs/architecture/flows/02-browse-restaurants.md, README.md, postman/
+docs/architecture/flows/02-browse-restaurants.md, README.md
 ```
 
 **Structure Decision**: The existing feature folders. The choice of city stays in `restaurants/`, because
