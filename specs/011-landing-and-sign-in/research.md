@@ -12,18 +12,19 @@
 
 ## R2 Where the search and filters live
 
-- **Decision**: In the address: `/restaurants?cityId=&q=&cuisine=&open=1`. Typing replaces the current
-  history entry; choosing a cuisine or "Open now" does too. Only a change of city adds one, as in spec 010.
+- **Decision**: In the address: `/?cityId=&q=&cuisine=&open=1&mode=`. Typing replaces the current
+  history entry; choosing a cuisine or "Open now" does too. Only a change of city, as in spec 010, or of mode (R14) adds one.
 - **Rationale**: Back from a restaurant then restores everything (Story 1, scenario 6) without extra code, and
   the header and page share state without a service. Replacing keeps Back from undoing letter by letter.
 - **City changes**: From one city to another, `q`, `cuisine` and `open` are dropped. From no city to a city,
   `cuisine` is kept (FR-003a). Completing an address with the remembered city keeps them all.
-- **Old addresses**: `page` is ignored.
+- **Old addresses**: `page` is ignored. Spec 010 moved the page from `/restaurants` to `/` and redirects the old
+  address with its parameters; this feature keeps that redirect.
 
 ## R3 City and search in the header, on the landing page only
 
 - **Decision**: A `LandingTools` component in `features/restaurants/`, which the header shows, loaded on
-  demand, when the address's path is exactly `/restaurants`. The list of cities moves from the page to a
+  demand, when the address's path is exactly `/`. The list of cities moves from the page to a
   service, so that the tools and the page share one request.
 - **Alternatives considered**: A second router outlet, or a portal from the page into the header, does the same
   with more to understand.
@@ -115,8 +116,58 @@
 
 ## R12 Tests
 
-- **Vitest**: filter function, landing page states, guard, interceptor, dialog service, both forms, the simulation.
+- **Vitest**: filter function, city box, modes, breadcrumb, landing page states, guard, interceptor, dialog service, both forms, the simulation.
 - **Accessibility**: the landing page on port 4200, both dialogs in each state on 4201, each in light and dark mode and at 360
   pixels wide.
 - **End to end**: browsing tests follow the new layout; sign-in tests change only the button names, because the served app
   still goes to Keycloak.
+
+## R13 The box for city and search
+
+- **Decision**: One bordered `<form role="search">` with two plain inputs. The city input has Material's
+  autocomplete, attached to the whole city part so that the list lines up with it. Below 40rem the parts are stacked.
+  This replaces the native select of spec 010, research 7.
+- **Showing the city**: The input's value is the chosen city's name, and it is selected when the list opens, so
+  typing replaces it. Until something is typed, every city is listed.
+- **Typing**: The first match is highlighted, so Enter chooses it. Before typing nothing is highlighted, so Enter
+  changes nothing.
+- **Leaving without choosing**: The list's `closed` event puts the chosen city's name back. Material also sends that event
+  when the last option disappears, which would delete what the visitor is typing. So "No city matches" is
+  a disabled option, and the list is never empty.
+- **Rationale**: Typing to filter needs more than a select. Two Material form fields would each draw their own box.
+- **Search text**: The box says "Search for a restaurant or cuisine", because dishes cannot be searched (FR-008).
+- **Alternatives considered**: The prototype showed the city as the placeholder of an empty input. It looks the same, but
+  screen readers do not reliably read a placeholder beside a label, and FR-023 needs them to say the city.
+
+## R14 Modes
+
+- **Decision**: Material's tab links (`mat-tab-nav-bar`) with an icon in a circle, above one panel. `mode=dining-out` or
+  `mode=nightlife` in the address; without it, or with anything else, Delivery. Choosing one adds a history entry and
+  keeps the other parameters (FR-002d).
+- **Coming soon**: The panel then holds only the message and a link back to Delivery. The restaurants stay loaded, so going back
+  asks the server for nothing.
+- **City or search meanwhile**: Both drop `mode`, so the visitor sees the result.
+- **Narrow screens**: Below 40rem the icon stands above a smaller name, so that all three fit at 360 pixels. At the
+  prototype's size Material hides Nightlife behind an arrow.
+- **Alternatives considered**: A route for each mode would lose the shared city, search and filters. `mat-tab-group` keeps its
+  choice in itself, not in the address.
+
+## R15 Breadcrumb
+
+- **Decision**: A `<nav aria-label="Breadcrumb">` with an ordered list, written in the landing page. Home links to `/`,
+  where the remembered city is filled in as in spec 010, so search, filters and mode are dropped (FR-002b). India is text; the last entry has
+  `aria-current="page"`. Not shown without a city.
+- **Rationale**: Material has no breadcrumb, and one use does not justify a shared component.
+
+## R16 Icons
+
+- **Decision**: `mat-icon` with the few Material Symbols needed, registered as inline SVG. Their Apache 2.0 licence and source go
+  into the credits file beside the photographs.
+- **Rationale**: No icon font to download, no request that the content security policy would have to allow, and colours
+  follow the theme. Zomato's icons are not used (FR-009).
+
+## R17 What screen readers hear
+
+- **Decision**: The status text of spec 010 stays the only live region. It says, for example, "4 restaurants in Pune" or
+  "Nightlife is coming soon." The tabs say which mode is chosen, and the city box which city.
+- **Rationale**: One region avoids two messages at once (FR-023).

@@ -4,8 +4,9 @@
 
 ## Summary
 
-The restaurants page becomes a landing page: city choice and search in the header, a row of cuisine
-photographs, filters and restaurant cards. It loads one city's restaurants with the existing API and
+The restaurants page becomes a landing page: one box for city and search in the header, a breadcrumb, the modes
+Dining Out, Delivery and Nightlife, a row of cuisine photographs, filters and restaurant cards. Only Delivery has content;
+the other two say "Coming soon". It loads one city's restaurants with the existing API and
 filters them in the browser. Logging in and signing up get dialogs, written against a proposed contract.
 The build that the gateway serves keeps today's Keycloak redirect. A separate development build switches
 the dialogs on with simulated answers. Decisions are in [research.md](./research.md).
@@ -14,9 +15,9 @@ the dialogs on with simulated answers. Decisions are in [research.md](./research
 
 **Language/Version**: TypeScript 6 with Angular 22; C# on .NET 10 for the end-to-end tests only
 
-**Primary Dependencies**: Angular Material (dialog, form field, chips), Angular Router, `httpResource`, reactive forms. No new dependency.
+**Primary Dependencies**: Angular Material (autocomplete, tabs, icon, dialog, form field, chips), Angular Router, `httpResource`, reactive forms. No new dependency.
 
-**Storage**: None new. Search and filters live in the page's address; the city as in spec 010.
+**Storage**: None new. Search, filters and mode live in the page's address; the city as in spec 010.
 
 **Testing**: Vitest; Playwright with axe, against the normal and the simulated development server
 
@@ -34,15 +35,15 @@ the dialogs on with simulated answers. Decisions are in [research.md](./research
 
 | Principle | How the plan meets it | Result |
 |---|---|---|
-| I Learning first | Teaches page state in the address, lazy dialogs, focus handling, and building against a contract before the server exists | Pass |
-| II Simplicity | Filtering is one pure function; one switch; no state library and no new dependency | Pass |
+| I Learning first | Teaches page state in the address, an accessible city box, lazy dialogs, focus handling, and building against a contract before the server exists | Pass |
+| II Simplicity | Filtering is one pure function; one switch; no state library and no new dependency. The two "Coming soon" modes are the user's decision and add one message, no structure for later | Pass |
 | III Tests | Unit and accessibility tests with each story; a check that the served build holds no simulation; coverage stays at 70% or more | Pass |
 | IV Contract first | [contracts/sign-in.openapi.yml](./contracts/sign-in.openapi.yml) comes before the dialogs. It stays out of `api/`, which describes what runs | Pass |
 | V Security | The served build sends no password. Password handling needs a new decision in ADR-002 before spec 012 | Pass |
 | VI Observable | No new server operation. Passwords are never logged | Pass |
 | VII Local first | Photographs are free and stored in the repository; nothing hosted | Pass |
 
-Re-checked after design: unchanged. No violations to justify.
+Re-checked after design, and again on 2026-12-27 with the city box, breadcrumb and modes: no violations to justify.
 
 ## Project Structure
 
@@ -61,7 +62,7 @@ specs/011-landing-and-sign-in/
 ```text
 frontend/methi-app/
 ├── angular.json, package.json          the simulated configuration and `npm run start:dialogs`
-├── PHOTO-CREDITS.md                    source and licence of every photograph
+├── PHOTO-CREDITS.md                    source and licence of every photograph and of the icons
 ├── public/cuisines/                    one WebP for each of the 14 cuisines, and general.webp
 └── src/
     ├── environments/                   the switch: dialogs off, or on with simulated answers
@@ -72,7 +73,9 @@ frontend/methi-app/
         ├── shared/account-dialog/      the dialog with its log in and sign up forms
         ├── shared/header/              wording; shows the landing tools on the landing page
         ├── shared/request-status/      loads again after logging in
-        ├── features/restaurants/       landing page, landing tools, cuisine row, card, filter function
+        ├── shared/icons.ts             the icons, as inline SVG
+        ├── features/restaurants/       landing page with breadcrumb and modes, landing tools with the city box,
+        │                               cuisine row, card, filter function
         └── features/checkout/          message when the session has ended
 e2e/Tests/                              landing page, wording, dialog accessibility
 .github/workflows/build.yml             second development server; check of the served build
@@ -88,7 +91,7 @@ Spec 010 merges to `main` first, and `main` is then merged into this branch. Bot
 its tests and the header's surroundings.
 
 1. Photographs and their credits.
-2. Landing page (P1): filter function, cards, row, filters, header tools, tests. It can ship on its own.
+2. Landing page (P1): filter function, cards, row, filters, city and search box, breadcrumb, modes, tests. It can ship on its own.
 3. Contract, switch, simulated answers and the dialog service.
 4. Log in dialog (P2), then sign up (P3).
 5. Guard, interceptor and checkout (P4).
@@ -98,6 +101,7 @@ its tests and the header's surroundings.
 
 | Risk | Handling |
 |---|---|
-| Spec 010 is built differently from its plan | Step 2 starts only after 010 is merged; compare research R2 with the real code then |
+| Spec 010 is built but not merged, and may still change | Step 2 starts only after it is merged. Its page is at `/`, which this plan already follows |
+| Material's autocomplete closes its list when nothing matches, or changes this in an update | Unit tests cover every row of "City box" in data-model.md |
 | The gateway cannot offer the proposed contract | Spec 012 may change it. Only the session service and the simulation know its details |
 | Too few good photographs with a free licence | The general photograph stands in for a cuisine until one is found; spec FR-009a needs all of them before the feature is done |

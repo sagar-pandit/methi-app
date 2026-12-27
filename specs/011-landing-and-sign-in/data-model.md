@@ -10,6 +10,7 @@ No database table, column or message changes.
 | `q` | Search text | Trimmed, at most 100 characters; left out when empty |
 | `cuisine` | One cuisine | Compared without regard to case; left out for all |
 | `open` | `1` for "Open now" | Any other value counts as off |
+| `mode` | `dining-out` or `nightlife` | Any other value counts as Delivery; left out for Delivery |
 | `page` | Old addresses only | Ignored |
 
 A restaurant is shown when all of these hold:
@@ -18,7 +19,21 @@ A restaurant is shown when all of these hold:
 - `cuisine` is empty, or equals the restaurant's
 - `open` is off, or the restaurant is open
 
+### What changes the address
+
+| Action | `cityId` | `q`, `cuisine`, `open` | `mode` | History |
+|---|---|---|---|---|
+| Choose the first city | set | `cuisine` kept, the others are empty | dropped | new entry |
+| Choose another city | set | dropped | dropped | new entry |
+| Type a search | kept | `q` set, the others kept | dropped | replaced |
+| Choose a cuisine or "Open now" | kept | that one set, the others kept | already absent | replaced |
+| Choose a mode | kept | kept | set, or dropped for Delivery | new entry |
+| Breadcrumb "Home" | the remembered city | dropped | dropped | new entry |
+
 ### What the page shows
+
+The modes are always shown, and the breadcrumb whenever a city is chosen. In Dining Out and Nightlife, only the "Coming soon"
+message and the way back to Delivery stand below them. The table is for Delivery.
 
 | City | Restaurants | Shown |
 |---|---|---|
@@ -28,6 +43,16 @@ A restaurant is shown when all of these hold:
 | Chosen | none in the city | Message from spec 010 |
 | Chosen | none match | Cuisines of this city, and "No restaurants match" with "Clear filters" |
 | Chosen | some match | Cuisines of this city, the number found, and the cards |
+
+## City box
+
+| Situation | The input shows | The list shows |
+|---|---|---|
+| No city | "Choose a city" as a hint | Every active city |
+| City chosen, list just opened | The city's name, selected | Every active city |
+| Typing | The typed text | Cities containing it, ignoring case and outer spaces; the first is highlighted |
+| Nothing matches | The typed text | "No city matches", which cannot be chosen |
+| Closed without choosing | The chosen city's name, or the hint | closed |
 
 ## Cuisine picture
 
