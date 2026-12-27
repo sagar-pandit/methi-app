@@ -12,6 +12,6 @@ describe('NoAccessPage', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h2')?.textContent).toBe('No access');
     expect(element.textContent).toContain('Your account does not have access to this page.');
-    expect(element.querySelector('a')?.getAttribute('href')).toBe('/restaurants');
+    expect(element.querySelector('a')?.getAttribute('href')).toBe('/');
   });
 });

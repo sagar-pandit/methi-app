@@ -24,6 +24,14 @@ html {
     )
   );
 
+  // Material keeps the list of a native select black on white, which cannot be read in the dark.
+  --mat-form-field-select-option-text-color: var(--mat-sys-on-surface);
+  --mat-form-field-select-disabled-option-text-color: var(--mat-sys-on-surface-variant);
+
+  option {
+    background: var(--mat-sys-surface-container);
+  }
+
   // Material has no token for "good news" or for the mark of vegetarian food.
   --methi-positive: light-dark(#1b5e20, #8fd694);
   --methi-negative: light-dark(#8e1c14, #ffb4a9);

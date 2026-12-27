@@ -4,7 +4,6 @@ import { check, fail } from 'k6';
 
 const baseUrl = __ENV.BASE_URL || 'https://localhost:5001';
 const rate = Number(__ENV.RATE || 100);
-const restaurantsUrl = `${baseUrl}/api/v1/restaurants`;
 
 // The limits come from "Load target" in docs/architecture/target-architecture.md.
 export const options = {
@@ -30,17 +29,26 @@ export const options = {
   },
 };
 
-// Finds one restaurant to open, and stops the run early if the list cannot be read.
+// Finds a city and one of its restaurants, and stops the run early if they cannot be read.
 export function setup() {
-  const response = http.get(restaurantsUrl);
+  const cityId = firstId(`${baseUrl}/api/v1/cities`);
+  const restaurantsUrl = `${baseUrl}/api/v2/restaurants?cityId=${cityId}`;
+  return {
+    restaurantsUrl,
+    restaurantUrl: `${baseUrl}/api/v1/restaurants/${firstId(restaurantsUrl)}`,
+  };
+}
+
+function firstId(url) {
+  const response = http.get(url);
   if (response.status !== 200) {
-    fail(`The restaurant list answered ${response.status}.`);
+    fail(`${url} answered ${response.status}.`);
   }
-  return { restaurantUrl: `${restaurantsUrl}/${response.json('items.0.id')}` };
+  return response.json('items.0.id');
 }
 
 // One request each time, so that RATE is requests per second.
-export default function ({ restaurantUrl }) {
+export default function ({ restaurantsUrl, restaurantUrl }) {
   const url = exec.scenario.iterationInTest % 2 === 0 ? restaurantsUrl : restaurantUrl;
   const response = http.get(url);
   check(response, { 'answered with 200': (r) => r.status === 200 });

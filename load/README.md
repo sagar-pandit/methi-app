@@ -35,5 +35,5 @@ up with the rate. The target is 5,800 requests per second, from the
 [target design](../docs/architecture/target-architecture.md#load-target). Raise the rate in steps to find
 the first bottleneck.
 
-The script asks for the restaurant list and for one restaurant with its menu, in turn. On one computer the
+The script asks for one city's restaurants and for one restaurant with its menu, in turn. On one computer the
 numbers show how the parts compare and where they slow down, not that the design meets its target.

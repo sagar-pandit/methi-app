@@ -10,6 +10,7 @@ import { Basket } from './basket.models';
 const empty: Basket = {
   restaurantId: null,
   restaurantName: null,
+  restaurantCity: null,
   isOpen: false,
   items: [],
   total: 0,
@@ -21,6 +22,7 @@ function holding(quantity: number): Basket {
   return {
     ...empty,
     restaurantName: 'Spice Route',
+    restaurantCity: 'Pune',
     items: [{ ...item, quantity, status: 'available' }],
   };
 }

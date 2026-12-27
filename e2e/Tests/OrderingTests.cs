@@ -158,7 +158,7 @@ public class OrderingTests : IAsyncLifetime
     private async Task<IPage> SignInAsync(string email)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants");
+        await page.GotoAsync($"{Gateway}/");
         await LocalStack.SignInFromTheHeaderAsync(page, email);
         return page;
     }
@@ -232,7 +232,7 @@ public class OrderingTests : IAsyncLifetime
     {
         await page.GotoAsync($"{Gateway}/checkout");
         await page.GetByLabel("Address").FillAsync("12 Lake Road");
-        await page.GetByLabel("City").FillAsync(kitchen.City);
+        await Expect(page.GetByText($"City: {kitchen.City}.")).ToBeVisibleAsync();
         await page.GetByLabel("PIN code").FillAsync(kitchen.Pincode);
         await page.GetByLabel("Mobile number").FillAsync("9876543210");
     }

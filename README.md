@@ -17,7 +17,7 @@ today.
 
 ## Overview
 
-Methi is a full-stack food delivery application. Today a visitor can browse a paged list of restaurants,
+Methi is a full-stack food delivery application. Today a visitor can choose a city, browse its restaurants,
 see which are open, and read their menus, without signing in. People can create a customer account, sign
 in and out, and see their account. A customer can fill a basket, check out, pay with a test payment
 method, follow their orders and cancel them (see [Ordering](#ordering)). Administrators can manage

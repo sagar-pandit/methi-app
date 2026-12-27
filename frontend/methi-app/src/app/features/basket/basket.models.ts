@@ -23,6 +23,8 @@ export interface BasketItem {
 export interface Basket {
   restaurantId: string | null;
   restaurantName: string | null;
+  /** Where the restaurant delivers. */
+  restaurantCity: string | null;
   isOpen: boolean;
   items: BasketItem[];
   total: number;

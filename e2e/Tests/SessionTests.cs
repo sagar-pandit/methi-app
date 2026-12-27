@@ -33,7 +33,7 @@ public class SessionTests : IAsyncLifetime
     public async Task When_the_session_has_ended_signing_in_again_returns_to_the_same_page()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants");
+        await page.GotoAsync($"{Gateway}/");
         await LocalStack.SignInFromTheHeaderAsync(page, Customer);
         // To the gateway, a browser without its cookie is one whose session has ended.
         await page.Context.ClearCookiesAsync(new() { Name = "__Host-methi-session" });
@@ -53,10 +53,10 @@ public class SessionTests : IAsyncLifetime
     {
         await using var context = await _browser.NewContextAsync(new() { IgnoreHTTPSErrors = true });
         var first = await context.NewPageAsync();
-        await first.GotoAsync($"{Gateway}/restaurants");
+        await first.GotoAsync($"{Gateway}/");
         await LocalStack.SignInFromTheHeaderAsync(first, Customer);
         var second = await context.NewPageAsync();
-        await second.GotoAsync($"{Gateway}/restaurants");
+        await second.GotoAsync($"{Gateway}/");
         await second.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
         await Expect(second.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true })).ToBeVisibleAsync();
 
@@ -75,7 +75,7 @@ public class SessionTests : IAsyncLifetime
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign in again" }).ClickAsync();
         await LocalStack.FillSignInAsync(page, Customer, LocalStack.SamplePassword);
 
-        await Expect(page).ToHaveURLAsync($"{Gateway}/restaurants");
+        await Expect(page).ToHaveURLAsync($"{Gateway}/");
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Sign out" })).ToBeVisibleAsync();
     }
 }

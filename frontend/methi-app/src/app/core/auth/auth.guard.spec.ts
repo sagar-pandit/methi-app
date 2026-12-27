@@ -85,7 +85,7 @@ const users: [string, Role[] | undefined][] = [
 ];
 
 const pages: [string, Role | 'signed-in' | 'everyone'][] = [
-  ['/restaurants', 'everyone'],
+  ['/', 'everyone'],
   ['/restaurants/a1', 'everyone'],
   ['/no-access', 'everyone'],
   ['/profile', 'signed-in'],
@@ -143,7 +143,8 @@ describe('who may open which page', () => {
       }
 
       expect(sessions.signIn).not.toHaveBeenCalled();
-      expect(TestBed.inject(Location).path()).toBe(url);
+      // Angular gives the home address as an empty path.
+      expect(TestBed.inject(Location).path() || '/').toBe(url);
       const refused = heading(harness) === 'No access' && url !== '/no-access';
       expect(refused).toBe(outcome === 'no-access');
     });
@@ -151,7 +152,7 @@ describe('who may open which page', () => {
 
   it('keeps the address that was asked for when another page leads there', async () => {
     signedInWith(['customer']);
-    const harness = await RouterTestingHarness.create('/restaurants');
+    const harness = await RouterTestingHarness.create('/');
 
     await TestBed.inject(Router).navigateByUrl('/admin');
     await harness.fixture.whenStable();

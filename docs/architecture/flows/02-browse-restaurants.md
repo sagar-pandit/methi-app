@@ -23,6 +23,7 @@ An empty list is a normal `200` response, not a `404`.
 
 Every restaurant belongs to a city. `GET /api/v1/cities` lists the active cities, and
 `GET /api/v2/restaurants?cityId=` lists one city's restaurants; an unknown or inactive city is a
-`404`. `v1` still lists every restaurant, and the app uses it until it has a city picker.
+`404`. The app asks for a city first, keeps it in the page's address and remembers it in the browser.
+`v1` still lists every restaurant, but the app no longer uses it.
 Administrators add cities and turn them off and on; a city with active restaurants stays on. A city
 may have alternative names, such as "Bombay", which a delivery address may use.

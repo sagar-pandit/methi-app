@@ -30,7 +30,7 @@
 
   @if (contents.items.length === 0) {
     <p>Your basket is empty.</p>
-    <a mat-stroked-button routerLink="/restaurants">Browse restaurants</a>
+    <a mat-stroked-button routerLink="/">Browse restaurants</a>
   } @else {
     <section class="card">
       <h3>{{ contents.restaurantName }}</h3>
@@ -52,15 +52,18 @@
     <form [formGroup]="form" (ngSubmit)="placeOrder(contents)">
       <section class="card">
         <h3>Delivery</h3>
+        @if (contents.restaurantCity; as city) {
+          <p>City: {{ city }}. This restaurant delivers only there.</p>
+        } @else {
+          <p class="notice">
+            The city this restaurant delivers in could not be loaded, so you cannot order yet.
+          </p>
+          <button mat-stroked-button type="button" (click)="basket.reload()">Try again</button>
+        }
         <mat-form-field>
           <mat-label>Address</mat-label>
           <input matInput formControlName="addressLine" autocomplete="street-address" />
           <mat-error>Enter the address, up to 200 characters.</mat-error>
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>City</mat-label>
-          <input matInput formControlName="city" autocomplete="address-level2" />
-          <mat-error>Enter the city, up to 100 characters.</mat-error>
         </mat-form-field>
         <mat-form-field>
           <mat-label>PIN code</mat-label>

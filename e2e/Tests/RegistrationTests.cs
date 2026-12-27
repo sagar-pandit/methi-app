@@ -33,12 +33,12 @@ public class RegistrationTests : IAsyncLifetime
     public async Task A_visitor_creates_an_account_and_is_signed_in_as_a_customer()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants?page=2");
+        await page.GotoAsync($"{Gateway}/?page=2");
         var email = NewEmail();
 
         await RegisterAsync(page, email, Password);
 
-        await Expect(page).ToHaveURLAsync($"{Gateway}/restaurants?page=2");
+        await Expect(page).ToHaveURLAsync($"{Gateway}/?page=2");
         await page.GetByRole(AriaRole.Link, new() { Name = "New Visitor" }).ClickAsync();
         await Expect(page.Locator("app-profile-page dd")).ToHaveTextAsync(["New Visitor", email, "customer"]);
     }
@@ -47,7 +47,7 @@ public class RegistrationTests : IAsyncLifetime
     public async Task An_email_address_with_an_account_is_refused_with_a_way_to_sign_in()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants");
+        await page.GotoAsync($"{Gateway}/");
 
         await RegisterAsync(page, "customer@methi.local", Password);
 
@@ -60,7 +60,7 @@ public class RegistrationTests : IAsyncLifetime
     public async Task A_password_that_breaks_a_rule_is_refused_and_the_rule_is_named()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/restaurants");
+        await page.GotoAsync($"{Gateway}/");
 
         await RegisterAsync(page, NewEmail(), "Short-pw-1");
 

@@ -7,6 +7,7 @@ namespace Methi.Services.Ordering.Baskets;
 public record BasketView(
     Guid? RestaurantId,
     string? RestaurantName,
+    string? RestaurantCity,
     bool IsOpen,
     IReadOnlyList<BasketItemView> Items,
     decimal Total,
@@ -30,7 +31,7 @@ public static class BasketViews
             .SingleOrDefaultAsync(candidate => candidate.CustomerId == customerId, cancellationToken);
         if (basket is null)
         {
-            return new BasketView(null, null, false, [], 0, details);
+            return new BasketView(null, null, null, false, [], 0, details);
         }
 
         var restaurant = await database.Restaurants
@@ -41,6 +42,7 @@ public static class BasketViews
         return new BasketView(
             basket.RestaurantId,
             restaurant?.Name,
+            restaurant?.City,
             restaurant is { IsActive: true } && restaurant.IsOpen(now),
             items,
             items.Sum(item => item.LineTotal),
