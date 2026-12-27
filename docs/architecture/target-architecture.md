@@ -2,8 +2,8 @@
 
 **Status**: Approved 2026-12-22. **Target design, partly built.** Build steps 1 and 2 are built:
 browsing restaurants, and signing in. Of step 3, placing and paying for an order, and the restaurant's
-answer, capture and kitchen (without the reminder, "cannot complete" and refunds) are built, and so is
-managing restaurants and menus. Delivery
+answer, capture and kitchen (without the reminder), cancellation and refunds are built, and so is
+managing restaurants and menus. Payment webhooks and reconciliation are still to come. Delivery
 and Notification have no business endpoints yet.
 
 Decisions are recorded in the ADRs listed at the end.
@@ -198,7 +198,7 @@ Every waiting state has a limit. These are starting values, kept in configuratio
 | Cancellation arrives before authorisation | Payment records it and voids any late authorisation                  |
 | Payment webhook is lost                   | Scheduled reconciliation with the provider                           |
 | Capture result unknown                    | Order stays `Capturing` until Payment confirms; admin alerted        |
-| Refund fails                              | Retry, then add to an admin list                                     |
+| Refund fails                              | Retry, then alert an admin (a list once there are admin screens)     |
 | RabbitMQ is down                          | Messages wait in the outbox                                          |
 | Message arrives twice or out of order     | Inbox deduplication, and state rules that reject invalid changes     |
 | Message arrives before it can apply       | Retried after a delay, not dropped                                   |
@@ -250,8 +250,8 @@ Every waiting state has a limit. These are starting values, kept in configuratio
 
 1. Gateway, Catalog and Angular restaurant browsing (built)
 2. Keycloak login (built)
-3. Ordering and Payment with outbox, saga and refunds (placing and paying built; restaurant answers,
-   capture, cancellation and refunds still to come)
+3. Ordering and Payment with outbox, saga and refunds (built, except payment webhooks and
+   reconciliation)
 4. Delivery with simulated drivers and live tracking
 5. Load tests at 5,800 requests/s
 

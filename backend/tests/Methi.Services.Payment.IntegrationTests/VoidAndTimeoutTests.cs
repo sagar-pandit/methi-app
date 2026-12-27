@@ -188,6 +188,9 @@ public class VoidAndTimeoutTests(ContainerStack stack)
         public Task<ProviderStatus> CaptureAsync(Guid key, string token, CancellationToken cancellationToken) =>
             provider.CaptureAsync(key, token, cancellationToken);
 
+        public Task RefundAsync(Guid key, string token, CancellationToken cancellationToken) =>
+            provider.RefundAsync(key, token, cancellationToken);
+
         public Task VoidAsync(Guid key, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("The provider cannot release it.");
     }

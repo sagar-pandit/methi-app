@@ -23,6 +23,9 @@ export const PAYMENT_METHODS = [
   { token: 'tok_capture_fail', name: 'Cannot be charged' },
   { token: 'tok_capture_late', name: 'Charged, answers late' },
   { token: 'tok_capture_silent', name: 'Charging never answers' },
+  { token: 'tok_refund_fail', name: 'Cannot be refunded' },
+  { token: 'tok_refund_late', name: 'Refunded, answers late' },
+  { token: 'tok_refund_silent', name: 'Refunding never answers' },
 ];
 
 function required(...validators: ReturnType<typeof Validators.pattern>[]) {
@@ -46,6 +49,7 @@ function required(...validators: ReturnType<typeof Validators.pattern>[]) {
   ],
   templateUrl: './checkout.page.html',
   styleUrl: './checkout.page.scss',
+  host: { class: 'narrow' },
 })
 export class CheckoutPage {
   private readonly http = inject(HttpClient);

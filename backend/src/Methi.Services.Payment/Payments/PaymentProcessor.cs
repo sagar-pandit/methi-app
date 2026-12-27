@@ -54,8 +54,12 @@ public class PaymentProcessor(
         Authorise,
         Capture,
         Release,
+        Refund,
     }
 
+    /// <param name="AskedBefore">
+    /// The provider was asked to do this before, or to take money that is now to be released, and may have.
+    /// </param>
     private sealed record Job(Guid OrderId, decimal Amount, string Token, Work Work, bool AskedBefore, bool Expired);
 
     private async Task<List<Guid>> FindDueAsync(int room, CancellationToken cancellationToken)
@@ -86,13 +90,23 @@ public class PaymentProcessor(
         var work = WorkFor(payment);
         var job = new Job(
             orderId, payment.Amount, payment.Token, work,
-            AskedBefore: work == Work.Capture ? payment.CaptureAttempted : payment.Attempted,
+            AskedBefore: work switch
+            {
+                Work.Capture => payment.CaptureAttempted,
+                Work.Release => payment.CaptureIsUnknown,
+                Work.Refund => payment.RefundAttempted,
+                _ => payment.Attempted,
+            },
             // The time limit is for holding the money. Held money is taken whenever that is asked.
             Expired: work == Work.Authorise && !payment.MayBeCharged(now));
         payment.Claim(now + options.Value.Claim);
         if (work == Work.Capture)
         {
             payment.MarkCaptureAttempted();
+        }
+        else if (work == Work.Refund)
+        {
+            payment.MarkRefundAttempted();
         }
         else if (work == Work.Authorise && !job.Expired)
         {
@@ -111,9 +125,15 @@ public class PaymentProcessor(
         }
     }
 
-    // Held money is released only if that was asked for, and otherwise taken.
+    // Held money is released only if that was asked for, and otherwise taken. Taken money has work left only
+    // when it was asked back.
     private static Work WorkFor(Payment payment)
     {
+        if (payment.Status == PaymentStatus.Captured)
+        {
+            return Work.Refund;
+        }
+
         if (payment.Status != PaymentStatus.Authorised)
         {
             return Work.Authorise;
@@ -127,6 +147,12 @@ public class PaymentProcessor(
         if (job.Work == Work.Release)
         {
             await ReleaseAsync(job, cancellationToken);
+            return;
+        }
+
+        if (job.Work == Work.Refund)
+        {
+            await RefundAsync(job, cancellationToken);
             return;
         }
 
@@ -217,35 +243,81 @@ public class PaymentProcessor(
 
     private async Task ReleaseAsync(Job job, CancellationToken cancellationToken)
     {
+        var wasTaken = false;
         try
         {
-            await CallAsync(
-                async token =>
-                {
-                    await provider.VoidAsync(job.OrderId, token);
-                    return true;
-                },
-                cancellationToken);
+            // Money that was taken after all must be refunded: a release would leave the customer charged.
+            wasTaken = job.AskedBefore && await IsAsync(ProviderStatus.Captured, job, cancellationToken);
+            if (!wasTaken)
+            {
+                await CallAsync(token => provider.VoidAsync(job.OrderId, token), cancellationToken);
+            }
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
-            await RecordReleaseFailureAsync(job.OrderId, exception, cancellationToken);
+            await RecordFailureAsync(job.OrderId, "Release", exception, cancellationToken);
             return;
         }
 
-        await SaveAsync(job.OrderId, (database, payment, _) => database.Released(payment), cancellationToken);
+        await SaveAsync(
+            job.OrderId,
+            (database, payment, now) =>
+            {
+                if (wasTaken)
+                {
+                    database.ApplyCapture(payment, ProviderStatus.Captured, now);
+                }
+                else
+                {
+                    database.Released(payment);
+                }
+            },
+            cancellationToken);
     }
 
-    private Task RecordReleaseFailureAsync(Guid orderId, Exception exception, CancellationToken cancellationToken) =>
+    // After an unclear call, what the provider knows decides whether to ask again.
+    private async Task RefundAsync(Job job, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!job.AskedBefore || !await IsAsync(ProviderStatus.Refunded, job, cancellationToken))
+            {
+                await CallAsync(token => provider.RefundAsync(job.OrderId, job.Token, token), cancellationToken);
+            }
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            await RecordFailureAsync(job.OrderId, "Refund", exception, cancellationToken);
+            return;
+        }
+
+        await SaveAsync(job.OrderId, (database, payment, _) => database.Refunded(payment), cancellationToken);
+        logger.LogInformation("Order {OrderId}: the money is refunded", job.OrderId);
+    }
+
+    private async Task<bool> IsAsync(ProviderStatus status, Job job, CancellationToken cancellationToken) =>
+        await CallAsync(token => provider.FindAsync(job.OrderId, token), cancellationToken) == status;
+
+    private Task RecordFailureAsync(
+        Guid orderId, string work, Exception exception, CancellationToken cancellationToken) =>
         SaveAsync(
             orderId,
             (_, payment, now) =>
             {
                 payment.VoidFailed(now + options.Value.RetryAfter);
-                PaymentOutcomes.CountReleaseFailure();
+                PaymentOutcomes.CountFailure(work, payment.NeedsAttention);
                 logger.Log(
                     payment.NeedsAttention ? LogLevel.Error : LogLevel.Warning, exception,
-                    "Release failed {Attempts} times for order {OrderId}", payment.VoidAttempts, orderId);
+                    "{Work} failed {Attempts} times for order {OrderId}", work, payment.VoidAttempts, orderId);
+            },
+            cancellationToken);
+
+    private Task CallAsync(Func<CancellationToken, Task> call, CancellationToken cancellationToken) =>
+        CallAsync(
+            async token =>
+            {
+                await call(token);
+                return true;
             },
             cancellationToken);
 

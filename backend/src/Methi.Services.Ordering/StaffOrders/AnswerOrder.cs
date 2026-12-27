@@ -10,9 +10,10 @@ using Microsoft.Extensions.Options;
 
 namespace Methi.Services.Ordering.StaffOrders;
 
-/// <summary>Accepting, rejecting and marking ready: everything staff say about an order.</summary>
+/// <summary>Accepting, rejecting, marking ready and giving up: everything staff say about an order.</summary>
 public class AnswerOrder(
     OrderingDbContext database,
+    OrderChanges changes,
     TimeProvider clock,
     IOptions<OrderingOptions> options,
     ILogger<AnswerOrder> logger)
@@ -28,6 +29,10 @@ public class AnswerOrder(
     public Task<Results<Ok<StaffOrder>, ProblemHttpResult>> ReadyAsync(
         Guid orderId, ClaimsPrincipal user, CancellationToken cancellationToken) =>
         AnswerAsync(orderId, user, "ready", Ready, cancellationToken);
+
+    public Task<Results<Ok<StaffOrder>, ProblemHttpResult>> CannotCompleteAsync(
+        Guid orderId, ClaimsPrincipal user, CancellationToken cancellationToken) =>
+        AnswerAsync(orderId, user, "cannot-complete", CannotCompleteOrderAsync, cancellationToken);
 
     private Task<AnswerOutcome> Accept(Order order, CancellationToken cancellationToken)
     {
@@ -50,6 +55,18 @@ public class AnswerOrder(
         {
             database.AddToOutbox(new VoidPayment(order.Id));
             await database.AfterCancellationAsync(order, now, cancellationToken);
+        }
+
+        return outcome;
+    }
+
+    private async Task<AnswerOutcome> CannotCompleteOrderAsync(Order order, CancellationToken cancellationToken)
+    {
+        var outcome = order.CannotComplete();
+        if (outcome == AnswerOutcome.Applied)
+        {
+            database.AddToOutbox(new RefundPayment(order.Id));
+            await database.AfterCancellationAsync(order, clock.GetUtcNow(), cancellationToken);
         }
 
         return outcome;
@@ -79,47 +96,18 @@ public class AnswerOrder(
             return TypedResults.Problem(statusCode: StatusCodes.Status403Forbidden);
         }
 
-        // A second look, after losing a race, finds what the winner did.
-        for (var attempt = 1; attempt <= 2; attempt++)
+        var (order, outcome) = await changes.ApplyAsync(
+            database.ReachedRestaurant(restaurantId), orderId, apply, cancellationToken);
+        if (order is null)
         {
-            var order = await database.ReachedRestaurant(restaurantId)
-                .Include(candidate => candidate.Lines)
-                .SingleOrDefaultAsync(candidate => candidate.Id == orderId, cancellationToken);
-            if (order is null)
-            {
-                return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound);
-            }
-
-            var outcome = await apply(order, cancellationToken);
-            if (outcome == AnswerOutcome.Refused)
-            {
-                break;
-            }
-
-            if (outcome == AnswerOutcome.Repeated || await TrySaveAsync(cancellationToken))
-            {
-                OrderMetrics.Answered(answer, outcome);
-                logger.LogInformation("Order {OrderId}: staff {Answer}, {Outcome}", orderId, answer, outcome);
-                return TypedResults.Ok(StaffOrder.From(order));
-            }
+            return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound);
         }
 
-        OrderMetrics.Answered(answer, AnswerOutcome.Refused);
-        logger.LogInformation("Order {OrderId}: staff {Answer} refused", orderId, answer);
-        return Refusal.Because("order-changed", "The order has changed. Read it again.");
-    }
-
-    private async Task<bool> TrySaveAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await database.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            database.ChangeTracker.Clear();
-            return false;
-        }
+        OrderMetrics.Answered(answer, outcome);
+        logger.LogInformation(
+            "Order {OrderId}: staff {UserId} {Answer}, {Outcome}", orderId, user.Id(), answer, outcome);
+        return outcome == AnswerOutcome.Refused
+            ? Refusal.Because("order-changed", "The order has changed. Read it again.")
+            : TypedResults.Ok(StaffOrder.From(order));
     }
 }

@@ -23,6 +23,18 @@ public class PaymentDeclinedHandler(OrderingDbContext database, TimeProvider clo
     }
 }
 
+/// <summary>The money that was taken for the order is returned.</summary>
+public class PaymentRefundedHandler(OrderingDbContext database, TimeProvider clock)
+    : IMessageHandler<PaymentRefunded>
+{
+    public async Task<HandleResult> HandleAsync(PaymentRefunded message, CancellationToken cancellationToken)
+    {
+        var order = await database.Orders.FindAsync([message.OrderId], cancellationToken);
+        order?.Refunded(clock.GetUtcNow());
+        return HandleResult.Done;
+    }
+}
+
 /// <summary>Payment holds nothing for the order any more.</summary>
 public class PaymentVoidedHandler(OrderingDbContext database, TimeProvider clock) : IMessageHandler<PaymentVoided>
 {

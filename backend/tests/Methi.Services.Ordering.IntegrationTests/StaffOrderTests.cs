@@ -103,6 +103,7 @@ public sealed class StaffOrderTests(ContainerStack stack) : IAsyncLifetime
     [InlineData("accept")]
     [InlineData("reject")]
     [InlineData("ready")]
+    [InlineData("cannot-complete")]
     public async Task Another_restaurants_order_is_as_if_it_did_not_exist(string answer)
     {
         var id = await WaitingOrderAsync();
@@ -225,6 +226,53 @@ public sealed class StaffOrderTests(ContainerStack stack) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task An_order_that_cannot_be_completed_is_cancelled_and_refunded_once()
+    {
+        var id = await WaitingOrderAsync();
+        await AssertCannotCompleteAsync(id);
+        await AnswerAsync(id, "accept");
+        await AssertCannotCompleteAsync(id);
+        await _app.PublishAsync(new PaymentCaptured(id));
+        await WaitForAsync(id, "Preparing");
+
+        Assert.Equal("Cancelled", await AnswerAsync(id, "cannot-complete"));
+        Assert.Equal("Cancelled", await AnswerAsync(id, "cannot-complete"));
+
+        Assert.Equal(new RefundPayment(id), Assert.Single(await _app.QueuedAsync<RefundPayment>()));
+        Assert.Empty(await _app.QueuedAsync<VoidPayment>());
+        Assert.Equal(
+            new OrderCancelled(id, SampleMenu.SpiceRoute, "RestaurantCouldNotComplete"),
+            Assert.Single(await _app.QueuedAsync<OrderCancelled>()));
+        var seen = await CustomerViewAsync(id);
+        Assert.Equal(("RestaurantCouldNotComplete", false), (seen.CancellationReason, seen.PaymentRefunded));
+        Assert.Empty((await _customer.GetFromJsonAsync<BasketView>("/api/v1/basket", Cancel))!.Items);
+
+        await _app.PublishAsync(new PaymentRefunded(id));
+        await ContainerStack.EventuallyAsync(
+            async () => (await CustomerViewAsync(id)).PaymentRefunded, "the refund is shown");
+    }
+
+    [Fact]
+    public async Task Of_ready_and_cannot_complete_at_once_exactly_one_wins()
+    {
+        var id = await WaitingOrderAsync();
+        await AnswerAsync(id, "accept");
+        await _app.PublishAsync(new PaymentCaptured(id));
+        await WaitForAsync(id, "Preparing");
+
+        var responses = await Task.WhenAll(
+            _staff.PostAsync($"{Orders}/{id}/ready", null, Cancel),
+            _staff.PostAsync($"{Orders}/{id}/cannot-complete", null, Cancel));
+
+        Assert.Equal(
+            [HttpStatusCode.OK, HttpStatusCode.Conflict],
+            responses.Select(response => response.StatusCode).Order());
+        var ready = (await _app.QueuedAsync<OrderReady>()).Count;
+        var refunds = (await _app.QueuedAsync<RefundPayment>()).Count;
+        Assert.Equal(1, ready + refunds);
+    }
+
+    [Fact]
     public async Task A_failed_capture_cancels_releases_and_refills_the_basket()
     {
         var id = await WaitingOrderAsync();
@@ -281,6 +329,13 @@ public sealed class StaffOrderTests(ContainerStack stack) : IAsyncLifetime
                 return response.StatusCode == HttpStatusCode.OK;
             },
             "the newcomer sees the order");
+    }
+
+    private async Task AssertCannotCompleteAsync(Guid id)
+    {
+        using var response = await _staff.PostAsync($"{Orders}/{id}/cannot-complete", null, Cancel);
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("order-changed", await response.CodeAsync());
     }
 
     private static StaffCopy Link(string userId, Guid restaurant) =>

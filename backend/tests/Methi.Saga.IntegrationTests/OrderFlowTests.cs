@@ -56,4 +56,39 @@ public class OrderFlowTests(ContainerStack stack)
             database.Payments.SingleAsync(row => row.OrderId == order));
         Assert.Equal(PaymentStatus.Voided, payment.Status);
     }
+
+    [Fact]
+    public async Task An_order_the_customer_cancels_is_not_charged()
+    {
+        await using var shop = await Shop.OpenAsync(stack);
+        var order = await shop.PlaceOrderAsync();
+        await shop.WaitForOrderAsync(order, "AwaitingRestaurant");
+
+        Assert.Equal(HttpStatusCode.OK, await shop.CancelAsync(order));
+
+        await ContainerStack.EventuallyAsync(
+            async () => (await shop.GetOrderAsync(order)).PaymentReleased, "the money is released");
+        Assert.Equal(PaymentStatus.Voided, await PaymentOfAsync(shop, order));
+    }
+
+    [Fact]
+    public async Task An_accepted_order_that_cannot_be_completed_is_refunded()
+    {
+        await using var shop = await Shop.OpenAsync(stack);
+        await shop.AnnounceStaffAsync();
+        var order = await shop.PlaceOrderAsync();
+        await shop.WaitForOrderAsync(order, "AwaitingRestaurant");
+        await shop.AnswerAsync(order, "accept");
+        await shop.WaitForOrderAsync(order, "Preparing");
+
+        Assert.Equal(HttpStatusCode.Conflict, await shop.CancelAsync(order));
+        Assert.Equal(HttpStatusCode.OK, await shop.AnswerAsync(order, "cannot-complete"));
+
+        await ContainerStack.EventuallyAsync(
+            async () => (await shop.GetOrderAsync(order)).PaymentRefunded, "the money is refunded");
+        Assert.Equal(PaymentStatus.Refunded, await PaymentOfAsync(shop, order));
+    }
+
+    private static Task<PaymentStatus> PaymentOfAsync(Shop shop, Guid order) => shop.PaymentAsync(database =>
+        database.Payments.Where(row => row.OrderId == order).Select(row => row.Status).SingleAsync());
 }

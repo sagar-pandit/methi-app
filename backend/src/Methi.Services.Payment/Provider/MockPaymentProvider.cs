@@ -29,6 +29,21 @@ public class MockPaymentProvider(IServiceScopeFactory scopes, IOptions<PaymentOp
     /// <summary>Holds the money, and never answers a capture.</summary>
     public const string CaptureNeverAnswers = "tok_capture_silent";
 
+    /// <summary>Takes the money, then refuses to return it.</summary>
+    public const string RefundFails = "tok_refund_fail";
+
+    /// <summary>Returns the money, then answers too slowly.</summary>
+    public const string RefundAnswersLate = "tok_refund_late";
+
+    /// <summary>Takes the money, and never answers a refund.</summary>
+    public const string RefundNeverAnswers = "tok_refund_silent";
+
+    private static readonly string[] Holding =
+    [
+        Approves, AnswersLate, CaptureFails, CaptureAnswersLate, CaptureNeverAnswers,
+        RefundFails, RefundAnswersLate, RefundNeverAnswers,
+    ];
+
     public async Task<ProviderStatus> AuthoriseAsync(
         Guid key, decimal amount, string token, CancellationToken cancellationToken)
     {
@@ -43,9 +58,7 @@ public class MockPaymentProvider(IServiceScopeFactory scopes, IOptions<PaymentOp
         }
 
         // An unknown reference is declined.
-        var status = token is Approves or AnswersLate or CaptureFails or CaptureAnswersLate or CaptureNeverAnswers
-            ? ProviderStatus.Approved
-            : ProviderStatus.Declined;
+        var status = Holding.Contains(token) ? ProviderStatus.Approved : ProviderStatus.Declined;
         await UseAsync(
             database => database.Add(new ProviderAuthorisation
             {
@@ -105,6 +118,34 @@ public class MockPaymentProvider(IServiceScopeFactory scopes, IOptions<PaymentOp
         }
 
         return status;
+    }
+
+    public async Task RefundAsync(Guid key, string token, CancellationToken cancellationToken)
+    {
+        var known = await FindAsync(key, cancellationToken);
+        if (known == ProviderStatus.Refunded)
+        {
+            return;
+        }
+
+        if (token == RefundNeverAnswers)
+        {
+            await StayQuietAsync(cancellationToken);
+            throw new TimeoutException("The provider did not answer.");
+        }
+
+        if (known != ProviderStatus.Captured || token == RefundFails)
+        {
+            throw new InvalidOperationException("The provider refused the refund.");
+        }
+
+        await UseAsync(
+            database => database.ProviderAuthorisations.Find(key)!.Status = ProviderStatus.Refunded,
+            cancellationToken);
+        if (token == RefundAnswersLate)
+        {
+            await StayQuietAsync(cancellationToken);
+        }
     }
 
     public Task VoidAsync(Guid key, CancellationToken cancellationToken) => UseAsync(

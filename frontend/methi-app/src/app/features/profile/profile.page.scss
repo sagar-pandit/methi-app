@@ -1,12 +1,6 @@
-:host {
-  display: block;
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1rem;
-}
-
 dt {
-  font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
 }
 
 dd {

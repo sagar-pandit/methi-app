@@ -25,5 +25,8 @@ public static class StaffOrderSetup
         orders.MapPost("/{orderId:guid}/ready", (
             Guid orderId, ClaimsPrincipal user, AnswerOrder answer, CancellationToken cancellationToken) =>
             answer.ReadyAsync(orderId, user, cancellationToken));
+        orders.MapPost("/{orderId:guid}/cannot-complete", (
+            Guid orderId, ClaimsPrincipal user, AnswerOrder answer, CancellationToken cancellationToken) =>
+            answer.CannotCompleteAsync(orderId, user, cancellationToken));
     }
 }

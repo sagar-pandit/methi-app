@@ -14,6 +14,7 @@ public static class Cancellation
     {
         database.AddToOutbox(new OrderCancelled(order.Id, order.RestaurantId, order.CancellationReason!.ToString()!));
         OrderMetrics.Count(order.Status);
+        OrderMetrics.Cancelled(order.CancellationReason.Value);
 
         // An unpaid order's items go back, unless the customer has started a new basket.
         if (order.CancellationReason is CancellationReason.PaymentDeclined

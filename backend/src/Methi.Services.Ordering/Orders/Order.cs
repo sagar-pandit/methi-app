@@ -19,9 +19,14 @@ public enum CancellationReason
     RestaurantDidNotRespond,
     RestaurantRejected,
     PaymentCaptureFailed,
+    CustomerCancelled,
+
+    /// <summary>The restaurant had accepted, but cannot make the food.</summary>
+    RestaurantCouldNotComplete,
+    AdminCancelled,
 }
 
-/// <summary>What became of an answer from the restaurant.</summary>
+/// <summary>What became of an answer from the restaurant, or of a request to cancel.</summary>
 public enum AnswerOutcome
 {
     Applied,
@@ -51,6 +56,12 @@ public class Order
     public DateTimeOffset? DeadlineAt { get; set; }
 
     public DateTimeOffset? PaymentReleasedAt { get; private set; }
+    public DateTimeOffset? PaymentRefundedAt { get; private set; }
+
+    /// <summary>Why an administrator cancelled. Never shown to the customer or restaurant, and never logged.</summary>
+    public string? AdminReason { get; private set; }
+
+    public string? CancelledByAdminId { get; private set; }
 
     /// <summary>When the money was held. Empty for an order the restaurant never saw.</summary>
     public DateTimeOffset? ReachedRestaurantAt { get; private set; }
@@ -130,6 +141,26 @@ public class Order
         return AnswerOutcome.Applied;
     }
 
+    /// <summary>The customer changes their mind, which they can until the restaurant accepts.</summary>
+    public AnswerOutcome CancelByCustomer() => CancelFrom(
+        Orders.CancellationReason.CustomerCancelled, OrderStatus.PendingPayment, OrderStatus.AwaitingRestaurant);
+
+    /// <summary>The restaurant accepted, but cannot make the food after all.</summary>
+    public AnswerOutcome CannotComplete() =>
+        CancelFrom(Orders.CancellationReason.RestaurantCouldNotComplete, OrderStatus.Preparing);
+
+    public AnswerOutcome CancelByAdmin(string reason, string adminId)
+    {
+        var outcome = CancelFrom(
+            Orders.CancellationReason.AdminCancelled, OrderStatus.Preparing, OrderStatus.Ready);
+        if (outcome == AnswerOutcome.Applied)
+        {
+            (AdminReason, CancelledByAdminId) = (reason, adminId);
+        }
+
+        return outcome;
+    }
+
     /// <summary>The money is taken. Returns false if the order is not waiting for that.</summary>
     public bool Captured()
     {
@@ -187,6 +218,25 @@ public class Order
         {
             PaymentReleasedAt ??= now;
         }
+    }
+
+    /// <summary>Payment has returned the money that was taken for a cancelled order.</summary>
+    public void Refunded(DateTimeOffset now)
+    {
+        if (Status == OrderStatus.Cancelled)
+        {
+            PaymentRefundedAt ??= now;
+        }
+    }
+
+    private AnswerOutcome CancelFrom(CancellationReason reason, params OrderStatus[] allowed)
+    {
+        if (CancellationReason == reason)
+        {
+            return AnswerOutcome.Repeated;
+        }
+
+        return allowed.Contains(Status) && Cancel(reason) ? AnswerOutcome.Applied : AnswerOutcome.Refused;
     }
 
     // A cancelled order never changes again.

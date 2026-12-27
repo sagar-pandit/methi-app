@@ -2,6 +2,7 @@ using Methi.Messaging;
 using Methi.Messaging.Contracts;
 using Methi.Messaging.Rabbit;
 using Methi.Services.Ordering.Accounts;
+using Methi.Services.Ordering.AdminOrders;
 using Methi.Services.Ordering.Baskets;
 using Methi.Services.Ordering.Customers;
 using Methi.Services.Ordering.Data;
@@ -26,6 +27,7 @@ builder.AddMethiMessaging<OrderingDbContext>()
     .Handle<PaymentVoided, PaymentVoidedHandler>()
     .Handle<PaymentCaptured, PaymentCapturedHandler>()
     .Handle<CaptureFailed, CaptureFailedHandler>()
+    .Handle<PaymentRefunded, PaymentRefundedHandler>()
     .Handle<StaffChanged, StaffChangedHandler>();
 builder.AddMethiAuthentication();
 builder.Services.AddCustomerPolicy();
@@ -33,6 +35,7 @@ builder.Services.AddValidation();
 builder.Services.AddScoped<BasketChanges>();
 builder.AddOrders();
 builder.AddStaffOrders();
+builder.Services.AddAdminOrders();
 
 var app = builder.Build();
 if (args.Contains(DeadLetterReplay.Argument))
@@ -50,5 +53,6 @@ app.MapGetMyAccount();
 app.MapBasket();
 app.MapOrders();
 app.MapStaffOrders();
+app.MapAdminOrders();
 
 await app.RunAsync();
