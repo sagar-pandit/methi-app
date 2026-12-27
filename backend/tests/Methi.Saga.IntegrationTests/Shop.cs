@@ -111,7 +111,6 @@ public sealed class Shop : IAsyncDisposable
         {
             Configure(builder, _paymentDatabase);
             builder.UseSetting("Payment:Poll", "00:00:00.100");
-            builder.UseSetting("Payment:ProviderTimeout", "00:00:00.500");
             builder.ConfigureTestServices(_ => { });
         });
         _payment.Add(factory.Services);
