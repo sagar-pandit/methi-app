@@ -16,6 +16,8 @@
 - Q: Should the search box appear in the header on every page, or only on the landing page? → A: Only on the landing page, together with the city choice. Other pages keep the logo and links
 - Q: Should the food pictures be real photographs or drawn illustrations? → A: Real photographs with a free licence, one per cuisine plus one general food photograph, stored in the app with their sources recorded
 - Q: Should the landing page show all of a city's restaurants in one scrolling list, or split them into pages as today? → A: One scrolling list, without page buttons
+- Q: How should the page follow the prototype of its top part, made after this spec was first written? → A: The city and the search share one box, a breadcrumb is added, and Dining Out, Delivery and Nightlife appear above the filters. Finding the visitor's location, dish search and "Pure Veg" stay out
+- Q: What should Dining Out and Nightlife do, as Methi only delivers? → A: Show a short "Coming soon" message. This is an exception to FR-008
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -31,7 +33,7 @@ A visitor opens Methi and sees a page about food instead of a plain list: a sear
 
 **Acceptance Scenarios**:
 
-1. **Given** a visitor with a remembered city who opens Methi's home address, **When** the page has loaded, **Then** they see the header, the row "What are you craving?", the filters and the restaurants of their city
+1. **Given** a visitor with a remembered city who opens Methi's home address, **When** the page has loaded, **Then** they see the header, the breadcrumb, the three modes with Delivery chosen, the row "What are you craving?", the filters and the restaurants of their city
 2. **Given** the restaurants of a city, **When** the visitor types part of a restaurant's name or cuisine in the search box, **Then** only the restaurants that match remain
 3. **Given** the row of cuisine pictures, **When** the visitor chooses one, **Then** only restaurants of that cuisine remain, and the cuisine filter shows the choice
 4. **Given** the "Open now" filter is on, **When** the visitor also chooses a cuisine, **Then** only restaurants that match both remain
@@ -40,6 +42,10 @@ A visitor opens Methi and sees a page about food instead of a plain list: a sear
 7. **Given** a phone, **When** the visitor opens the page, **Then** everything can be reached without scrolling the page sideways
 8. **Given** a first-time visitor without a city, **When** they open the page, **Then** they see the pictures for all cuisines and a "Choose your city" prompt, and no restaurants
 9. **Given** that visitor, **When** they choose a cuisine picture and then a city, **Then** they see that city's restaurants of that cuisine
+10. **Given** Pune is the chosen city, **When** the visitor opens the city part of the box and types "mum", **Then** only cities containing those letters are offered, and choosing Mumbai shows Mumbai's restaurants
+11. **Given** the visitor typed part of a city's name, **When** they leave the city part without choosing, **Then** it shows Pune again and the restaurants have not changed
+12. **Given** the landing page, **When** the visitor chooses Dining Out or Nightlife, **Then** they see that it is coming soon instead of the cuisine pictures, filters and restaurants, with a way back to Delivery
+13. **Given** a search and filters, **When** the visitor chooses Nightlife and then Delivery, **Then** the city, search and filters are as they left them
 
 ---
 
@@ -102,6 +108,10 @@ A visitor who does something that needs an account gets the same dialog, and aft
 - **No city chosen yet**: the search and the filters cannot be used until a city is chosen. The cuisine pictures can, and ask for the city.
 - **The cuisine chosen before the city is not available there**: the visitor is told that nothing matches and can clear the filter.
 - **The visitor changes from one city to another**: the search and filters are cleared, because the new city may not have that cuisine.
+- **No city matches what the visitor types**: they are told so, and the chosen city stays.
+- **The cities cannot be loaded**: the page says so and offers to try again, as in spec 010.
+- **A search or city is entered while "Coming soon" is shown**: the page returns to Delivery and shows the result.
+- **The address names a mode that does not exist**: Delivery is shown.
 - **A cuisine without its own picture**: the restaurant card shows the general food photograph.
 - **A picture cannot be loaded**: the restaurant's name and details stay readable and the layout does not jump.
 - **Restaurants cannot be loaded**: the page says so and offers to try again. The header still works.
@@ -121,6 +131,10 @@ A visitor who does something that needs an account gets the same dialog, and aft
 
 - **FR-001**: Methi's home address MUST lead to the landing page, which replaces the current restaurants page. Existing links to the restaurants page MUST keep working
 - **FR-002**: On every page, the header MUST show the logo, and "Log in" and "Sign up" for visitors who are not signed in. On the landing page only, it MUST also show the city choice from spec 010 and the search box. Signed-in users MUST keep the links they have today
+- **FR-002a**: The city choice and the search MUST share one box, the city first. The city part MUST show the chosen city, or "Choose a city" without one, and offer the active cities, narrowed to those containing what is typed, ignoring letter case. On a narrow screen the two parts MUST be stacked
+- **FR-002b**: With a chosen city, the page MUST show a breadcrumb: Home, India and the city's restaurants, such as "Pune Restaurants". Home MUST lead to the landing page without a search or filters. India MUST be plain text, because it has no page
+- **FR-002c**: The page MUST show the modes Dining Out, Delivery and Nightlife, each with an icon and its name. Delivery MUST be chosen at first and hold everything the landing page offers. Dining Out and Nightlife MUST show only a "Coming soon" message and a way back to Delivery
+- **FR-002d**: The chosen mode MUST be part of the page's address, so that Back returns to the previous mode. Changing the mode MUST keep the city, search and filters
 - **FR-003**: The page MUST show a row of round cuisine pictures under "What are you craving?". Choosing one MUST filter the restaurants by that cuisine. Only cuisines available in the chosen city MUST be shown
 - **FR-003a**: Without a chosen or remembered city, the page MUST show the pictures for all cuisines and a "Choose your city" prompt in place of the restaurants. Choosing a cuisine MUST ask for the city and then apply that cuisine
 - **FR-004**: Visitors MUST be able to search the chosen city's restaurants by name and cuisine, ignoring letter case
@@ -128,7 +142,7 @@ A visitor who does something that needs an account gets the same dialog, and aft
 - **FR-006**: The search and filters MUST apply together, and to all restaurants of the chosen city, not only those currently on the screen
 - **FR-006a**: The page MUST show all matching restaurants of the city in one scrolling list, open ones first, without page buttons. An address with a page number MUST still open the list, ignoring the number
 - **FR-007**: Each restaurant MUST be shown as a card with a picture that suits its cuisine, its name, its cuisine and whether it is open
-- **FR-008**: The page MUST NOT show controls for things Methi cannot do yet
+- **FR-008**: The page MUST NOT show controls for things Methi cannot do yet, apart from the modes Dining Out and Nightlife (FR-002c). The search box MUST NOT promise a search for dishes
 - **FR-009**: The page MUST use Methi's own name, logo and colours. Zomato's logo, pictures, icons and text MUST NOT be used, and every picture MUST have a licence that allows its use, with its source recorded
 - **FR-009a**: The food pictures MUST be real photographs: one for each cuisine in the sample data and one general food photograph. They MUST be delivered with the app, not loaded from another website
 
@@ -157,13 +171,14 @@ A visitor who does something that needs an account gets the same dialog, and aft
 **Quality**
 
 - **FR-022**: The landing page and both dialogs MUST work with the keyboard alone and with a screen reader. Opening a dialog MUST move the focus into it, and closing it MUST return the focus
-- **FR-023**: Screen readers MUST hear how many restaurants remain after a search or filter
+- **FR-023**: Screen readers MUST hear how many restaurants remain after a search or filter, and MUST hear which city and which mode are chosen
 - **FR-024**: The landing page and dialogs MUST be readable and complete in light and dark mode, and on screens from 360 pixels wide
 
 ### Key Entities
 
 - **Restaurant**: As today: name, cuisine, whether it is open, and its city. It has no picture of its own.
 - **Cuisine picture**: A photograph for one cuisine, delivered with the app and used in the row and on the cards. Restaurants of the same cuisine share it.
+- **Mode**: Dining Out, Delivery or Nightlife. Only Delivery has content.
 - **Dialog result**: What came of logging in or signing up: success, wrong details, email address in use, refused password, too many attempts or unavailable.
 
 ### Out of Scope
@@ -171,7 +186,8 @@ A visitor who does something that needs an account gets the same dialog, and aft
 - The server side of the dialogs, planned as spec 012: logging in, signing up and signing out without leaving the page, and the update of ADR-002 that this needs
 - Signing out, which keeps working as today
 - Signing in with a mobile number and one-time password, or with Google or another provider
-- Dining out and nightlife, because Methi only delivers
+- Anything behind Dining Out and Nightlife beyond the "Coming soon" message, because Methi only delivers
+- Finding the visitor's city from their location, because cities have no position
 - Searching for dishes, and a "Pure Veg" filter, because the list of restaurants does not have that information
 - Pictures uploaded by restaurants, ratings, prices for two, delivery times and offers
 - Resetting a password
@@ -191,7 +207,8 @@ A visitor who does something that needs an account gets the same dialog, and aft
 
 ## Assumptions
 
-- **Similar, not the same**: the page follows the structure of the Zomato page the user showed (header with city and search, row of pictures, filters, cards), in Methi's own look.
+- **Similar, not the same**: the page follows the structure of the Zomato page the user showed (header with city and search, breadcrumb, modes, row of pictures, filters, cards), in Methi's own look.
+- **The prototype**: the user approved its layout and colours on 2026-12-27. Where it shows "Detect current location", "Pure Veg" or a search for dishes, this spec wins.
 - **Passwords pass through Methi**: the user accepted on 2026-12-27 that the dialogs mean the app and gateway handle passwords. ADR-002 keeps passwords with the identity provider, so it must be changed before spec 012 is built. This feature sends no password to the server in the running system.
 - **Replaces part of spec 003**: FR-020a there, which keeps the identity tool's own pages, stops applying once the dialogs are switched on.
 - **Dependency on spec 010**: the city choice is built first. This feature moves it into the landing page's header and keeps its rules, including asking a first-time visitor for a city and keeping the city in the page's address. Its page numbers are the exception: FR-006a replaces them. Only signing in and up must leave the address alone.
