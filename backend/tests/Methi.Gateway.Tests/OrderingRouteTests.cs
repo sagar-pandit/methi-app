@@ -10,11 +10,13 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
     private const string Basket = "/api/v1/basket";
     private const string Item = Basket + "/items/20000000-0000-0000-0000-000000000001";
     private const string Orders = "/api/v1/orders";
+    private const string StaffOrders = "/api/v1/staff/orders";
 
     [Theory]
     [InlineData(Basket)]
     [InlineData(Orders + "?page=2")]
     [InlineData(Orders + "/30000000-0000-0000-0000-000000000001")]
+    [InlineData(StaffOrders + "?status=Ready")]
     public async Task A_signed_in_caller_reaches_Ordering_with_their_token(string path)
     {
         await using var ordering = await FakeService.StartAsync();
@@ -33,6 +35,7 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
     [InlineData(Basket)]
     [InlineData(Orders + "?page=2")]
     [InlineData(Orders + "/30000000-0000-0000-0000-000000000001")]
+    [InlineData(StaffOrders + "?status=Ready")]
     public async Task A_visitor_is_refused(string path)
     {
         await using var ordering = await FakeService.StartAsync();
@@ -48,6 +51,7 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
     [InlineData("PUT", Item)]
     [InlineData("DELETE", Item)]
     [InlineData("POST", Orders)]
+    [InlineData("POST", StaffOrders + "/30000000-0000-0000-0000-000000000001/accept")]
     public async Task A_change_without_the_token_against_forged_requests_is_refused(string method, string path)
     {
         await using var ordering = await FakeService.StartAsync();
@@ -61,10 +65,12 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
         Assert.Null(ordering.LastHeaders);
     }
 
-    [Fact]
-    public async Task Administration_goes_to_Catalog_with_the_callers_token()
+    [Theory]
+    [InlineData("/api/v1/admin/catalog/republish")]
+    [InlineData("/api/v1/staff/restaurant")]
+    [InlineData("/api/v1/staff/restaurant/menu-items/30000000-0000-0000-0000-000000000001")]
+    public async Task Management_goes_to_Catalog_with_the_callers_token(string path)
     {
-        const string path = "/api/v1/admin/catalog/republish";
         await using var catalog = await FakeService.StartAsync();
         var app = factory.WithWebHostBuilder(builder =>
             builder.UseSetting("ReverseProxy:Clusters:catalog:Destinations:primary:Address", catalog.Address));
@@ -77,6 +83,7 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
         Assert.Equal(HttpStatusCode.Unauthorized, visitor.StatusCode);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal($"Bearer {TestSession.AccessToken}", catalog.LastHeaders!.Authorization.ToString());
+        Assert.Equal(path, catalog.LastPath);
     }
 
     private WebApplicationFactory<Program> CreateApp(string address) =>
