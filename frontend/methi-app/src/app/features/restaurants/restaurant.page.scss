@@ -1,38 +1,35 @@
-:host {
-  display: block;
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1rem;
-}
-
-.hours {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.25rem 1rem;
-
-  dd {
-    margin: 0;
-  }
-}
-
-.items {
-  list-style: none;
-  padding: 0;
-
-  li {
-    padding: 0.75rem 0;
-    border-bottom: 1px solid #ddd;
-  }
+header {
+  margin: 1rem 0 2rem;
 
   p {
     margin: 0.25rem 0 0;
   }
 }
 
-.heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+// The hours sit beside the menu, and below it on a narrow screen.
+.columns {
+  display: grid;
+  gap: 0 2rem;
+  align-items: start;
+
+  @media (min-width: 56rem) {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1rem;
+}
+
+dd {
+  margin: 0;
+  text-align: right;
+}
+
+li p {
+  margin: 0 0 0.25rem;
 }
 
 .name,
@@ -40,11 +37,31 @@
   font-weight: 500;
 }
 
-// The words say the same as the colours, so colour is never the only sign.
+app-add-to-basket {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+// The square and dot that food labels in India carry. The words beside it say the same.
+.food {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+
+  &::before {
+    content: '';
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 1px solid;
+    background: radial-gradient(circle, currentcolor 45%, transparent 50%);
+  }
+}
+
 .vegetarian {
-  color: #1b5e20;
+  color: var(--methi-positive);
 }
 
 .non-vegetarian {
-  color: #8e1c14;
+  color: var(--methi-negative);
 }

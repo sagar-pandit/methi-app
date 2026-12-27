@@ -10,13 +10,6 @@ import { RouterLink } from '@angular/router';
     <p>Your account does not have access to this page.</p>
     <p><a routerLink="/restaurants">See the restaurants</a></p>
   `,
-  styles: `
-    :host {
-      display: block;
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 1rem;
-    }
-  `,
+  host: { class: 'narrow' },
 })
 export class NoAccessPage {}

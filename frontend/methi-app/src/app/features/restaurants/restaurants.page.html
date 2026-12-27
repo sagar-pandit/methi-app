@@ -16,7 +16,10 @@
         @let status = restaurant.isOpen ? 'Open now' : 'Closed';
         <a mat-list-item [routerLink]="['/restaurants', restaurant.id]">
           <span matListItemTitle>{{ restaurant.name }}</span>
-          <span matListItemLine>{{ restaurant.cuisine }} · {{ status }}</span>
+          <span matListItemLine
+            >{{ restaurant.cuisine }} ·
+            <span [class]="restaurant.isOpen ? 'open' : 'closed'">{{ status }}</span></span
+          >
         </a>
       }
     </mat-nav-list>
