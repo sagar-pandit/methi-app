@@ -60,7 +60,7 @@ Blocks every story.
 
 - [X] T023 [P] Add accessibility cases for the button, dialog and new reasons in `e2e/Tests/AccessibilityTests.Ordering.cs`
 - [X] T024 [P] Update `README.md`, `api/README.md`, `docs/architecture/target-architecture.md`, `docs/architecture/flows/06-restaurant-capture-and-kitchen.md`, `07-cancel-and-refund.md` and `README.md` in the same folder, and `postman/methi-gateway.postman_collection.json`
-- [ ] T025 Run all backend, frontend and accessibility tests, the format checks, Spectral, the breaking-change check, coverage of 70% or more, and `quickstart.md` on the local stack with the SC-002 timing
+- [X] T025 Run all backend, frontend and accessibility tests, the format checks, Spectral, the breaking-change check, coverage of 70% or more, and `quickstart.md` on the local stack with the SC-002 timing
 
 ## Dependencies
 
