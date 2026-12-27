@@ -35,7 +35,8 @@ Start them with `npm run start:dialogs` in `frontend/methi-app`. The page's addr
 | 8 | Do 7 again but close the dialog | The landing page stays |
 
 The simulation signs nobody in at the gateway, so the account, basket and orders cannot load their contents there.
-The accessibility tests cover a session that ends during checkout, with faked answers.
+The accessibility tests cover a session that ends during checkout, both logging in again and closing the dialog, with
+faked answers.
 
 ## Tests
 

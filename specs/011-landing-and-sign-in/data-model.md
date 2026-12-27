@@ -26,7 +26,7 @@ A restaurant is shown when all of these hold:
 | Chosen | loading | Loading message |
 | Chosen | failed | Message with "Try again" |
 | Chosen | none in the city | Message from spec 010 |
-| Chosen | none match | "No restaurants match", with "Clear filters" |
+| Chosen | none match | Cuisines of this city, and "No restaurants match" with "Clear filters" |
 | Chosen | some match | Cuisines of this city, the number found, and the cards |
 
 ## Cuisine picture
@@ -41,10 +41,10 @@ A restaurant is shown when all of these hold:
 | Field | Log in | Sign up | Rule |
 |---|---|---|---|
 | Email address | yes | yes | Required, valid, at most 254 characters |
-| Password | yes | yes | Required. Signing up: 12 to 128 characters, not the email address |
+| Password | yes | yes | Required, at most 128 characters. Signing up: also at least 12, and not the email address |
 | First name, last name | no | yes | Required after trimming, at most 100 characters each |
 
-The server checks everything again. Logging in checks only that a password was given, so that older rules never lock anyone out.
+The server checks everything again. Logging in does not check the 12 characters, so that older passwords keep working.
 
 ## Session (one proposed field)
 
@@ -75,4 +75,4 @@ Each failure keeps the dialog open with the email address and names filled in.
 | Sending | submit again | Sending, nothing sent |
 | Sending | failure | Open, with a message |
 | Sending | success | Closed, logged in |
-| Open, Sending | close or Back | Closed; a late success still counts as logged in |
+| Open, Sending | close or Back | Closed; a late success still counts as logged in. After a session ended, a page that needs an account gives way to the landing page |

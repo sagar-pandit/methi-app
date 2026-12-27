@@ -81,8 +81,8 @@
 - **Decision**: If the app is just starting, the guard sends the visitor to the landing page and opens the
   dialog there, holding the address they asked for. If a page is already shown, the guard cancels the navigation and opens the
   dialog over that page. After logging in, the app goes to the page asked for, whose guard checks the role as today.
-- **Effect**: Opening `/orders` by its link shows the landing page's address until the visitor logs in. This is the
-  exception that SC-002 names.
+- **Effect**: Opening `/orders` by its link shows the landing page's address until the visitor logs in. SC-002
+  allows this.
 
 ## R9 A session that ends
 
@@ -92,6 +92,8 @@
   Reading changes nothing, so this does not break FR-018.
 - **Checkout**: The refusal for a 401 says that the session ended and that the order was not placed. Today it says that
   the order could not be confirmed.
+- **Closing without logging in**: If the page's route has a guard, the app goes to the landing page, replacing the history
+  entry, which drops the page with what was typed. Other pages stay (FR-017a).
 - **Another account**: The contract adds `accountId` to the session. If it differs from the one before, or either is
   missing, the page is loaded afresh, which drops what was typed.
 

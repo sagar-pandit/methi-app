@@ -57,7 +57,7 @@ A visitor chooses "Log in" and a dialog opens over the page they are on. The pag
 2. **Given** correct details, **When** they submit them, **Then** the dialog closes, they are on the same page and the header shows their name
 3. **Given** wrong details, **When** they submit them, **Then** the dialog stays open with a message that does not say whether the account exists, and the email address is kept
 4. **Given** the open dialog, **When** they close it, **Then** they are back on the page as they left it, and the entered details are gone
-5. **Given** the log in dialog, **When** they choose "Create account", **Then** the sign up dialog takes its place
+5. **Given** the log in dialog, **When** they choose "Sign up", **Then** the sign up dialog takes its place
 
 ---
 
@@ -92,7 +92,8 @@ A visitor who does something that needs an account gets the same dialog, and aft
 2. **Given** that dialog, **When** they close it without logging in, **Then** they stay on the landing page and nothing of the protected page was shown
 3. **Given** a visitor who is not signed in, **When** they add an item to the basket, **Then** the dialog opens, and after logging in they are still on the restaurant's page
 4. **Given** a customer filling in checkout, **When** their session has ended and they place the order, **Then** the dialog opens over checkout, and after logging in what they typed is still there and the order has not been sent by itself
-5. **Given** a signed-in user without the needed role, **When** they open a protected page, **Then** they are told they have no access, as today, and no dialog opens
+5. **Given** that dialog over checkout, **When** they close it without logging in, **Then** they see the landing page and what they typed is gone
+6. **Given** a signed-in user without the needed role, **When** they open a protected page, **Then** they are told they have no access, as today, and no dialog opens
 
 ---
 
@@ -109,6 +110,7 @@ A visitor who does something that needs an account gets the same dialog, and aft
 - **Signing in is unavailable**: the dialog says so and offers to try again. Browsing still works.
 - **Several requests are refused at once**: only one dialog opens.
 - **Another account logs in after a session ended**: details typed by the previous customer are not shown to them.
+- **The dialog is closed after a session ended**: a page that needs an account gives way to the landing page, because it may show personal details on a shared computer. A page that everyone may see stays.
 - **Back button with a dialog open**: the dialog closes with the page it belongs to, and does not stay open over another page.
 
 ## Requirements _(mandatory)_
@@ -143,6 +145,7 @@ A visitor who does something that needs an account gets the same dialog, and aft
 
 - **FR-016**: Everywhere the app sends visitors to sign in today, it MUST open the log in dialog instead, and continue to the page they asked for afterwards
 - **FR-017**: When a session ends, the dialog MUST open over the current page, and what the customer typed there MUST be kept if the same customer logs in again
+- **FR-017a**: If they close that dialog without logging in on a page that needs an account, the landing page MUST replace it and what they typed MUST be dropped
 - **FR-018**: After logging in, an action that failed MUST NOT be repeated by itself. The customer decides
 
 **Before the server is ready**
@@ -179,9 +182,9 @@ A visitor who does something that needs an account gets the same dialog, and aft
 ### Measurable Outcomes
 
 - **SC-001**: With a city already chosen, a visitor reaches the menu of an open restaurant of a given cuisine in at most 3 actions from the landing page
-- **SC-002**: With the dialogs switched on, the page's address stays the same in 100% of the tested ways to open, submit and close them, apart from moving on to a protected page the visitor asked for
+- **SC-002**: With the dialogs switched on, the page's address stays the same in 100% of the tested ways to open, submit and close them, apart from three cases: a protected page opened by its link shows the landing page until the visitor logs in, logging in moves on to the protected page they asked for, and closing the dialog after a session ended leaves a page that needs an account (FR-017a)
 - **SC-003**: For every sample city and cuisine, the search and filters show all matching restaurants and no others
-- **SC-004**: On the local environment, the list changes within 0.5 seconds of a search or filter, and 95% of landing page visits show the restaurants within 2 seconds
+- **SC-004**: On the local environment, 95% of searches and filters change the list within 0.5 seconds, and 95% of landing page visits show the restaurants within 2 seconds
 - **SC-005**: No typed checkout details are lost when a session ends and the same customer logs in again
 - **SC-006**: Automated accessibility checks find no violations on the landing page and both dialogs, in each of their states, in light and dark mode
 - **SC-007**: In the running system, all existing sign-in, basket, checkout and order tests pass, apart from changes for the new layout and wording

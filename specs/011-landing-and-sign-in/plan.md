@@ -24,7 +24,7 @@ the dialogs on with simulated answers. Decisions are in [research.md](./research
 
 **Project Type**: Microservices web application; this feature changes the frontend only
 
-**Performance Goals**: The list changes within 0.5 seconds of a search or filter; 95% of landing page visits show restaurants within 2 seconds (SC-004)
+**Performance Goals**: 95% of searches and filters change the list within 0.5 seconds; 95% of landing page visits show restaurants within 2 seconds (SC-004)
 
 **Constraints**: No backend change; no simulated code and no password request in the served build; pictures come from the app's own address, as its content security policy requires; initial bundle within the existing budget
 
