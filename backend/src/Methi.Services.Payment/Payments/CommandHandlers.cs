@@ -25,15 +25,26 @@ public class AuthorisePaymentHandler(PaymentDbContext database, TimeProvider clo
     }
 }
 
-public class VoidPaymentHandler(PaymentDbContext database, TimeProvider clock) : IMessageHandler<VoidPayment>
+/// <summary>
+/// Both ask for the money back. What that takes is decided from the payment's own record, because Ordering
+/// cannot always know (research.md R4 of spec 008).
+/// </summary>
+public class ReturnMoneyHandler(PaymentDbContext database, TimeProvider clock)
+    : IMessageHandler<VoidPayment>, IMessageHandler<RefundPayment>
 {
-    public async Task<HandleResult> HandleAsync(VoidPayment message, CancellationToken cancellationToken)
+    public Task<HandleResult> HandleAsync(VoidPayment message, CancellationToken cancellationToken) =>
+        ReturnAsync(message.OrderId, cancellationToken);
+
+    public Task<HandleResult> HandleAsync(RefundPayment message, CancellationToken cancellationToken) =>
+        ReturnAsync(message.OrderId, cancellationToken);
+
+    private async Task<HandleResult> ReturnAsync(Guid orderId, CancellationToken cancellationToken)
     {
-        var payment = await database.Payments.FindAsync([message.OrderId], cancellationToken);
+        var payment = await database.Payments.FindAsync([orderId], cancellationToken);
         if (payment is null)
         {
-            // The release overtook the payment: remember it, so that nothing is ever charged.
-            payment = database.Add(Payment.Cancelled(message.OrderId)).Entity;
+            // The request overtook the payment: remember it, so that nothing is ever charged.
+            payment = database.Add(Payment.Cancelled(orderId)).Entity;
         }
         else
         {
@@ -43,6 +54,10 @@ public class VoidPaymentHandler(PaymentDbContext database, TimeProvider clock) :
         if (payment.HoldsNothing)
         {
             database.AddToOutbox(new PaymentVoided(payment.OrderId));
+        }
+        else if (payment.Status == PaymentStatus.Refunded)
+        {
+            database.AddToOutbox(new PaymentRefunded(payment.OrderId));
         }
 
         return HandleResult.Done;

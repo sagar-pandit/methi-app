@@ -42,19 +42,23 @@ public static class OrderQueries
                 candidate => candidate.Id == orderId && candidate.CustomerId == customerId, cancellationToken);
         return order is null
             ? TypedResults.Problem(statusCode: StatusCodes.Status404NotFound)
-            : TypedResults.Ok(ToDetails(order));
+            : TypedResults.Ok(order.ToDetails());
     }
 
-    private static OrderDetails ToDetails(Order order) => new(
+    public static OrderDetails ToDetails(this Order order) => new(
         order.Id,
         order.RestaurantName,
         order.Total,
         order.PlacedAt,
         order.Status.ToString(),
-        [.. order.Lines
-            .OrderBy(line => line.Name)
-            .Select(line => new OrderItemDetails(line.Name, line.UnitPrice, line.Quantity))],
+        order.ToItems(),
         new Baskets.DeliveryDetails(order.AddressLine, order.City, order.Pincode, order.Phone),
         order.CancellationReason?.ToString(),
-        order.PaymentReleasedAt is not null);
+        order.PaymentReleasedAt is not null,
+        order.PaymentRefundedAt is not null);
+
+    public static IReadOnlyList<OrderItemDetails> ToItems(this Order order) =>
+        [.. order.Lines
+            .OrderBy(line => line.Name)
+            .Select(line => new OrderItemDetails(line.Name, line.UnitPrice, line.Quantity))];
 }

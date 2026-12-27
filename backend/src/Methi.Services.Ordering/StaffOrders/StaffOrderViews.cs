@@ -19,9 +19,7 @@ public record StaffOrder(
         order.PlacedAt,
         order.Status == OrderStatus.AwaitingRestaurant ? order.DeadlineAt : null,
         order.CancellationReason?.ToString(),
-        [.. order.Lines
-            .OrderBy(line => line.Name)
-            .Select(line => new OrderItemDetails(line.Name, line.UnitPrice, line.Quantity))]);
+        order.ToItems());
 }
 
 public record StaffOrderPage(IReadOnlyList<StaffOrder> Items, int Page, int PageSize, int TotalCount);

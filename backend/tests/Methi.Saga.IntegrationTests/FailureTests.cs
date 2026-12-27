@@ -174,6 +174,25 @@ public class FailureTests(ContainerStack stack)
         await shop.WaitForOrderAsync(order, "Preparing");
     }
 
+    [Fact]
+    public async Task A_refund_asked_for_while_Payment_is_stopped_is_made_when_it_is_back()
+    {
+        await using var shop = await Shop.OpenAsync(stack);
+        await shop.AnnounceStaffAsync();
+        var order = await shop.PlaceOrderAsync();
+        await shop.WaitForOrderAsync(order, "AwaitingRestaurant");
+        await shop.AnswerAsync(order, "accept");
+        await shop.WaitForOrderAsync(order, "Preparing");
+        await shop.StopPaymentAsync();
+
+        Assert.Equal(HttpStatusCode.OK, await shop.AnswerAsync(order, "cannot-complete"));
+        Assert.False((await shop.GetOrderAsync(order)).PaymentRefunded);
+        shop.StartPayment();
+
+        await ContainerStack.EventuallyAsync(
+            async () => (await shop.GetOrderAsync(order)).PaymentRefunded, "the money is refunded", seconds: 60);
+    }
+
     private static Task<bool> OrderingHasSentAsync(Shop shop) => shop.OrderingAsync(async database =>
         !await database.Set<OutboxMessage>().AnyAsync(row => row.SentAt == null));
 

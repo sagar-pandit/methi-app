@@ -14,5 +14,8 @@ public interface IPaymentProvider
     /// <summary>Takes held money. The reference says how the mock behaves.</summary>
     Task<ProviderStatus> CaptureAsync(Guid key, string token, CancellationToken cancellationToken);
 
+    /// <summary>Returns taken money, all of it. Fails if the provider refuses.</summary>
+    Task RefundAsync(Guid key, string token, CancellationToken cancellationToken);
+
     Task VoidAsync(Guid key, CancellationToken cancellationToken);
 }

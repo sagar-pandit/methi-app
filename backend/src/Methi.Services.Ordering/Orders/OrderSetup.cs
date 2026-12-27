@@ -9,6 +9,7 @@ public static class OrderSetup
     {
         builder.Services.Configure<OrderingOptions>(builder.Configuration.GetSection(OrderingOptions.Section));
         builder.Services.AddScoped<Checkout>();
+        builder.Services.AddScoped<OrderChanges>();
         builder.Services.AddSingleton<Deadlines>();
         builder.Services.AddHostedService<DeadlineWorker>();
     }
@@ -19,5 +20,6 @@ public static class OrderSetup
         orders.MapPost("", PlaceOrder.HandleAsync);
         orders.MapGet("", OrderQueries.ListAsync);
         orders.MapGet("/{orderId:guid}", OrderQueries.GetAsync);
+        orders.MapPost("/{orderId:guid}/cancel", CancelOrder.HandleAsync);
     }
 }

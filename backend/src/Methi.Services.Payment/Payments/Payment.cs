@@ -11,6 +11,9 @@ public enum PaymentStatus
     Declined,
     Voided,
     NotCharged,
+
+    /// <summary>The money was taken and has been returned.</summary>
+    Refunded,
 }
 
 /// <summary>The money for one order.</summary>
@@ -26,7 +29,7 @@ public class Payment
 
     public PaymentStatus Status { get; private set; }
 
-    /// <summary>Ordering has asked for the money to be released.</summary>
+    /// <summary>Ordering has asked for the money back, whether it is held or taken.</summary>
     public bool VoidRequested { get; private set; }
 
     /// <summary>The provider has been asked at least once, so it may hold the money.</summary>
@@ -41,9 +44,13 @@ public class Payment
     /// <summary>The provider will not give the money up. Only a release can follow.</summary>
     public bool CaptureRefused { get; private set; }
 
+    /// <summary>The provider has been asked to return it at least once, so it may have.</summary>
+    public bool RefundAttempted { get; private set; }
+
+    /// <summary>How often a release or refund has failed.</summary>
     public int VoidAttempts { get; private set; }
 
-    /// <summary>Releasing the money kept failing, so a person has to look.</summary>
+    /// <summary>Releasing or refunding the money kept failing, so a person has to look.</summary>
     public bool NeedsAttention { get; private set; }
 
     /// <summary>A payment that was not tried by then is never tried.</summary>
@@ -106,7 +113,20 @@ public class Payment
 
     public void MarkCaptureAttempted() => CaptureAttempted = true;
 
-    public void Capture() => Finish(PaymentStatus.Captured);
+    /// <summary>Whether the provider was asked to take the money and has not said what became of it.</summary>
+    public bool CaptureIsUnknown =>
+        Status == PaymentStatus.Authorised && CaptureAttempted && !CaptureRefused;
+
+    /// <summary>The money is taken. If it was asked back meanwhile, it is refunded next.</summary>
+    public void Capture(DateTimeOffset now)
+    {
+        Finish(PaymentStatus.Captured);
+        NextAttemptAt = VoidRequested ? now : null;
+    }
+
+    public void MarkRefundAttempted() => RefundAttempted = true;
+
+    public void Refunded() => Finish(PaymentStatus.Refunded);
 
     public void RefuseCapture(DateTimeOffset now)
     {
@@ -118,18 +138,23 @@ public class Payment
     public bool HoldsNothing => Status is PaymentStatus.Declined or PaymentStatus.Voided or PaymentStatus.NotCharged;
 
     /// <summary>
-    /// Held money is released at once. A payment that is still waiting keeps its schedule, because the
-    /// provider may be answering at this moment.
+    /// Held money is released at once, and taken money refunded. A payment that is still waiting for an
+    /// answer keeps its schedule, because the provider may be answering at this moment.
     /// </summary>
     public void RequestVoid(DateTimeOffset now)
     {
+        var askedBefore = VoidRequested;
         VoidRequested = true;
-        if (Status == PaymentStatus.Authorised && !NeedsAttention)
+        var isHeld = Status == PaymentStatus.Authorised && !CaptureIsUnknown && !NeedsAttention;
+        // A refund that was asked for before is under way, or was given up.
+        var isTaken = Status == PaymentStatus.Captured && !askedBefore;
+        if (isHeld || isTaken)
         {
             NextAttemptAt = now;
         }
     }
 
+    /// <summary>A release or refund failed. After too many, a person has to look.</summary>
     public void VoidFailed(DateTimeOffset retryAt)
     {
         VoidAttempts++;

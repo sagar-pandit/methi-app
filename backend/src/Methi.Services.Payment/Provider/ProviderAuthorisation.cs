@@ -9,6 +9,9 @@ public enum ProviderStatus
 
     /// <summary>The held money cannot be taken. It stays held until released.</summary>
     CaptureRefused,
+
+    /// <summary>The taken money was returned.</summary>
+    Refunded,
 }
 
 /// <summary>The mock provider's own memory of what it was asked to do.</summary>

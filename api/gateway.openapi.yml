@@ -7,7 +7,7 @@ info:
     Browsers hold only session cookies. A state-changing request with a session
     needs the X-XSRF-TOKEN header, or a __RequestVerificationToken form field.
     Each visitor can make a limited number of requests.
-  version: '0.8.0'
+  version: '0.9.0'
   contact:
     name: Sagar Pandit
 servers:
@@ -1911,6 +1911,179 @@ paths:
           $ref: '#/components/responses/SignInUnavailable'
         '504':
           $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/orders/{orderId}/cancel:
+    post:
+      summary: Cancel one of the caller's orders
+      description: Possible until the restaurant accepts. Repeating it changes nothing.
+      operationId: cancelOrder
+      tags: [Orders]
+      security:
+        - session: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: The caller does not have the role
+        '404':
+          description: No such order of the caller's
+        '409':
+          description: '`code` is `too-late`: the restaurant has accepted, or the order was cancelled for another reason'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/staff/orders/{orderId}/cannot-complete:
+    post:
+      summary: Cancel an order that cannot be completed
+      description: Only while the order is being prepared. The customer is refunded.
+      operationId: cannotCompleteOrder
+      tags: [Staff orders]
+      security:
+        - session: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: Not staff of any restaurant
+        '404':
+          description: No such order at the caller's restaurant
+        '409':
+          description: '`code` is `order-changed`: the order is no longer being prepared'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/admin/orders/{orderId}:
+    get:
+      summary: Get any order
+      description: Get any order.
+      operationId: getAnyOrder
+      tags: [Administration]
+      security:
+        - session: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrder'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such order
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/admin/orders/{orderId}/cancel:
+    post:
+      summary: Cancel an order that is being prepared or ready
+      description: The customer is refunded.
+      operationId: cancelAnyOrder
+      tags: [Administration]
+      security:
+        - session: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                  description: Not shown to the customer or the restaurant
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrder'
+        '400':
+          description: The reason is missing or too long
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such order
+        '409':
+          description: '`code` is `order-changed`. The title names the state the order is in.'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
   /health:
     get:
       summary: Health check
@@ -2017,6 +2190,75 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    AdminOrder:
+      type: object
+      description: An order for administrators. No address, phone or payment details.
+      required:
+        [
+          id,
+          restaurantId,
+          restaurantName,
+          status,
+          total,
+          placedAt,
+          items,
+          paymentReleased,
+          paymentRefunded,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        restaurantId:
+          type: string
+          format: uuid
+        restaurantName:
+          type: string
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        total:
+          type: number
+        placedAt:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            type: object
+            required: [name, unitPrice, quantity]
+            properties:
+              name:
+                type: string
+              unitPrice:
+                type: number
+              quantity:
+                type: integer
+        cancellationReason:
+          type: string
+          nullable: true
+          enum:
+            [
+              PaymentDeclined,
+              PaymentTimedOut,
+              RestaurantDidNotRespond,
+              RestaurantRejected,
+              PaymentCaptureFailed,
+              CustomerCancelled,
+              RestaurantCouldNotComplete,
+              AdminCancelled,
+            ]
+        adminReason:
+          type: string
+          nullable: true
+          description: Why an administrator cancelled the order
+        cancelledByAdminId:
+          type: string
+          nullable: true
+          description: The account that cancelled it
+        paymentReleased:
+          type: boolean
+        paymentRefunded:
+          type: boolean
     NewRestaurant:
       type: object
       required: [name, cuisine, addressLine, pincode, cityId]
@@ -2285,7 +2527,15 @@ components:
         cancellationReason:
           type: string
           nullable: true
-          enum: [RestaurantRejected, RestaurantDidNotRespond, PaymentCaptureFailed]
+          enum:
+            [
+              RestaurantRejected,
+              RestaurantDidNotRespond,
+              PaymentCaptureFailed,
+              CustomerCancelled,
+              RestaurantCouldNotComplete,
+              AdminCancelled,
+            ]
         items:
           type: array
           items:
@@ -2745,6 +2995,11 @@ components:
                   RestaurantDidNotRespond,
                   RestaurantRejected,
                   PaymentCaptureFailed,
+                  CustomerCancelled,
+                  RestaurantCouldNotComplete,
+                  AdminCancelled,
                 ]
             paymentReleased:
+              type: boolean
+            paymentRefunded:
               type: boolean

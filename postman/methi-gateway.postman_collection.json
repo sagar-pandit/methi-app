@@ -575,6 +575,63 @@
           "path": ["api", "v1", "staff", "restaurant", "menu-items", "{{menuItemId}}"]
         }
       }
+    },
+    {
+      "name": "Cancel my order",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/orders/{{orderId}}/cancel",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "orders", "{{orderId}}", "cancel"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Cannot complete order",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/orders/{{orderId}}/cannot-complete",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "orders", "{{orderId}}", "cannot-complete"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Get Order",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/orders/{{orderId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "orders", "{{orderId}}"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Cancel Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reason\": \"Kitchen fire\"}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "orders", "{{orderId}}", "cancel"]
+        }
+      }
     }
   ]
 }

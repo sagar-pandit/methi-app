@@ -18,7 +18,8 @@ public static class PaymentSetup
         builder.AddMethiMessaging<PaymentDbContext>()
             .Consume(Topology.Payment)
             .Handle<AuthorisePayment, AuthorisePaymentHandler>()
-            .Handle<VoidPayment, VoidPaymentHandler>()
+            .Handle<VoidPayment, ReturnMoneyHandler>()
+            .Handle<RefundPayment, ReturnMoneyHandler>()
             .Handle<CapturePayment, CapturePaymentHandler>();
     }
 }

@@ -13,10 +13,15 @@ public static class OrderMetrics
     private static readonly Counter Overdue = Metrics.CreateCounter(
         "methi_capture_overdue_total", "Orders whose money was not taken in time.");
 
+    private static readonly Counter Cancellations = Metrics.CreateCounter(
+        "methi_order_cancellations_total", "Cancelled orders by what caused it.", "reason");
+
     public static void Count(OrderStatus status) => Orders.WithLabels(status.ToString()).Inc();
 
     public static void Answered(string answer, AnswerOutcome outcome) =>
         Answers.WithLabels(answer, outcome.ToString()).Inc();
+
+    public static void Cancelled(CancellationReason reason) => Cancellations.WithLabels(reason.ToString()).Inc();
 
     public static void CaptureOverdue() => Overdue.Inc();
 }

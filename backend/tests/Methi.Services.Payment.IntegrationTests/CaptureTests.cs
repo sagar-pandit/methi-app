@@ -31,23 +31,6 @@ public class CaptureTests(ContainerStack stack)
     }
 
     [Fact]
-    public async Task Captured_money_is_never_released()
-    {
-        await using var app = await PaymentApp.StartAsync(stack);
-        var order = await HeldAsync(app, MockPaymentProvider.Approves);
-        await app.PublishAsync(new CapturePayment(order));
-        await app.WaitForStatusAsync(order, PaymentStatus.Captured);
-
-        await app.PublishAsync(new VoidPayment(order));
-        await ContainerStack.EventuallyAsync(
-            async () => (await app.FindAsync(order))!.VoidRequested, "the release is noted");
-        app.Clock.Advance(AMinute);
-
-        Assert.Equal(ProviderStatus.Captured, await ProviderStatusAsync(app, order));
-        Assert.DoesNotContain(nameof(PaymentVoided), await app.PublishedAsync(order));
-    }
-
-    [Fact]
     public async Task A_refused_capture_is_reported_and_the_hold_released_when_asked()
     {
         await using var app = await PaymentApp.StartAsync(stack);
