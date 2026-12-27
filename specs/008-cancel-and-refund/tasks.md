@@ -25,8 +25,8 @@ Blocks every story.
 
 **Independent test**: place an order, cancel it from its page, and see the hold released.
 
-- [ ] T008 [US1] Tests for cancelling in both waiting states, a repeat, too late, another customer's order, cancel against accept at once, the basket and the messages, in `OrderingTests/CancelOrderTests.cs`
-- [ ] T009 [US1] Add `Ordering/Orders/CancelOrder.cs`, map it in `Ordering/Orders/OrderSetup.cs`, and log and count it (FR-017); the reason does not refill the basket in `Ordering/Orders/Cancellation.cs` (FR-008)
+- [ ] T008 [US1] Tests for cancelling in both waiting states, a repeat, too late, another customer's order, cancel against accept at once, cancel as the time limit passes, the basket and the messages, in `OrderingTests/CancelOrderTests.cs`
+- [ ] T009 [US1] Add `Ordering/Orders/CancelOrder.cs`, map it in `Ordering/Orders/OrderSetup.cs`, and log it (FR-017); count every cancellation by reason (R12), and do not refill the basket, in `Ordering/Orders/Cancellation.cs` (FR-008)
 - [ ] T010 [US1] Add the button, `frontend/methi-app/src/app/features/orders/cancel-order.dialog.ts` and the words to `order.page.ts`, `order.page.html` and `order.models.ts` in the same folder, with tests in `order.page.spec.ts`
 
 ## Phase 4: User Story 2, restaurant cannot complete (P1)
@@ -44,7 +44,7 @@ Blocks every story.
 
 **Independent test**: as an administrator view a ready order, cancel it with a reason, and see the refund.
 
-- [ ] T017 [US3] Tests for viewing and cancelling, a missing and too long reason, every refused state, no role, and that customer and staff never see the reason, in `OrderingTests/AdminOrderTests.cs`
+- [ ] T017 [US3] Tests for viewing and cancelling, a missing and too long reason, every refused state, cancel against ready at once, no role, and that customer and staff never see the reason, in `OrderingTests/AdminOrderTests.cs`
 - [ ] T018 [US3] Add `Ordering/AdminOrders/AdminOrders.cs` with the policy, the view and the cancellation; map it in `Ordering/Program.cs`; log it without the reason's text (FR-017)
 - [ ] T019 [US3] Add the gateway route in `backend/src/Methi.Gateway/appsettings.json`, with tests in `backend/tests/Methi.Gateway.Tests/OrderingRouteTests.cs` that it reaches Ordering and other admin requests still reach Catalog
 

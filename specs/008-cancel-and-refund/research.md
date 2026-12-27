@@ -70,3 +70,8 @@
 
 - **Decision**: Ordering 0.6.0, gateway 0.9.0, messages 0.4.0. New values for the cancellation
   reason and a new field `paymentRefunded`.
+
+## R12 Counting cancellations
+
+- **Decision**: `methi_order_cancellations_total` by reason, raised in `Orders/Cancellation.cs`, which every
+  cancellation passes through.
