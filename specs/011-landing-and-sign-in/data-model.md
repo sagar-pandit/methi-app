@@ -28,7 +28,7 @@ A restaurant is shown when all of these hold:
 | Type a search | kept | `q` set, the others kept | dropped | replaced |
 | Choose a cuisine or "Open now" | kept | that one set, the others kept | already absent | replaced |
 | Choose a mode | kept | kept | set, or dropped for Delivery | new entry |
-| Breadcrumb "Home" | the remembered city | dropped | dropped | new entry |
+| Breadcrumb "Home" | kept | dropped | dropped | new entry |
 
 ### What the page shows
 
@@ -37,12 +37,16 @@ message and the way back to Delivery stand below them. The table is for Delivery
 
 | City | Restaurants | Shown |
 |---|---|---|
+| Cities still loading | not requested | Loading message |
+| Cities failed to load | not requested | Message with "Try again" |
+| Not found | not requested | "City not found", as in spec 010, and the same as for None |
 | None | not requested | All cuisines with a photograph, and "Choose your city" |
 | Chosen | loading | Loading message |
 | Chosen | failed | Message with "Try again" |
 | Chosen | none in the city | Message from spec 010 |
 | Chosen | none match | Cuisines of this city, and "No restaurants match" with "Clear filters" |
 | Chosen | some match | Cuisines of this city, the number found, and the cards |
+| Chosen | more than 50 in the city | As above, and a notice that only the first 50 are shown (R1) |
 
 ## City box
 
@@ -85,8 +89,9 @@ The server checks everything again. Logging in does not check the 12 characters,
 | Wrong details | 401 | "The email address or password is not right." |
 | Email address in use | 409 `email-in-use` | Message at the field, with a link to log in |
 | Refused password | 400 `password-refused` | The rules, at the field |
+| Invalid value | any other 400 | "Check what you entered and try again." |
 | Too many attempts | 429 | "Too many attempts. Try again later." |
-| Unavailable | anything else | "Logging in is unavailable. Try again." |
+| Unavailable | anything else | "Logging in is unavailable. Try again.", or "Signing up is unavailable. Try again." |
 
 Each failure keeps the dialog open with the email address and names filled in.
 

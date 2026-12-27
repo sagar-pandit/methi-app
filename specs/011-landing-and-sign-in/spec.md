@@ -130,9 +130,9 @@ A visitor who does something that needs an account gets the same dialog, and aft
 **Landing page**
 
 - **FR-001**: Methi's home address MUST lead to the landing page, which replaces the current restaurants page. Existing links to the restaurants page MUST keep working
-- **FR-002**: On every page, the header MUST show the logo, and "Log in" and "Sign up" for visitors who are not signed in. On the landing page only, it MUST also show the city choice from spec 010 and the search box. Signed-in users MUST keep the links they have today
+- **FR-002**: On every page, the header MUST show the logo, and "Log in" and "Sign up" for visitors who are not signed in. On the landing page only, it MUST also show the city choice from spec 010 and the search box. The "Restaurants" link MUST stay for everyone, and signed-in users MUST keep the other links they have today
 - **FR-002a**: The city choice and the search MUST share one box, the city first. The city part MUST show the chosen city, or "Choose a city" without one, and offer the active cities, narrowed to those containing what is typed, ignoring letter case. On a narrow screen the two parts MUST be stacked
-- **FR-002b**: With a chosen city, the page MUST show a breadcrumb: Home, India and the city's restaurants, such as "Pune Restaurants". Home MUST lead to the landing page without a search or filters. India MUST be plain text, because it has no page
+- **FR-002b**: With a chosen city, the page MUST show a breadcrumb: Home, India and the city's restaurants, such as "Pune Restaurants". Home MUST lead to the landing page of the same city without a search or filters. India MUST be plain text, because it has no page
 - **FR-002c**: The page MUST show the modes Dining Out, Delivery and Nightlife, each with an icon and its name. Delivery MUST be chosen at first and hold everything the landing page offers. Dining Out and Nightlife MUST show only a "Coming soon" message and a way back to Delivery
 - **FR-002d**: The chosen mode MUST be part of the page's address, so that Back returns to the previous mode. Changing the mode MUST keep the city, search and filters
 - **FR-003**: The page MUST show a row of round cuisine pictures under "What are you craving?". Choosing one MUST filter the restaurants by that cuisine. Only cuisines available in the chosen city MUST be shown
@@ -170,7 +170,7 @@ A visitor who does something that needs an account gets the same dialog, and aft
 
 **Quality**
 
-- **FR-022**: The landing page and both dialogs MUST work with the keyboard alone and with a screen reader. Opening a dialog MUST move the focus into it, and closing it MUST return the focus
+- **FR-022**: The landing page and both dialogs MUST work with the keyboard alone and with a screen reader. Opening a dialog MUST move the focus into it, and closing it MUST return the focus. When a control on the landing page disappears because it was used, the focus MUST move to a sensible place on the page
 - **FR-023**: Screen readers MUST hear how many restaurants remain after a search or filter, and MUST hear which city and which mode are chosen
 - **FR-024**: The landing page and dialogs MUST be readable and complete in light and dark mode, and on screens from 360 pixels wide
 

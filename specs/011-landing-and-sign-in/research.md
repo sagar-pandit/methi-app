@@ -33,8 +33,9 @@
 
 - **Decision**: In place of the restaurants, the page shows "Choose your city" with one button per city. The
   row shows every cuisine that has a photograph. Choosing one puts it in the address and moves the focus to the prompt.
-  The search and filters are disabled.
-- **Rationale**: Buttons in the page are easier to find than a select in the header, and need no extra step.
+  The search and filters are disabled. The buttons disappear once a city is chosen, so the focus then moves to the
+  page's heading, as after paging in spec 010. "Clear filters" does the same.
+- **Rationale**: Buttons in the page are easier to find than the box in the header, and need no extra step.
 
 ## R5 Photographs
 
@@ -145,7 +146,7 @@
   `mode=nightlife` in the address; without it, or with anything else, Delivery. Choosing one adds a history entry and
   keeps the other parameters (FR-002d).
 - **Coming soon**: The panel then holds only the message and a link back to Delivery. The restaurants stay loaded, so going back
-  asks the server for nothing.
+  asks the server for nothing. That link disappears when used, so the focus moves to the page's heading.
 - **City or search meanwhile**: Both drop `mode`, so the visitor sees the result.
 - **Narrow screens**: Below 40rem the icon stands above a smaller name, so that all three fit at 360 pixels. At the
   prototype's size Material hides Nightlife behind an arrow.
@@ -154,8 +155,8 @@
 
 ## R15 Breadcrumb
 
-- **Decision**: A `<nav aria-label="Breadcrumb">` with an ordered list, written in the landing page. Home links to `/`,
-  where the remembered city is filled in as in spec 010, so search, filters and mode are dropped (FR-002b). India is text; the last entry has
+- **Decision**: A `<nav aria-label="Breadcrumb">` with an ordered list, written in the landing page. Home links to `/?cityId=`
+  with the current city, so search, filters and mode are dropped (FR-002b), even in a browser that remembers nothing. India is text; the last entry has
   `aria-current="page"`. Not shown without a city.
 - **Rationale**: Material has no breadcrumb, and one use does not justify a shared component.
 
@@ -168,6 +169,8 @@
 
 ## R17 What screen readers hear
 
-- **Decision**: The status text of spec 010 stays the only live region. It says, for example, "4 restaurants in Pune" or
+- **Decision**: The status text of spec 010 announces results and modes. It says, for example, "4 restaurants in Pune" or
   "Nightlife is coming soon." The tabs say which mode is chosen, and the city box which city.
-- **Rationale**: One region avoids two messages at once (FR-023).
+- **With `app-request-status`**: That shared component has its own live region for loading and errors. The status text is
+  empty while it speaks, and the page adds no third region.
+- **Rationale**: Only one of the two speaks at a time (FR-023).
