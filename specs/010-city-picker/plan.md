@@ -37,7 +37,7 @@ basket's restaurant, which Ordering adds to the basket it already returns. Decis
 | I Learning first | Teaches the address as page state, dependent requests with signals, and an additive contract change | Pass |
 | II Simplicity | A native select, one small service for remembering, one new response field; no state library | Pass |
 | III Tests | Unit, integration and end-to-end tests with each story; coverage stays at 70% or more | Pass |
-| IV Contract first | The Ordering and gateway OpenAPI files change first, with a minor version each | Pass |
+| IV Contract first | The Ordering and gateway OpenAPI files change first, with versions after those of 008 | Pass |
 | V Security | The server still checks the delivery city; a city from the address is used only if it is in the served list | Pass |
 | VI Observable | Existing logs, traces and metrics cover the same requests; no new operation | Pass |
 | VII Local first | Nothing paid or hosted | Pass |
@@ -76,6 +76,9 @@ docs/architecture/flows/02-browse-restaurants.md, README.md, postman/
 no other page needs it: links to `/restaurants` without a city are completed there.
 
 ## Order of work
+
+008 merges to `main` first, and `main` is then merged into this branch before step 1. Both features change the
+contract versions, `checkout.page.ts` and `AccessibilityTests.Ordering.cs`.
 
 1. Contracts.
 2. Choose a city (P1): models, city choice, v2 list, messages, browsing tests.

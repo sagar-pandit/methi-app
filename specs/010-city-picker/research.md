@@ -16,8 +16,8 @@ migration, message or extra request: the basket view already loads that restaura
 
 ## 2. Contract version
 
-**Decision**: An optional, nullable field in the current version; `info.version` goes up by a minor
-version in both files.
+**Decision**: An optional, nullable field in the current version; `info.version` goes to 0.10.0
+(gateway) and 0.7.0 (Ordering), the numbers after those of 008.
 
 **Rationale**: Adding a field to an answer breaks no client. It is null for an empty basket, as
 `restaurantName` is.

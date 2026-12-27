@@ -6,8 +6,8 @@ The files in `api/` are the contract; this lists what changes in them.
 
 | File | Version | Change |
 |---|---|---|
-| `api/ordering-service.openapi.yml` | 0.5.0 → 0.6.0 | `Basket` gains `restaurantCity` |
-| `api/gateway.openapi.yml` | 0.8.0 → 0.9.0 | The same |
+| `api/ordering-service.openapi.yml` | 0.5.0 → 0.7.0 | `Basket` gains `restaurantCity` |
+| `api/gateway.openapi.yml` | 0.8.0 → 0.10.0 | The same |
 
 ```yaml
 restaurantCity:
@@ -20,8 +20,8 @@ It is not in `required`, like `restaurantName` beside it. Every answer that retu
 reading the basket, setting an item and removing one. The change is additive, so the version in the path
 stays `v1`.
 
-`feature/008-cancel-and-refund` already uses these two version numbers. Whichever branch merges second takes
-the next ones.
+`feature/008-cancel-and-refund` is finished and takes 0.9.0 and 0.6.0, so this feature takes the numbers after
+them. 008 merges first. If this feature has to go first, 008 moves on to 0.11.0 and 0.8.0.
 
 ## Used by the app for the first time, unchanged
 
