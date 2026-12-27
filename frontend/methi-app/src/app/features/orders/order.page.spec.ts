@@ -4,7 +4,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import localeEnIn from '@angular/common/locales/en-IN';
 import { LOCALE_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { Order } from './order.models';
 import { OrderDetailsPage, REFRESH_MS } from './order.page';
 
@@ -21,6 +23,7 @@ function order(changes: Partial<Order> = {}): Order {
     delivery: { addressLine: '12 FC Road', city: 'Pune', pincode: '411004', phone: '9876543210' },
     cancellationReason: null,
     paymentReleased: false,
+    paymentRefunded: false,
     ...changes,
   };
 }
@@ -61,6 +64,26 @@ describe('OrderDetailsPage', () => {
 
   async function wait() {
     await vi.advanceTimersByTimeAsync(REFRESH_MS);
+    TestBed.tick();
+  }
+
+  const button = () => element.querySelector<HTMLButtonElement>('button[mat-stroked-button]');
+
+  // Presses Cancel and answers the question that follows.
+  async function pressCancel(confirmed: boolean) {
+    const open = vi
+      .spyOn(TestBed.inject(MatDialog), 'open')
+      .mockReturnValue({ afterClosed: () => of(confirmed) } as never);
+    button()!.click();
+    await vi.advanceTimersByTimeAsync(0);
+    TestBed.tick();
+    expect(open).toHaveBeenCalledOnce();
+  }
+
+  async function answerCancel(body: object | null, status = 200) {
+    const request = http.expectOne({ method: 'POST', url: '/api/v1/orders/o1/cancel' });
+    request.flush(body, { status, statusText: 'answer' });
+    await vi.advanceTimersByTimeAsync(0);
     TestBed.tick();
   }
 
@@ -135,5 +158,80 @@ describe('OrderDetailsPage', () => {
     expect(element.textContent).toContain('We could not take your payment.');
     expect(element.textContent).toContain('back in your basket');
     expect(element.textContent).toContain('is being released');
+  });
+
+  it('cancels a waiting order after asking, and follows it until the money is released', async () => {
+    await show(order({ status: 'AwaitingRestaurant' }));
+
+    await pressCancel(true);
+    const cancelled = order({ status: 'Cancelled', cancellationReason: 'CustomerCancelled' });
+    await answerCancel(cancelled);
+
+    expect(state()).toBe('Cancelled');
+    expect(element.textContent).toContain('You cancelled this order.');
+    expect(element.textContent).toContain('is being released');
+    expect(button()).toBeNull();
+    await wait();
+    await answer({ ...cancelled, paymentReleased: true });
+    await wait();
+    http.verify();
+  });
+
+  it('keeps the order when the question is answered with no', async () => {
+    await show(order());
+
+    await pressCancel(false);
+
+    http.expectNone({ method: 'POST', url: '/api/v1/orders/o1/cancel' });
+    expect(state()).toBe('Waiting for payment');
+  });
+
+  it('says that it is too late, and shows what the order is now', async () => {
+    await show(order({ status: 'AwaitingRestaurant' }));
+
+    await pressCancel(true);
+    await answerCancel({ code: 'too-late' }, 409);
+    await answer(order({ status: 'Capturing' }));
+
+    expect(element.querySelector('[role=alert]')?.textContent).toContain('too late to cancel');
+    expect(state()).toBe('Accepted, taking payment');
+    expect(button()).toBeNull();
+  });
+
+  it('can be tried again after a failure', async () => {
+    await show(order({ status: 'AwaitingRestaurant' }));
+
+    await pressCancel(true);
+    await answerCancel(null, 502);
+    await answer(order({ status: 'AwaitingRestaurant' }));
+
+    expect(element.querySelector('[role=alert]')?.textContent).toContain('Please try again');
+    expect(button()!.disabled).toBe(false);
+  });
+
+  it.each(['Capturing', 'Preparing', 'Ready'] as const)(
+    'offers no cancel when %s',
+    async (status) => {
+      await show(order({ status }));
+
+      expect(button()).toBeNull();
+    },
+  );
+
+  it.each([
+    ['RestaurantCouldNotComplete', 'The restaurant could not complete your order.'],
+    ['AdminCancelled', 'Methi support cancelled this order.'],
+  ] as const)('follows the refund after %s', async (cancellationReason, words) => {
+    const cancelled = order({ status: 'Cancelled', cancellationReason });
+    await show(cancelled);
+    expect(element.textContent).toContain(words);
+    expect(element.textContent).toContain('Your money is being refunded.');
+
+    await wait();
+    await answer({ ...cancelled, paymentRefunded: true });
+
+    expect(element.textContent).toContain('Your money has been refunded.');
+    await wait();
+    http.verify();
   });
 });

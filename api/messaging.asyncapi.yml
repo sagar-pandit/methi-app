@@ -1,7 +1,7 @@
 asyncapi: '3.0.0'
 info:
   title: Methi messages
-  version: '0.3.0'
+  version: '0.4.0'
   description: |
     Messages between services over RabbitMQ. Each has a unique `messageId` property, its name in the
     `type` property and a `traceparent` header. Delivery is at least once, so consumers keep an inbox.
@@ -100,6 +100,18 @@ channels:
     messages:
       CaptureFailed:
         $ref: '#/components/messages/CaptureFailed'
+  refundPayment:
+    address: payment.refund
+    description: Command. Direct exchange methi.commands, to the payment queue
+    messages:
+      RefundPayment:
+        $ref: '#/components/messages/RefundPayment'
+  paymentRefunded:
+    address: payment.refunded
+    description: Topic exchange methi.events, to the ordering queue
+    messages:
+      PaymentRefunded:
+        $ref: '#/components/messages/PaymentRefunded'
   orderConfirmed:
     address: order.confirmed
     description: Topic exchange methi.events, to the notification and delivery queues
@@ -191,6 +203,18 @@ operations:
     description: 'Payment reports that the money cannot be taken.'
     channel:
       $ref: '#/channels/captureFailed'
+  orderingAsksToRefund:
+    action: send
+    summary: Ordering asks Payment to return taken money
+    description: 'Ordering asks Payment to return taken money. Payment decides from its record whether to refund or release.'
+    channel:
+      $ref: '#/channels/refundPayment'
+  paymentReportsRefunded:
+    action: send
+    summary: Payment reports that the money is refunded
+    description: 'Payment reports that the money is refunded.'
+    channel:
+      $ref: '#/channels/paymentRefunded'
   orderingPublishesConfirmed:
     action: send
     summary: Ordering announces a confirmed order
@@ -350,6 +374,9 @@ components:
                 RestaurantDidNotRespond,
                 RestaurantRejected,
                 PaymentCaptureFailed,
+                CustomerCancelled,
+                RestaurantCouldNotComplete,
+                AdminCancelled,
               ]
     StaffChanged:
       name: StaffChanged
@@ -383,6 +410,16 @@ components:
     CaptureFailed:
       name: CaptureFailed
       summary: The money cannot be taken
+      payload:
+        $ref: '#/components/schemas/OrderReference'
+    RefundPayment:
+      name: RefundPayment
+      summary: Return the money of an order
+      payload:
+        $ref: '#/components/schemas/OrderReference'
+    PaymentRefunded:
+      name: PaymentRefunded
+      summary: The taken money is returned
       payload:
         $ref: '#/components/schemas/OrderReference'
     OrderConfirmed:

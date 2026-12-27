@@ -37,10 +37,10 @@ public static class Topology
             channel, Ordering, delays, cancellationToken,
             RestaurantChanged.Route, MenuChanged.Route, StaffChanged.Route,
             PaymentAuthorised.Route, PaymentDeclined.Route, PaymentVoided.Route,
-            PaymentCaptured.Route, CaptureFailed.Route);
+            PaymentCaptured.Route, CaptureFailed.Route, PaymentRefunded.Route);
         await DeclareConsumedAsync(
             channel, Payment, delays, cancellationToken,
-            AuthorisePayment.Route, VoidPayment.Route, CapturePayment.Route);
+            AuthorisePayment.Route, VoidPayment.Route, CapturePayment.Route, RefundPayment.Route);
         await DeclareUnreadAsync(
             channel, Notification, cancellationToken,
             OrderAwaitingRestaurant.Route, OrderCancelled.Route, OrderConfirmed.Route, OrderReady.Route);

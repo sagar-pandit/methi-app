@@ -10,7 +10,7 @@ The approved architecture is in
 [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md): a YARP
 gateway, Catalog, Ordering, Payment, Delivery and Notification services, Keycloak, Redis and
 RabbitMQ. Its first two build steps, browsing restaurants and signing in, are built, and so is the first
-part of the third: placing and paying for an order. The rest of this file describes the code as it is
+part of the third: ordering, payment and refunds. The rest of this file describes the code as it is
 today.
 
 ---
@@ -20,7 +20,7 @@ today.
 Methi is a full-stack food delivery application. Today a visitor can browse a paged list of restaurants,
 see which are open, and read their menus, without signing in. People can create a customer account, sign
 in and out, and see their account. A customer can fill a basket, check out, pay with a test payment
-method and follow their orders (see [Ordering](#ordering)). Administrators can manage
+method, follow their orders and cancel them (see [Ordering](#ordering)). Administrators can manage
 restaurants, menus, opening hours, cities and staff with requests, and restaurant staff their own menu and
 hours; the areas for deliveries and administration have no screens yet. The code consists of:
 
@@ -169,18 +169,21 @@ exist yet. After changing it, run `./scripts/reset.ps1`.
 Sign in as `customer@methi.local`, add dishes from an open restaurant, and check out. Payment is
 pretended: choose what the test payment method does.
 
-| Test method            | What happens                                                         |
-| ---------------------- | -------------------------------------------------------------------- |
-| Approves               | The order waits for the restaurant within seconds                    |
-| Declines               | The order is cancelled and the items go back into the basket         |
-| Answers late           | The answer comes on the second try, about a minute later             |
-| Never answers          | The order is cancelled after 5 minutes                               |
-| Cannot be charged      | Accepted, then cancelled and the items go back into the basket       |
-| Charged, answers late  | Accepted; preparation starts after about a minute                    |
-| Charging never answers | Accepted, stays "taking payment"; an error is logged after 5 minutes |
+| Test method             | What happens                                                             |
+| ----------------------- | ------------------------------------------------------------------------ |
+| Approves                | The order waits for the restaurant within seconds                        |
+| Declines                | The order is cancelled and the items go back into the basket             |
+| Answers late            | The answer comes on the second try, about a minute later                 |
+| Never answers           | The order is cancelled after 5 minutes                                   |
+| Cannot be charged       | Accepted, then cancelled and the items go back into the basket           |
+| Charged, answers late   | Accepted; preparation starts after about a minute                        |
+| Charging never answers  | Accepted, stays "taking payment"; an error is logged after 5 minutes     |
+| Cannot be refunded      | Pays normally; a refund fails 10 times, then an error is logged          |
+| Refunded, answers late  | Pays normally; a refund is confirmed after about a minute                |
+| Refunding never answers | Pays normally; a refund gets no answer 10 times, then an error is logged |
 
 An order that the restaurant does not answer is cancelled after 8 minutes and the held money is
-released.
+released. Until the restaurant accepts, the customer can cancel on the order page and is not charged.
 
 Restaurant staff answer orders with requests; there is no staff screen yet. The sample user
 `staff@methi.local` is linked to the Spice Garden in Pune. They list the waiting orders
@@ -189,6 +192,11 @@ when the order is accepted, and only then. An administrator adds and removes sta
 `/api/v1/admin/restaurants/{restaurantId}/staff`, using the person's account id from Keycloak; the
 `restaurant-staff` role is given in Keycloak. See
 [the quickstart](specs/006-restaurant-orders/quickstart.md).
+
+When an accepted order goes wrong, the customer is refunded in full. Staff say that they cannot complete
+an order they are preparing (`POST /api/v1/staff/orders/{orderId}/cannot-complete`). An administrator
+cancels a preparing or ready one with a reason (`POST /api/v1/admin/orders/{orderId}/cancel`). See
+[the quickstart](specs/008-cancel-and-refund/quickstart.md).
 
 Every restaurant belongs to a city, and delivery is only within it. As `admin@methi.local`, add a
 restaurant with `POST /api/v1/admin/restaurants`. It starts inactive: set its opening hours, add a menu

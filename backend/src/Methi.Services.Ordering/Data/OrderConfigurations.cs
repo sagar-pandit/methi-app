@@ -14,6 +14,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(order => order.RestaurantName).HasMaxLength(100);
         builder.Property(order => order.Status).HasConversion<string>().HasMaxLength(30);
         builder.Property(order => order.CancellationReason).HasConversion<string>().HasMaxLength(30);
+        builder.Property(order => order.AdminReason).HasMaxLength(500);
+        builder.Property(order => order.CancelledByAdminId).HasMaxLength(100);
         builder.Property(order => order.Total).HasPrecision(12, 2);
         builder.Property(order => order.AddressLine).HasMaxLength(200);
         builder.Property(order => order.City).HasMaxLength(100);

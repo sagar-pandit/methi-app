@@ -29,7 +29,10 @@ public sealed partial record AuthorisePayment(
     private static partial Regex Token();
 }
 
-/// <summary>Command: release any money held for an order.</summary>
+/// <summary>
+/// Command: give back the money of an order, which was not taken as far as Ordering knows. Payment decides
+/// from its own record whether to release or refund it.
+/// </summary>
 public sealed record VoidPayment(Guid OrderId) : IMessage
 {
     public static MessageRoute Route => new(MessageRoute.Commands, "payment.void");
@@ -78,6 +81,22 @@ public sealed record PaymentCaptured(Guid OrderId) : IMessage
 public sealed record CaptureFailed(Guid OrderId) : IMessage
 {
     public static MessageRoute Route => new(MessageRoute.Events, "payment.capture-failed");
+
+    public IEnumerable<string> Problems() => Rules.Id(OrderId, nameof(OrderId));
+}
+
+/// <summary>Command: like <see cref="VoidPayment"/>, for an order whose money was taken.</summary>
+public sealed record RefundPayment(Guid OrderId) : IMessage
+{
+    public static MessageRoute Route => new(MessageRoute.Commands, "payment.refund");
+
+    public IEnumerable<string> Problems() => Rules.Id(OrderId, nameof(OrderId));
+}
+
+/// <summary>The taken money is returned.</summary>
+public sealed record PaymentRefunded(Guid OrderId) : IMessage
+{
+    public static MessageRoute Route => new(MessageRoute.Events, "payment.refunded");
 
     public IEnumerable<string> Problems() => Rules.Id(OrderId, nameof(OrderId));
 }

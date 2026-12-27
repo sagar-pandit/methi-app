@@ -9,7 +9,10 @@ export type CancellationReason =
   | 'PaymentTimedOut'
   | 'RestaurantDidNotRespond'
   | 'RestaurantRejected'
-  | 'PaymentCaptureFailed';
+  | 'PaymentCaptureFailed'
+  | 'CustomerCancelled'
+  | 'RestaurantCouldNotComplete'
+  | 'AdminCancelled';
 
 export interface OrderSummary {
   id: string;
@@ -33,6 +36,8 @@ export interface Order extends OrderSummary {
   cancellationReason: CancellationReason | null;
   /** True once any money held for a cancelled order has been released. */
   paymentReleased: boolean;
+  /** True once money that was taken for a cancelled order has been returned. */
+  paymentRefunded: boolean;
 }
 
 export const STATUS_WORDS: Record<OrderStatus, string> = {
@@ -50,4 +55,21 @@ export const REASON_WORDS: Record<CancellationReason, string> = {
   RestaurantDidNotRespond: 'The restaurant did not respond in time.',
   RestaurantRejected: 'The restaurant could not take your order.',
   PaymentCaptureFailed: 'We could not take your payment.',
+  CustomerCancelled: 'You cancelled this order.',
+  RestaurantCouldNotComplete: 'The restaurant could not complete your order.',
+  AdminCancelled: 'Methi support cancelled this order.',
 };
+
+/** The customer can cancel until the restaurant accepts. */
+export function canCancel({ status }: Order): boolean {
+  return status === 'PendingPayment' || status === 'AwaitingRestaurant';
+}
+
+/** Whether the money had been taken when the order was cancelled, so that it has to be refunded. */
+export function wasCharged({ cancellationReason, paymentRefunded }: Order): boolean {
+  return (
+    paymentRefunded ||
+    cancellationReason === 'RestaurantCouldNotComplete' ||
+    cancellationReason === 'AdminCancelled'
+  );
+}

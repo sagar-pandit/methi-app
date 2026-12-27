@@ -15,4 +15,5 @@ public record OrderDetails(
     IReadOnlyList<OrderItemDetails> Items,
     Baskets.DeliveryDetails Delivery,
     string? CancellationReason,
-    bool PaymentReleased);
+    bool PaymentReleased,
+    bool PaymentRefunded);

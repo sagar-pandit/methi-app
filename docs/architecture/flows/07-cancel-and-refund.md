@@ -3,6 +3,10 @@
 Every cancellation goes through Ordering. Payment decides between void and refund from its own
 record. Decision: [ADR-004](../adr-004-order-saga-and-payment.md).
 
+Built by [spec 008](../../../specs/008-cancel-and-refund/spec.md), except what Delivery and Notification
+do. Instead of the admin list, a release or refund that is given up is logged as an error and counted,
+until administrators have screens. An administrator cannot cancel while money is being taken.
+
 ## Ordering: cancel
 
 ```mermaid
@@ -32,7 +36,8 @@ flowchart TD
   C -- "Pending: unknown" --> E["Wait for the result,<br/>then void if it succeeded"]
   C -- Authorised --> F["Void"]
   C -- Captured --> G["Refund"]
-  C -- "Already voided or refunded" --> H["Nothing to do"]
+  C -- "Being taken: unknown" --> M["Wait or ask the provider:<br/>refund if taken, else void"]
+  C -- "Already voided or refunded" --> H["Confirm it again"]
   E -- Authorised --> F
   E -- Declined --> D
   F --> I{"Provider succeeds?"}

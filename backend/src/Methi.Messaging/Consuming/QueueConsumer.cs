@@ -42,10 +42,10 @@ public sealed class QueueConsumer(
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         await base.StopAsync(cancellationToken);
-        if (_channel is not null)
+        // Taken in one step, because two calls to stop can run at the same time.
+        if (Interlocked.Exchange(ref _channel, null) is { } channel)
         {
-            await _channel.DisposeAsync();
-            _channel = null;
+            await channel.DisposeAsync();
         }
     }
 
