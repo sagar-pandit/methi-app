@@ -18,6 +18,7 @@ export const REFRESH_MS = 3_000;
   imports: [CurrencyPipe, DatePipe, MatButtonModule, RequestStatus, RouterLink],
   templateUrl: './order.page.html',
   styleUrl: './order.page.scss',
+  host: { class: 'narrow' },
 })
 export class OrderDetailsPage {
   /** The order's id from the address, such as `/orders/{id}`. */

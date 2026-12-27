@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AddToBasket } from '../basket/add-to-basket';
 import { RequestStatus } from '../../shared/request-status/request-status';
 import { retryOnce } from '../../shared/request-status/retry-once';
@@ -18,7 +19,7 @@ const DAYS = [
 
 @Component({
   selector: 'app-restaurant-page',
-  imports: [AddToBasket, CurrencyPipe, RequestStatus],
+  imports: [AddToBasket, CurrencyPipe, RequestStatus, RouterLink],
   templateUrl: './restaurant.page.html',
   styleUrl: './restaurant.page.scss',
 })

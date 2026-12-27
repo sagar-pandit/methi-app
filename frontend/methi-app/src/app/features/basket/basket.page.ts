@@ -13,6 +13,7 @@ import { BASKET_URL, BasketService, basketMessage } from './basket.service';
   imports: [CurrencyPipe, MatButtonModule, RequestStatus, RouterLink],
   templateUrl: './basket.page.html',
   styleUrl: './basket.page.scss',
+  host: { class: 'narrow' },
 })
 export class BasketPage {
   private readonly service = inject(BasketService);

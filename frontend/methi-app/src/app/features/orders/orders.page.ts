@@ -12,7 +12,7 @@ import { OrderPage, STATUS_WORDS } from './order.models';
   selector: 'app-orders-page',
   imports: [CurrencyPipe, DatePipe, MatButtonModule, MatListModule, RequestStatus, RouterLink],
   templateUrl: './orders.page.html',
-  styleUrl: './orders.page.scss',
+  host: { class: 'narrow' },
 })
 export class OrdersPage {
   /** The page number from the address, such as `/orders?page=2`. */

@@ -1,14 +1,19 @@
-:host {
-  display: block;
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1rem;
+mat-nav-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  padding: 0;
 }
 
-.pages {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1rem;
+a[mat-list-item] {
+  --mat-list-list-item-two-line-container-height: 4.5rem;
+  --mat-list-active-indicator-shape: 1rem;
+
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 1rem;
+  background: var(--mat-sys-surface-container-lowest);
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+  }
 }

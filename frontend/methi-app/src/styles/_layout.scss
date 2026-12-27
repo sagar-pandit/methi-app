@@ -1,0 +1,101 @@
+// The pieces that several pages share.
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+// One column for pages that are read or filled in from top to bottom.
+.narrow {
+  display: block;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.card {
+  margin: 0 0 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 1rem;
+  background: var(--mat-sys-surface-container-lowest);
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// The words say the same as the colours, so colour is never the only sign.
+.open {
+  color: var(--methi-positive);
+  font-weight: 500;
+}
+
+.closed {
+  color: var(--methi-negative);
+  font-weight: 500;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+// A list with a line between its rows.
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  > li {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  > li:first-child {
+    padding-top: 0;
+  }
+
+  > li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
+// Something on the left and its price on the right.
+.priced {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  > :last-child {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.total {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--mat-sys-outline);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}

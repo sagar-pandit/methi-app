@@ -11,14 +11,14 @@
   @let result = orders.value();
 
   @if (result.items.length) {
-    <mat-nav-list aria-label="Your orders">
+    <mat-nav-list class="card" aria-label="Your orders">
       @for (order of result.items; track order.id) {
         <a mat-list-item [routerLink]="['/orders', order.id]">
           <span matListItemTitle>{{ order.restaurantName }}</span>
           <span matListItemLine>
-            {{ order.total | currency: 'INR' }} · {{ order.placedAt | date: 'medium' }} ·
-            {{ statusWords[order.status] }}
+            {{ order.total | currency: 'INR' }} · {{ order.placedAt | date: 'medium' }}
           </span>
+          <span matListItemLine>{{ statusWords[order.status] }}</span>
         </a>
       }
     </mat-nav-list>

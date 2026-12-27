@@ -17,14 +17,7 @@ import { SessionService } from '../../core/auth/session.service';
     </p>
     <p><a routerLink="/restaurants">See the restaurants</a></p>
   `,
-  styles: `
-    :host {
-      display: block;
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 1rem;
-    }
-  `,
+  host: { class: 'narrow' },
 })
 export class SignInProblemPage {
   protected readonly sessions = inject(SessionService);
