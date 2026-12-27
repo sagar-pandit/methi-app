@@ -9,6 +9,7 @@ import { Account } from './account.models';
   imports: [RequestStatus],
   templateUrl: './profile.page.html',
   styleUrl: './profile.page.scss',
+  host: { class: 'narrow' },
 })
 export class ProfilePage {
   protected readonly account = httpResource<Account>(() => '/api/v1/me');

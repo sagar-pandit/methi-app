@@ -1,7 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, effect, input } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { RequestStatus } from '../../shared/request-status/request-status';
 import { retryOnce } from '../../shared/request-status/retry-once';
@@ -12,9 +11,10 @@ export const REFRESH_MS = 3_000;
 
 @Component({
   selector: 'app-order-page',
-  imports: [CurrencyPipe, DatePipe, MatButtonModule, RequestStatus, RouterLink],
+  imports: [CurrencyPipe, DatePipe, RequestStatus, RouterLink],
   templateUrl: './order.page.html',
   styleUrl: './order.page.scss',
+  host: { class: 'narrow' },
 })
 export class OrderDetailsPage {
   /** The order's id from the address, such as `/orders/{id}`. */

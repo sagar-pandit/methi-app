@@ -46,6 +46,7 @@ function required(...validators: ReturnType<typeof Validators.pattern>[]) {
   ],
   templateUrl: './checkout.page.html',
   styleUrl: './checkout.page.scss',
+  host: { class: 'narrow' },
 })
 export class CheckoutPage {
   private readonly http = inject(HttpClient);
