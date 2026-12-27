@@ -35,6 +35,15 @@ h4 {
   font-size: 1.125rem;
 }
 
+// The list of cities in the header, which Material draws outside the component.
+.mat-mdc-autocomplete-panel.city-list {
+  --mat-autocomplete-background-color: var(--mat-sys-surface-container-lowest);
+
+  margin-top: 0.5rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0.5rem;
+}
+
 main a:not([mat-button], [mat-stroked-button], [mat-flat-button], [mat-list-item]) {
   color: var(--mat-sys-primary);
 }

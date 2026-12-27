@@ -58,7 +58,7 @@ public class SessionTests : IAsyncLifetime
         var second = await context.NewPageAsync();
         await second.GotoAsync($"{Gateway}/");
         await second.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
-        await Expect(second.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true })).ToBeVisibleAsync();
+        await Expect(second.GetByRole(AriaRole.Button, new() { Name = "Log in", Exact = true })).ToBeVisibleAsync();
 
         await first.GetByRole(AriaRole.Link, new() { Name = "Asha Rao" }).ClickAsync();
 

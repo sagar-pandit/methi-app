@@ -1,0 +1,34 @@
+<div class="box" matAutocompleteOrigin #origin="matAutocompleteOrigin">
+  <mat-icon class="pin" svgIcon="place" />
+  <input
+    #box
+    aria-label="City"
+    placeholder="Choose a city"
+    [value]="city()?.name ?? ''"
+    [disabled]="!cities().length"
+    [matAutocomplete]="panel"
+    [matAutocompleteConnectedTo]="origin"
+    matAutocompletePosition="below"
+    (input)="typed.set(box.value.trim())"
+  />
+  <mat-icon class="arrow" [class.up]="panel.isOpen" svgIcon="arrow" />
+</div>
+
+<mat-autocomplete
+  #panel="matAutocomplete"
+  class="city-list"
+  aria-label="Cities"
+  panelWidth="min(24rem, 100vw - 2rem)"
+  [displayWith]="nameOf.bind(this)"
+  [autoActiveFirstOption]="!!typed()"
+  (opened)="box.select()"
+  (optionSelected)="chosen.emit($event.option.value)"
+  (closed)="reset(box)"
+>
+  @for (option of matches(); track option.id) {
+    <mat-option [value]="option.id">{{ option.name }}</mat-option>
+  } @empty {
+    <!-- Material closes a list without options, and that would delete what is being typed. -->
+    <mat-option disabled>No city matches</mat-option>
+  }
+</mat-autocomplete>

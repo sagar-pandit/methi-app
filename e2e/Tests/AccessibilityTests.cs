@@ -63,17 +63,17 @@ public partial class AccessibilityTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(false, "Sign in")]
+    [InlineData(false, "Log in")]
     [InlineData(true, "Sign out")]
     public async Task The_header_has_no_violations_signed_in_and_out(bool signedIn, string button)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
+        await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing()));
         await FakeSessionAsync(page, signedIn);
         await FakeCitiesAsync(page);
         await page.GotoAsync($"{BaseUrl}/{CityPath}");
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = button, Exact = true })).ToBeVisibleAsync();
-        await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
+        await Expect(page.GetByText("2 restaurants in Pune")).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);
     }
@@ -82,13 +82,13 @@ public partial class AccessibilityTests : IAsyncLifetime
     public async Task The_header_has_no_violations_when_sign_in_is_unavailable()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
+        await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing()));
         await page.RouteAsync("**/api/v1/session", route => AnswerAsync(route, 503, new { }));
         await FakeCitiesAsync(page);
         await page.GotoAsync($"{BaseUrl}/{CityPath}");
         await Expect(page.GetByText("Sign-in unavailable")).ToBeVisibleAsync();
         // Browsing keeps working.
-        await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
+        await Expect(page.GetByText("2 restaurants in Pune")).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);
     }
@@ -108,17 +108,12 @@ public partial class AccessibilityTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("", 200, "list", "Choose a city to see its restaurants.")]
-    [InlineData("?cityId=nonsense", 200, "list", "City not found. Choose another city.")]
-    [InlineData(CityPath, 200, "list", "Page 1 of 3")]
-    [InlineData(CityPath, 200, "no restaurants", "There are no restaurants in Pune yet. Choose another city.")]
-    [InlineData($"{CityPath}&page=999", 200, "past the end", "There are no restaurants on this page.")]
     [InlineData(RestaurantPath, 200, "restaurant", "Unavailable")]
     [InlineData(RestaurantPath, 200, "empty menu", "This restaurant has no menu yet.")]
     [InlineData(RestaurantPath, 404, "problem", "Not found.")]
-    [InlineData(CityPath, 429, "problem", "Too many requests.")]
-    [InlineData(CityPath, 500, "problem", "Something went wrong.")]
-    public async Task Restaurant_pages_and_states_have_no_violations(
+    [InlineData(RestaurantPath, 429, "problem", "Too many requests.")]
+    [InlineData(RestaurantPath, 500, "problem", "Something went wrong.")]
+    public async Task A_restaurants_page_and_its_states_have_no_violations(
         string path, int status, string answer, string expected)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
@@ -130,95 +125,23 @@ public partial class AccessibilityTests : IAsyncLifetime
         await ExpectNoViolationsAsync(page);
     }
 
-    [Fact]
-    public async Task Cities_that_cannot_be_loaded_have_no_violations()
-    {
-        var page = await LocalStack.OpenPageAsync(_browser);
-        await page.RouteAsync(Api, route => AnswerAsync(route, 500, new { }));
-        await page.GotoAsync($"{BaseUrl}/");
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Try again" })).ToBeVisibleAsync();
-
-        await ExpectNoViolationsAsync(page);
-    }
-
-    // The browser draws the open list outside the page, where axe does not look.
     [Theory]
-    [InlineData(ColorScheme.Light)]
-    [InlineData(ColorScheme.Dark)]
-    public async Task The_names_in_the_list_of_cities_can_be_read(ColorScheme scheme)
-    {
-        var page = await LocalStack.OpenPageAsync(_browser);
-        await page.EmulateMediaAsync(new() { ColorScheme = scheme });
-        await FakeCitiesAsync(page);
-        await page.GotoAsync(BaseUrl);
-
-        var contrast = await page.GetByLabel("City").Locator("option").Last.EvaluateAsync<double>(
-            """
-            option => {
-              const canvas = document.createElement('canvas').getContext('2d');
-              const luminance = color => {
-                canvas.fillStyle = color;
-                canvas.fillRect(0, 0, 1, 1);
-                const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data]
-                  .map(part => part / 255)
-                  .map(part => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
-                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-              };
-              const style = getComputedStyle(option);
-              const [dark, light] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => a - b);
-              return (light + 0.05) / (dark + 0.05);
-            }
-            """);
-
-        // WCAG 2.2 AA, 1.4.3.
-        Assert.True(contrast >= 4.5, $"The contrast is {contrast:F1}.");
-    }
-
-    [Fact]
-    public async Task Choosing_a_city_works_with_the_keyboard_and_is_announced()
-    {
-        var page = await LocalStack.OpenPageAsync(_browser);
-        await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
-        await FakeCitiesAsync(page);
-        await page.GotoAsync($"{BaseUrl}/");
-
-        await page.TypeWithKeyboardAsync("select", "Pune");
-
-        await Expect(page.GetByRole(AriaRole.Status).Filter(new() { HasText = "50 restaurants in Pune" }))
-            .ToBeVisibleAsync();
-        await Expect(page).ToHaveURLAsync($"{BaseUrl}/{CityPath}");
-        await Expect(page.GetByLabel("City")).ToBeFocusedAsync();
-    }
-
-    [Fact]
-    public async Task The_loading_state_has_no_violations()
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_loading_state_has_no_violations(bool citiesLoaded)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
         // No answer, so the page keeps loading.
         await page.RouteAsync(Api, _ => Task.CompletedTask);
-        await page.GotoAsync($"{BaseUrl}/");
+        if (citiesLoaded)
+        {
+            await FakeCitiesAsync(page);
+        }
+
+        await page.GotoAsync($"{BaseUrl}/{CityPath}");
         await Expect(page.GetByRole(AriaRole.Progressbar, new() { Name = "Loading" })).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);
-    }
-
-    [Fact]
-    public async Task The_paging_works_with_the_keyboard()
-    {
-        var page = await LocalStack.OpenPageAsync(_browser);
-        await page.RouteAsync(Api, route =>
-            AnswerAsync(route, 200, Listing(route.Request.Url.Contains("page=2") ? 2 : 1)));
-        await FakeCitiesAsync(page);
-        await page.GotoAsync($"{BaseUrl}/{CityPath}");
-        await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
-
-        await page.PressWithKeyboardAsync("Next");
-        await Expect(page.GetByText("Page 2 of 3")).ToBeVisibleAsync();
-        await ExpectFocusThenTabToTheListAsync(page, Heading(page));
-
-        await page.PressWithKeyboardAsync("Previous");
-        await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
-        await ExpectFocusThenTabToTheListAsync(page, Heading(page));
     }
 
     [Fact]
@@ -226,7 +149,7 @@ public partial class AccessibilityTests : IAsyncLifetime
     {
         var status = 500;
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.RouteAsync(Api, route => AnswerAsync(route, status, Listing(1)));
+        await page.RouteAsync(Api, route => AnswerAsync(route, status, Listing()));
         await FakeCitiesAsync(page);
         await page.GotoAsync($"{BaseUrl}/{CityPath}");
         await Expect(page.GetByText("Something went wrong.")).ToBeVisibleAsync();
@@ -236,7 +159,7 @@ public partial class AccessibilityTests : IAsyncLifetime
         status = 200;
         await page.PressWithKeyboardAsync("Try again");
 
-        await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
+        await Expect(page.GetByText("2 restaurants in Pune")).ToBeVisibleAsync();
         Assert.True(await page.EvaluateAsync<bool>("() => window.stillLoaded === true"));
         await ExpectFocusThenTabToTheListAsync(page, page.Locator("app-request-status"));
     }
@@ -307,9 +230,6 @@ public partial class AccessibilityTests : IAsyncLifetime
         Assert.Empty(result.Violations.Select(violation => $"{violation.Id}: {violation.Help}"));
     }
 
-    private static ILocator Heading(IPage page) =>
-        page.GetByRole(AriaRole.Heading, new() { Name = "Restaurants" });
-
     // Focus stays above the new content rather than falling to the document, and Tab moves into it.
     private static async Task ExpectFocusThenTabToTheListAsync(IPage page, ILocator focused)
     {
@@ -329,8 +249,8 @@ public partial class AccessibilityTests : IAsyncLifetime
                 : (object)new { isSignedIn = false },
         }));
 
-    private static Task FakeCitiesAsync(IPage page) =>
-        page.RouteAsync("**/api/v1/cities", route => AnswerAsync(route, 200, new
+    private static Task FakeCitiesAsync(IPage page, int status = 200) =>
+        page.RouteAsync("**/api/v1/cities", route => AnswerAsync(route, status, new
         {
             items = new[] { new { id = "c1", name = "Chennai" }, new { id = "c2", name = "Pune" } },
         }));
@@ -349,23 +269,21 @@ public partial class AccessibilityTests : IAsyncLifetime
 
     private static object Body(string answer) => answer switch
     {
-        "no restaurants" => new { items = Array.Empty<object>(), page = 1, pageSize = 20, totalCount = 0 },
-        "past the end" => new { items = Array.Empty<object>(), page = 999, pageSize = 20, totalCount = 50 },
         "restaurant" => Restaurant(Menu()),
         "empty menu" => Restaurant([]),
-        _ => Listing(1),
+        _ => Listing(),
     };
 
-    private static object Listing(int page) => new
+    private static object Listing() => new
     {
         items = new[]
         {
             new { id = "a1", name = "Dosa Corner", cuisine = "South Indian", isOpen = true },
             new { id = "b2", name = "Night Owl Noodles", cuisine = "Chinese", isOpen = false },
         },
-        page,
-        pageSize = 20,
-        totalCount = 50,
+        page = 1,
+        pageSize = 50,
+        totalCount = 2,
     };
 
     private static object Restaurant(object[] menuSections) => new

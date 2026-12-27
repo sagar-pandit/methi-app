@@ -1,0 +1,81 @@
+form {
+  display: flex;
+  height: 3rem;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 0.5rem;
+  background: var(--mat-sys-surface-container-lowest);
+  font-size: 1rem;
+  letter-spacing: normal;
+
+  &:focus-within {
+    border-color: var(--mat-sys-primary);
+    outline: 1px solid var(--mat-sys-primary);
+  }
+}
+
+app-city-box {
+  flex: 0 1 38%;
+  min-width: 0;
+}
+
+.query {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0 0.75rem 0 0;
+  color: var(--mat-sys-on-surface-variant);
+
+  // The line between the two parts is shorter than the box.
+  &::before {
+    content: '';
+    height: 1.25rem;
+    margin-right: 0.25rem;
+    border-left: 1px solid var(--mat-sys-outline);
+  }
+}
+
+mat-icon {
+  flex-shrink: 0;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0; // the whole box shows the focus
+  background: none;
+  color: var(--mat-sys-on-surface);
+  font: inherit;
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    color: var(--mat-sys-on-surface-variant);
+    opacity: 1;
+  }
+}
+
+@media (width < 40rem) {
+  form {
+    flex-direction: column;
+    height: 6rem;
+  }
+
+  app-city-box,
+  .query {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .query {
+    padding-left: 0.75rem;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+
+    &::before {
+      display: none;
+    }
+  }
+}

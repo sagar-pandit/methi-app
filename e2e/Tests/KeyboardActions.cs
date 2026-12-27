@@ -29,7 +29,7 @@ public static class KeyboardActions
     private static async Task TabToAsync(this IPage page, ILocator target, string name)
     {
         const string hasFocus = "element => element === document.activeElement";
-        for (var tab = 0; tab < 20 && !await target.EvaluateAsync<bool>(hasFocus); tab++)
+        for (var tab = 0; tab < 40 && !await target.EvaluateAsync<bool>(hasFocus); tab++)
         {
             await page.Keyboard.PressAsync("Tab");
         }

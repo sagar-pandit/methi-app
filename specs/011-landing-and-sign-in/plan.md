@@ -75,7 +75,7 @@ frontend/methi-app/
         ├── shared/request-status/      loads again after logging in
         ├── shared/icons.ts             the icons, as inline SVG
         ├── features/restaurants/       landing page with breadcrumb and modes, landing tools with the city box,
-        │                               cuisine row, card, filter function
+        │                               cuisine row, card, filter function; services for the address and the cities
         └── features/checkout/          message when the session has ended
 e2e/Tests/                              landing page, wording, dialog accessibility
 .github/workflows/build.yml             second development server; check of the served build

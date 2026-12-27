@@ -152,7 +152,7 @@ describe('who may open which page', () => {
 
   it('keeps the address that was asked for when another page leads there', async () => {
     signedInWith(['customer']);
-    const harness = await RouterTestingHarness.create('/');
+    const harness = await RouterTestingHarness.create('/basket');
 
     await TestBed.inject(Router).navigateByUrl('/admin');
     await harness.fixture.whenStable();

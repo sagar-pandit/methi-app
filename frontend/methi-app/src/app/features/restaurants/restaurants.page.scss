@@ -1,19 +1,97 @@
-mat-nav-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 1rem;
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 0.5rem;
   padding: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+  list-style: none;
+
+  li + li::before {
+    content: '/';
+    margin: 0 0.5rem;
+  }
 }
 
-a[mat-list-item] {
-  --mat-list-list-item-two-line-container-height: 4.5rem;
-  --mat-list-active-indicator-shape: 1rem;
+.modes {
+  --mat-tab-container-height: 5.5rem;
+  --mat-tab-label-text-size: 1.25rem;
+  --mat-tab-active-label-text-color: var(--mat-sys-primary);
+  --mat-tab-active-hover-label-text-color: var(--mat-sys-primary);
+  --mat-tab-active-focus-label-text-color: var(--mat-sys-primary);
+  --mat-tab-active-indicator-height: 3px;
 
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 1rem;
-  background: var(--mat-sys-surface-container-lowest);
+  margin-bottom: 1.5rem;
 
-  &:hover {
-    border-color: var(--mat-sys-primary);
+  a.mat-mdc-tab-link {
+    color: inherit;
   }
+}
+
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--mat-sys-surface-container);
+
+  .mdc-tab--active & {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+}
+
+// All three fit on the narrowest phone, without the arrows that Material would add.
+@media (width < 40rem) {
+  .modes {
+    --mat-tab-label-text-size: 0.875rem;
+
+    a.mat-mdc-tab-link {
+      min-width: 0;
+      padding: 0 0.75rem;
+    }
+  }
+
+  .mode {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .circle {
+    width: 2.75rem;
+  }
+}
+
+.filters,
+.cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  --mat-button-outlined-container-shape: 0.5rem;
+}
+
+.filters {
+  margin: 0.5rem 0 1.5rem;
+
+  .on,
+  [aria-pressed='true'] {
+    background: var(--mat-sys-primary-container);
+    --mat-button-outlined-label-text-color: var(--mat-sys-on-primary-container);
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

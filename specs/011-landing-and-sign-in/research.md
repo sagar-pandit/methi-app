@@ -15,7 +15,7 @@
 - **Decision**: In the address: `/?cityId=&q=&cuisine=&open=1&mode=`. Typing replaces the current
   history entry; choosing a cuisine or "Open now" does too. Only a change of city, as in spec 010, or of mode (R14) adds one.
 - **Rationale**: Back from a restaurant then restores everything (Story 1, scenario 6) without extra code, and
-  the header and page share state without a service. Replacing keeps Back from undoing letter by letter.
+  one small service, `LandingAddress`, reads and changes it for the header and the page. Replacing keeps Back from undoing letter by letter.
 - **City changes**: From one city to another, `q`, `cuisine` and `open` are dropped. From no city to a city,
   `cuisine` is kept (FR-003a). Completing an address with the remembered city keeps them all.
 - **Old addresses**: `page` is ignored. Spec 010 moved the page from `/restaurants` to `/` and redirects the old
@@ -25,7 +25,7 @@
 
 - **Decision**: A `LandingTools` component in `features/restaurants/`, which the header shows, loaded on
   demand, when the address's path is exactly `/`. The list of cities moves from the page to a
-  service, so that the tools and the page share one request.
+  service, `Cities`, so that the tools and the page share one request.
 - **Alternatives considered**: A second router outlet, or a portal from the page into the header, does the same
   with more to understand.
 

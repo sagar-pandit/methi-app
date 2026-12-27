@@ -1,0 +1,28 @@
+<div class="title">
+  <h2>What are you craving?</h2>
+  <!-- For the mouse. The keyboard moves the row by itself, from one cuisine to the next. -->
+  <span class="arrows" aria-hidden="true">
+    <button mat-icon-button type="button" tabindex="-1" (click)="scroll(-1)">
+      <mat-icon svgIcon="back" />
+    </button>
+    <button mat-icon-button type="button" tabindex="-1" (click)="scroll(1)">
+      <mat-icon svgIcon="forward" />
+    </button>
+  </span>
+</div>
+
+<ul #row aria-label="Cuisines">
+  @for (cuisine of cuisines(); track cuisine) {
+    @let isChosen = isSame(cuisine, chosen());
+    <li>
+      <button
+        type="button"
+        [attr.aria-pressed]="isChosen"
+        (click)="choose.emit(isChosen ? '' : cuisine)"
+      >
+        <img [src]="photoOf(cuisine)" width="96" height="96" alt="" />
+        {{ cuisine }}
+      </button>
+    </li>
+  }
+</ul>

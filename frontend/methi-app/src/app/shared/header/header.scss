@@ -15,6 +15,21 @@ mat-toolbar {
   display: flex;
 }
 
+// Holds the height of the box while it loads, so that nothing jumps.
+.tools {
+  flex: 1 1 24rem;
+  max-width: 44rem;
+  min-height: 3rem;
+}
+
+@media (width < 40rem) {
+  .tools {
+    flex-basis: 100%;
+    min-height: 6rem;
+    margin: 0.5rem 0;
+  }
+}
+
 nav {
   display: flex;
   flex-wrap: wrap;
