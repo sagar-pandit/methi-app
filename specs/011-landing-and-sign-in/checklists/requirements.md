@@ -33,4 +33,4 @@
 
 - ADR-002 is named because passwords passing through Methi conflicts with it. It must change before spec 012, not before this feature.
 - The contract and the simulated answers (FR-019 to FR-021) are stated as limits on delivery. How they are built is left to the plan.
-- Checked again on 2026-12-27 after adding the shared city and search box, the breadcrumb and the modes. All items still pass. The plan covers them (research R13 to R17); `tasks.md` does not yet.
+- Checked again on 2026-12-27 after adding the shared city and search box, the breadcrumb and the modes. All items still pass. The plan covers them (research R13 to R17), and so does `tasks.md`.
