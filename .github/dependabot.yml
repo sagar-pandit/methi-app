@@ -14,6 +14,13 @@ updates:
       # ASP.NET Core 10 only supports Microsoft.OpenApi 2
       - dependency-name: 'Microsoft.OpenApi'
         update-types: ['version-update:semver-major']
+      # The project stays on .NET 10 LTS, and these move to a new major with .NET
+      - dependency-name: 'Microsoft.AspNetCore.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.Extensions.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.Bcl.*'
+        update-types: ['version-update:semver-major']
 
   # .NET NuGet packages (E2E, not part of Methi.slnx)
   - package-ecosystem: nuget
@@ -47,6 +54,10 @@ updates:
     labels:
       - dependencies
       - frontend
+    ignore:
+      # Angular decides which TypeScript versions work, so it moves with Angular
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
     groups:
       # These packages must have the same version
       vitest:

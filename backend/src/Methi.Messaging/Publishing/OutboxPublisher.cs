@@ -132,10 +132,10 @@ public sealed class OutboxPublisher<TContext>(
 
     private async Task DropChannelAsync()
     {
-        if (_channel is not null)
+        // Taken in one step, because two calls to stop can run at the same time.
+        if (Interlocked.Exchange(ref _channel, null) is { } channel)
         {
-            await _channel.DisposeAsync();
-            _channel = null;
+            await channel.DisposeAsync();
         }
     }
 }
