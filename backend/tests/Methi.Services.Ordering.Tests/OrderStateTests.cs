@@ -168,6 +168,76 @@ public class OrderStateTests
         Assert.Equal(OrderStatus.Capturing, order.Status);
     }
 
+    [Theory]
+    [InlineData(OrderStatus.PendingPayment, AnswerOutcome.Applied)]
+    [InlineData(OrderStatus.AwaitingRestaurant, AnswerOutcome.Applied)]
+    [InlineData(OrderStatus.Capturing, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Preparing, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Ready, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Cancelled, AnswerOutcome.Refused)]
+    public void Cancel_by_customer(OrderStatus from, AnswerOutcome outcome) =>
+        AssertCancels(from, outcome, CancellationReason.CustomerCancelled, order => order.CancelByCustomer());
+
+    [Theory]
+    [InlineData(OrderStatus.PendingPayment, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.AwaitingRestaurant, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Capturing, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Preparing, AnswerOutcome.Applied)]
+    [InlineData(OrderStatus.Ready, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Cancelled, AnswerOutcome.Refused)]
+    public void Cannot_complete(OrderStatus from, AnswerOutcome outcome) =>
+        AssertCancels(from, outcome, CancellationReason.RestaurantCouldNotComplete, order => order.CannotComplete());
+
+    [Theory]
+    [InlineData(OrderStatus.PendingPayment, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.AwaitingRestaurant, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Capturing, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Preparing, AnswerOutcome.Applied)]
+    [InlineData(OrderStatus.Ready, AnswerOutcome.Applied)]
+    [InlineData(OrderStatus.Cancelled, AnswerOutcome.Refused)]
+    public void Cancel_by_admin(OrderStatus from, AnswerOutcome outcome) => AssertCancels(
+        from, outcome, CancellationReason.AdminCancelled, order => order.CancelByAdmin("Kitchen fire", "asha"));
+
+    [Fact]
+    public void The_first_administrators_reason_is_kept()
+    {
+        var order = OrderIn(OrderStatus.Ready);
+        order.CancelByAdmin("Kitchen fire", "asha");
+
+        Assert.Equal(AnswerOutcome.Repeated, order.CancelByAdmin("Something else", "ravi"));
+
+        Assert.Equal(("Kitchen fire", "asha"), (order.AdminReason, order.CancelledByAdminId));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Preparing, false)]
+    [InlineData(OrderStatus.Cancelled, true)]
+    public void A_refund_is_recorded_once_and_for_a_cancelled_order_only(OrderStatus from, bool recorded)
+    {
+        var order = OrderIn(from);
+
+        order.Refunded(Now);
+        order.Refunded(Later);
+
+        Assert.Equal(recorded ? Now : null, order.PaymentRefundedAt);
+    }
+
+    private static void AssertCancels(
+        OrderStatus from, AnswerOutcome outcome, CancellationReason reason, Func<Order, AnswerOutcome> cancel)
+    {
+        var order = OrderIn(from);
+        var applied = outcome == AnswerOutcome.Applied;
+
+        Assert.Equal(outcome, cancel(order));
+        Assert.Equal(applied ? OrderStatus.Cancelled : from, order.Status);
+        Assert.Equal(applied, order.CancellationReason == reason);
+        Assert.Equal(applied ? AnswerOutcome.Repeated : outcome, cancel(order));
+        if (applied)
+        {
+            Assert.Null(order.DeadlineAt);
+        }
+    }
+
     // Reaches each state as a real order does. The limit is five minutes away.
     private static Order OrderIn(OrderStatus status)
     {

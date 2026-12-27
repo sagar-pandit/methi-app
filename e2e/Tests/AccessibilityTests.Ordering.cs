@@ -101,6 +101,9 @@ public partial class AccessibilityTests
     [InlineData("Ready", null, "Ready")]
     [InlineData("Cancelled", "RestaurantRejected", "The restaurant could not take your order.")]
     [InlineData("Cancelled", "PaymentCaptureFailed", "We could not take your payment.")]
+    [InlineData("Cancelled", "CustomerCancelled", "You cancelled this order.")]
+    [InlineData("Cancelled", "RestaurantCouldNotComplete", "Your money is being refunded.")]
+    [InlineData("Cancelled", "AdminCancelled", "Methi support cancelled this order.")]
     public async Task An_order_in_each_state_has_no_violations(string status, string? reason, string expected)
     {
         var page = await OpenAsCustomerAsync();
@@ -108,6 +111,26 @@ public partial class AccessibilityTests
         await page.GotoAsync($"{BaseUrl}/{OrderPath}");
         await Expect(page.GetByText(expected, new() { Exact = true })).ToBeVisibleAsync();
 
+        await ExpectNoViolationsAsync(page);
+    }
+
+    [Fact]
+    public async Task Cancelling_an_order_works_with_the_keyboard_and_has_no_violations()
+    {
+        var page = await OpenAsCustomerAsync();
+        await FakeOrdersAsync(page, Order("AwaitingRestaurant", null));
+        await page.RouteAsync("**/api/v1/orders/*/cancel", route => RefuseAsync(route, "too-late"));
+        await page.GotoAsync($"{BaseUrl}/{OrderPath}");
+
+        await page.PressWithKeyboardAsync("Cancel order");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await Expect(dialog).ToContainTextAsync("Cancel this order?");
+        await Expect(page.Locator(".mat-mdc-dialog-inner-container")).ToHaveCSSAsync("opacity", "1");
+        await ExpectNoViolationsAsync(page);
+
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel order" }).PressAsync("Enter");
+        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("too late to cancel");
+        await Expect(dialog).ToHaveCountAsync(0);
         await ExpectNoViolationsAsync(page);
     }
 
@@ -179,5 +202,6 @@ public partial class AccessibilityTests
         delivery = new { addressLine = "12 Lake Road", city = "Chennai", pincode = "600002", phone = "9876543210" },
         cancellationReason = reason,
         paymentReleased = false,
+        paymentRefunded = false,
     };
 }

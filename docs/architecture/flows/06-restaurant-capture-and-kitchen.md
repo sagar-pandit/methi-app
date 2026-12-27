@@ -3,8 +3,8 @@
 Starts with the order in `AwaitingRestaurant`. Decision:
 [ADR-004](../adr-004-order-saga-and-payment.md).
 
-Built by [spec 006](../../../specs/006-restaurant-orders/spec.md), except the reminder, "cannot
-complete" with its refund, and the driver search.
+Built by [spec 006](../../../specs/006-restaurant-orders/spec.md), and "cannot complete" by
+[spec 008](../../../specs/008-cancel-and-refund/spec.md), except the reminder and the driver search.
 
 ```mermaid
 flowchart TD

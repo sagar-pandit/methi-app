@@ -281,9 +281,17 @@ namespace Methi.Services.Ordering.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("AdminReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("CancellationReason")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("CancelledByAdminId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("City")
                         .IsRequired()
@@ -300,6 +308,9 @@ namespace Methi.Services.Ordering.Data.Migrations
 
                     b.Property<Guid>("IdempotencyKey")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("PaymentRefundedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset?>("PaymentReleasedAt")
                         .HasColumnType("datetimeoffset");

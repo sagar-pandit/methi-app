@@ -17,7 +17,13 @@
   @if (details.cancellationReason; as reason) {
     <p>{{ reasonWords[reason] }}</p>
     <p>
-      @if (reason === 'PaymentDeclined') {
+      @if (wasCharged(details)) {
+        {{
+          details.paymentRefunded
+            ? 'Your money has been refunded.'
+            : 'Your money is being refunded.'
+        }}
+      } @else if (reason === 'PaymentDeclined') {
         No money was taken. Your items are back in your basket, unless you had started a new one.
       } @else if (reason === 'PaymentCaptureFailed') {
         No money was taken. Your items are back in your basket, unless you had started a new one.
@@ -29,6 +35,15 @@
         Any money held for this order is being released.
       }
     </p>
+  }
+
+  @if (canCancel(details)) {
+    <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel()">
+      Cancel order
+    </button>
+  }
+  @if (problem(); as words) {
+    <p role="alert">{{ words }}</p>
   }
 
   <ul class="items">

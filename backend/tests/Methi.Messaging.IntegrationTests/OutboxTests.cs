@@ -86,6 +86,8 @@ public class OutboxTests(ContainerStack stack)
             database.AddToOutbox(new CapturePayment(order));
             database.AddToOutbox(new PaymentCaptured(order));
             database.AddToOutbox(new CaptureFailed(order));
+            database.AddToOutbox(new RefundPayment(order));
+            database.AddToOutbox(new PaymentRefunded(order));
             database.AddToOutbox(new OrderConfirmed(order, restaurant));
             database.AddToOutbox(new OrderReady(order, restaurant));
         });

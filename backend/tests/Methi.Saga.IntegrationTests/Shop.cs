@@ -220,6 +220,13 @@ public sealed class Shop : IAsyncDisposable
         return await Customer.SendAsync(message, cancellationToken);
     }
 
+    public async Task<HttpStatusCode> CancelAsync(Guid order)
+    {
+        using var response = await Customer.PostAsync(
+            $"/api/v1/orders/{order}/cancel", null, TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
     public async Task<OrderState> GetOrderAsync(Guid id) =>
         (await Customer.GetFromJsonAsync<OrderState>(
             $"/api/v1/orders/{id}", TestContext.Current.CancellationToken))!;
@@ -275,5 +282,5 @@ public sealed class Shop : IAsyncDisposable
 
     public sealed record Accepted(Guid Id);
 
-    public sealed record OrderState(string Status, string? CancellationReason, bool PaymentReleased);
+    public sealed record OrderState(string Status, string? CancellationReason, bool PaymentReleased, bool PaymentRefunded);
 }

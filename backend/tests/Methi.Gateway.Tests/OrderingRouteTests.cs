@@ -11,12 +11,14 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
     private const string Item = Basket + "/items/20000000-0000-0000-0000-000000000001";
     private const string Orders = "/api/v1/orders";
     private const string StaffOrders = "/api/v1/staff/orders";
+    private const string AdminOrders = "/api/v1/admin/orders";
 
     [Theory]
     [InlineData(Basket)]
     [InlineData(Orders + "?page=2")]
     [InlineData(Orders + "/30000000-0000-0000-0000-000000000001")]
     [InlineData(StaffOrders + "?status=Ready")]
+    [InlineData(AdminOrders + "/30000000-0000-0000-0000-000000000001")]
     public async Task A_signed_in_caller_reaches_Ordering_with_their_token(string path)
     {
         await using var ordering = await FakeService.StartAsync();
@@ -36,6 +38,7 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
     [InlineData(Orders + "?page=2")]
     [InlineData(Orders + "/30000000-0000-0000-0000-000000000001")]
     [InlineData(StaffOrders + "?status=Ready")]
+    [InlineData(AdminOrders + "/30000000-0000-0000-0000-000000000001")]
     public async Task A_visitor_is_refused(string path)
     {
         await using var ordering = await FakeService.StartAsync();
@@ -52,6 +55,8 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
     [InlineData("DELETE", Item)]
     [InlineData("POST", Orders)]
     [InlineData("POST", StaffOrders + "/30000000-0000-0000-0000-000000000001/accept")]
+    [InlineData("POST", Orders + "/30000000-0000-0000-0000-000000000001/cancel")]
+    [InlineData("POST", AdminOrders + "/30000000-0000-0000-0000-000000000001/cancel")]
     public async Task A_change_without_the_token_against_forged_requests_is_refused(string method, string path)
     {
         await using var ordering = await FakeService.StartAsync();

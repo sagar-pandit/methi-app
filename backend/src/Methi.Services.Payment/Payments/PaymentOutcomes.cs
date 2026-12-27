@@ -12,6 +12,9 @@ public static class PaymentOutcomes
     private static readonly Counter Results = Metrics.CreateCounter(
         "methi_payments_total", "Payments by what became of them.", "result");
 
+    private static readonly Counter Attention = Metrics.CreateCounter(
+        "methi_payments_attention_total", "Payments whose release or refund was given up.", "work");
+
     /// <summary>The provider's answer to "hold this money".</summary>
     public static void Apply(
         this PaymentDbContext database, Payment payment, ProviderStatus answer, DateTimeOffset now)
@@ -48,7 +51,7 @@ public static class PaymentOutcomes
     {
         if (answer == ProviderStatus.Captured)
         {
-            payment.Capture();
+            payment.Capture(now);
             Count("captured");
             database.AddToOutbox(new PaymentCaptured(payment.OrderId));
         }
@@ -67,6 +70,13 @@ public static class PaymentOutcomes
         database.AddToOutbox(new PaymentVoided(payment.OrderId));
     }
 
+    public static void Refunded(this PaymentDbContext database, Payment payment)
+    {
+        payment.Refunded();
+        Count("refunded");
+        database.AddToOutbox(new PaymentRefunded(payment.OrderId));
+    }
+
     public static void NotCharged(this PaymentDbContext database, Payment payment)
     {
         payment.NothingCharged();
@@ -83,7 +93,16 @@ public static class PaymentOutcomes
         }
     }
 
-    public static void CountReleaseFailure() => Count("release-failed");
+    /// <summary>Counts a failed release or refund, and one that is given up.</summary>
+    public static void CountFailure(string work, bool isGivenUp)
+    {
+        work = work.ToLowerInvariant();
+        Count($"{work}-failed");
+        if (isGivenUp)
+        {
+            Attention.WithLabels(work).Inc();
+        }
+    }
 
     private static void Count(string result) => Results.WithLabels(result).Inc();
 }

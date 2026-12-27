@@ -20,8 +20,8 @@ public class PaymentCapturedHandler(OrderingDbContext database, ILogger<PaymentC
         }
         else if (order?.Status == OrderStatus.Cancelled)
         {
-            // Should not happen. The money needs a refund, which a person has to give for now.
-            logger.LogError("Order {OrderId} was cancelled but its money was taken", message.OrderId);
+            logger.LogWarning("Order {OrderId} was cancelled but its money was taken: refunding", message.OrderId);
+            database.AddToOutbox(new RefundPayment(message.OrderId));
         }
 
         return HandleResult.Done;
