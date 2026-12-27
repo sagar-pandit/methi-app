@@ -51,7 +51,7 @@ Needs US1.
 
 - [X] T019 [P] List one city's restaurants instead of all in `load/gateway.js`, and update `load/README.md` if it describes the list
 - [X] T020 [P] Update `docs/architecture/flows/02-browse-restaurants.md`, `README.md`, `app/restaurants/README.md` and `app/checkout/README.md`
-- [ ] T021 Run the backend, frontend and end-to-end tests, lint, both `dotnet format` checks, `npm run format:check`, Spectral, coverage of 70% or more, and `quickstart.md` on the local stack
+- [X] T021 Run the backend, frontend and end-to-end tests, lint, both `dotnet format` checks, `npm run format:check`, Spectral, coverage of 70% or more, and `quickstart.md` on the local stack
 
 ## Dependencies
 
