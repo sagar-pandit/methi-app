@@ -13,4 +13,10 @@ internal static class Rules
 
     public static IEnumerable<string> Text(string? value, int maxLength, string name) =>
         string.IsNullOrWhiteSpace(value) || value.Length > maxLength ? [$"{name} is missing or too long"] : [];
+
+    public static IEnumerable<string> Time(DateTimeOffset value, string name) =>
+        value == default ? [$"{name} is missing"] : [];
+
+    public static IEnumerable<string> Email(string? value, string name) =>
+        EmailRule.IsValid(value) ? [] : [$"{name} is not valid"];
 }
