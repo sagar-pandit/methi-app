@@ -43,7 +43,8 @@ public class CodeMakerTests
     [InlineData("Development", "too-short")]
     public void The_service_does_not_start_with_a_weak_key(string environment, string key)
     {
-        using var factory = Service(environment, key);
+        using var keys = new TestKeys();
+        using var factory = Service(environment, key, keys);
 
         var exception = Assert.Throws<OptionsValidationException>(() => factory.Services);
 
@@ -55,18 +56,23 @@ public class CodeMakerTests
     [InlineData("Development", "")]
     public void The_service_starts_with_a_good_key_and_in_development_without(string environment, string key)
     {
-        using var factory = Service(environment, key);
+        using var keys = new TestKeys();
+        using var factory = Service(environment, key, keys);
 
         Assert.NotNull(factory.Services);
     }
 
     private static CodeMaker Maker(string key) => new(Options.Create(new CodeOptions { HashKey = key }));
 
-    private static WebApplicationFactory<Program> Service(string environment, string key) =>
+    private static WebApplicationFactory<Program> Service(string environment, string key, TestKeys keys) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment);
             builder.UseSetting("Codes:HashKey", key);
             builder.UseSetting("RabbitMQ:Host", "");
+            foreach (var (name, value) in keys.Settings)
+            {
+                builder.UseSetting(name, value);
+            }
         });
 }

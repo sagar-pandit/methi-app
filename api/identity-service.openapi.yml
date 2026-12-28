@@ -2,10 +2,9 @@ openapi: '3.0.3'
 info:
   title: Methi Identity Service
   description: |
-    Starts signing up and logging in, with a 6-digit code by email. Not reachable through the gateway yet.
-    Answers never tell whether an email address has an account. Checking codes, tokens and administration
-    follow with spec 012.
-  version: '0.1.0'
+    Accounts, roles and codes by email. Not reachable through the gateway yet (spec 012). /connect is for the
+    gateway itself. Answers never tell whether an email address has an account.
+  version: '0.2.0'
   contact:
     name: Sagar Pandit
 servers:
@@ -14,6 +13,10 @@ servers:
 tags:
   - name: Codes
     description: Signing up and logging in with a code by email
+  - name: Tokens
+    description: For the gateway only
+  - name: Administration
+    description: Accounts and roles, for administrators
   - name: Health
     description: Service health
 paths:
@@ -78,6 +81,182 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '429':
           $ref: '#/components/responses/TooMany'
+  /connect/token:
+    post:
+      summary: Tokens for a code or a refresh token
+      description: Creates the account first when the right code belongs to a sign-up with a new address.
+      operationId: getTokens
+      tags: [Tokens]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, client_id, client_secret]
+              properties:
+                grant_type:
+                  type: string
+                  enum: ['urn:methi:grant:email-code', refresh_token]
+                client_id:
+                  type: string
+                client_secret:
+                  type: string
+                scope:
+                  type: string
+                  example: openid profile email offline_access
+                attempt_id:
+                  type: string
+                  format: uuid
+                email_code:
+                  type: string
+                refresh_token:
+                  type: string
+      responses:
+        '200':
+          description: Access, ID and refresh token
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access_token, id_token, refresh_token, expires_in]
+                properties:
+                  access_token:
+                    type: string
+                  id_token:
+                    type: string
+                  refresh_token:
+                    type: string
+                  expires_in:
+                    type: integer
+                    description: Seconds. Services accept the access token 30 seconds longer
+                    example: 270
+        '400':
+          description: |
+            Refused. `code_wrong`: try again. `code_ended`: expired, used, too many wrong tries, or no such
+            attempt. `invalid_grant`: the refresh token no longer works
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error:
+                    type: string
+                    enum: [code_wrong, code_ended, invalid_grant, invalid_request]
+        '401':
+          description: The client secret is wrong
+  /connect/revoke:
+    post:
+      summary: End a login
+      description: Used when someone signs out. Every refresh token of that login stops working. Answers 200 for an unknown token too.
+      operationId: revokeToken
+      tags: [Tokens]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [token, client_id, client_secret]
+              properties:
+                token:
+                  type: string
+                client_id:
+                  type: string
+                client_secret:
+                  type: string
+      responses:
+        '200':
+          description: The login can no longer be renewed
+        '401':
+          description: The client secret is wrong
+  /api/v1/admin/accounts/search:
+    post:
+      summary: Find an account by email address
+      description: A POST, so that the address does not end up in logs.
+      operationId: findAccount
+      tags: [Administration]
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  $ref: '#/components/schemas/Email'
+      responses:
+        '200':
+          $ref: '#/components/responses/Account'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          description: No valid token
+        '403':
+          description: The caller is not an administrator
+        '404':
+          $ref: '#/components/responses/NoAccount'
+  /api/v1/admin/accounts/{accountId}/roles/{role}:
+    parameters:
+      - name: accountId
+        in: path
+        required: true
+        description: Account id
+        schema:
+          type: string
+          format: uuid
+      - name: role
+        in: path
+        required: true
+        description: The role to give or take away
+        schema:
+          $ref: '#/components/schemas/Role'
+    put:
+      summary: Give a role
+      description: Works within 5 minutes, also for someone who is logged in. Repeating it changes nothing.
+      operationId: giveRole
+      tags: [Administration]
+      security:
+        - bearer: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Account'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          description: No valid token
+        '403':
+          description: The caller is not an administrator
+        '404':
+          $ref: '#/components/responses/NoAccount'
+    delete:
+      summary: Take away a role
+      description: Works within 5 minutes, also for someone who is logged in. Repeating it changes nothing.
+      operationId: takeRole
+      tags: [Administration]
+      security:
+        - bearer: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Account'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          description: No valid token
+        '403':
+          description: The caller is not an administrator
+        '404':
+          $ref: '#/components/responses/NoAccount'
+        '409':
+          description: This is the last administrator. The code is `last-admin`
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /health:
     get:
       summary: Is the service running
@@ -99,6 +278,11 @@ paths:
         '503':
           description: Not ready
 components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   parameters:
     AttemptId:
       name: attemptId
@@ -132,12 +316,27 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+    Account:
+      description: The account as it is now
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Account'
+    NoAccount:
+      description: There is no such account
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
   schemas:
     Email:
       type: string
       format: email
       maxLength: 254
       example: asha@example.com
+    Role:
+      type: string
+      enum: [customer, restaurant-staff, driver, admin]
     SignUp:
       type: object
       required: [name, email, acceptedTerms]
@@ -165,6 +364,21 @@ components:
         resendInSeconds:
           type: integer
           example: 60
+    Account:
+      type: object
+      required: [id, email, name, roles]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          $ref: '#/components/schemas/Email'
+        name:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
     Problem:
       type: object
       description: Problem Details, as defined in RFC 9457

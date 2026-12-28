@@ -81,8 +81,10 @@ methi-app/                               ← repository root
 │   │   │   └── Data/                    ← DbContext and migrations
 │   │   ├── Methi.Services.Delivery/     ← port 5006
 │   │   ├── Methi.Services.Identity/     ← port 5007
-│   │   │   ├── Codes/                   ← endpoints, codes, limits and sending
-│   │   │   ├── Accounts/  Cleanup/      ← the account; deletes old attempts
+│   │   │   ├── Codes/                   ← endpoints, codes, limits, sending and checking
+│   │   │   ├── Accounts/                ← accounts, roles and the admin endpoints
+│   │   │   ├── Tokens/                  ← OpenIddict: gives out, renews and ends tokens
+│   │   │   ├── Cleanup/                 ← deletes old attempts and ended logins
 │   │   │   └── Data/                    ← DbContext and migrations
 │   │   ├── Methi.Messaging/             ← messages, outbox, inbox, retries and dead letters
 │   │   └── Methi.Shared/                ← class library for technical code (no Dockerfile)
@@ -137,6 +139,7 @@ methi-app/                               ← repository root
 │   │   ├── rabbitmq/definitions.json
 │   │   ├── keycloak/methi-realm.json    ← realm, client, roles and sample accounts
 │   │   ├── certs/                       ← this machine's certificate (not in Git)
+│   │   ├── keys/                        ← Identity's keys for tokens (not in Git)
 │   │   └── sql/                         ← creates the databases, and the sample data of Catalog and Identity
 │   ├── k8s/                             ← namespace, deployments, services, ingress
 │   └── observability/                   ← Prometheus, Grafana and Jaeger config

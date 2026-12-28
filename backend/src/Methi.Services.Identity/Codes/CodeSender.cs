@@ -12,7 +12,7 @@ public abstract record SendResult
 
     public sealed record TooSoon(int SecondsToWait) : SendResult;
 
-    /// <summary>The attempt is unknown or too old for a new code.</summary>
+    /// <summary>The attempt is unknown, used or too old for a new code.</summary>
     public sealed record StartAgain : SendResult;
 }
 
@@ -31,25 +31,32 @@ public class CodeSender(IdentityDbContext database, CodeMaker codes, TimeProvide
     /// <summary>Only the new code counts from then on, for this attempt.</summary>
     public async Task<SendResult> ResendAsync(Guid attemptId, CancellationToken cancellationToken)
     {
-        var oldest = clock.GetUtcNow() - Attempt.ResendLimit;
-        var recent = database.Attempts.Where(row => row.Id == attemptId && row.StartedAt > oldest);
-        var email = await recent.Select(row => row.Email).SingleOrDefaultAsync(cancellationToken);
-        if (email is null)
+        var email = await database.Attempts.Where(row => row.Id == attemptId)
+            .Select(row => row.Email).SingleOrDefaultAsync(cancellationToken);
+        var result = email is null
+            ? new SendResult.StartAgain()
+            : await database.OneAtATimeAsync(email, token => ReplaceAsync(attemptId, token), cancellationToken);
+        if (result is SendResult.StartAgain)
         {
             CodeMetrics.CountUnknownAttempt();
-            logger.LogInformation("Attempt {AttemptId} is unknown or too old for a new code", attemptId);
-            return new SendResult.StartAgain();
+            logger.LogInformation("Attempt {AttemptId} is unknown, used or too old for a new code", attemptId);
         }
 
-        return await OneAtATimeAsync(
-            email,
-            async token => await SendAsync(await recent.SingleAsync(token), clock.GetUtcNow(), token),
-            cancellationToken);
+        return result;
+    }
+
+    private async Task<SendResult> ReplaceAsync(Guid attemptId, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var oldest = now - Attempt.ResendLimit;
+        var attempt = await database.Attempts.SingleOrDefaultAsync(
+            row => row.Id == attemptId && row.StartedAt > oldest && row.UsedAt == null, cancellationToken);
+        return attempt is null ? new SendResult.StartAgain() : await SendAsync(attempt, now, cancellationToken);
     }
 
     private Task<SendResult> StartAsync(
         string email, Func<DateTimeOffset, Attempt> start, CancellationToken cancellationToken) =>
-        OneAtATimeAsync(
+        database.OneAtATimeAsync(
             email,
             token =>
             {
@@ -72,8 +79,7 @@ public class CodeSender(IdentityDbContext database, CodeMaker codes, TimeProvide
 
         var outcome = await QueueEmailAsync(attempt, now, cancellationToken);
         database.Add(new SentEmail { Email = attempt.Email, SentAt = now });
-        await database.SaveChangesAsync(cancellationToken);
-        await database.Database.CommitTransactionAsync(cancellationToken);
+        await database.SaveAndCommitAsync(cancellationToken);
         Record(attempt, outcome);
         return new SendResult.Sent(attempt.Id, SendLimit.SecondsToWait([now, .. sent], now));
     }
@@ -95,19 +101,6 @@ public class CodeSender(IdentityDbContext database, CodeMaker codes, TimeProvide
         database.AddToOutbox(new SendEmailCode(attempt.Email, code, attempt.CodeExpiresAt));
         return "code";
     }
-
-    private Task<SendResult> OneAtATimeAsync(
-        string email, Func<CancellationToken, Task<SendResult>> work, CancellationToken cancellationToken) =>
-        database.Database.CreateExecutionStrategy().ExecuteAsync(
-            async token =>
-            {
-                // After a lost connection, all of it runs again.
-                database.ChangeTracker.Clear();
-                await using var transaction = await database.Database.BeginTransactionAsync(token);
-                await database.LockAsync(email, token);
-                return await work(token);
-            },
-            cancellationToken);
 
     private void Record(Attempt attempt, string outcome)
     {

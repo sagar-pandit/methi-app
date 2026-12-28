@@ -26,6 +26,9 @@
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
     <!-- Messaging -->
     <PackageVersion Include="RabbitMQ.Client" Version="7.3.1" />
+    <!-- Tokens of our own -->
+    <PackageVersion Include="OpenIddict.AspNetCore" Version="7.10.1" />
+    <PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="7.10.1" />
     <!-- Email -->
     <PackageVersion Include="MailKit" Version="5.2.0" />
     <!-- Gateway -->

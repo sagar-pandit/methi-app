@@ -216,10 +216,14 @@ docker compose --project-directory infra/docker run --rm methi-ordering --replay
 
 ## Codes by Email
 
-The Identity service and Notification can already email a 6-digit code to someone who signs up or logs in. The
-dialogs of the app do not use this yet: entering a code follows in the next stages of
-[spec 012](specs/012-email-code-accounts/plan.md). Try it with [the quickstart](specs/013-codes-by-email/quickstart.md)
-or the Postman collection, and read the emails at `http://localhost:8025`.
+The Identity service and Notification email a 6-digit code to someone who signs up or logs in. Identity checks
+the code, creates the account and gives out tokens. The app does not use this yet: the gateway and the dialogs
+follow in the next stage of [spec 012](specs/012-email-code-accounts/plan.md). Try it with
+[the quickstart](specs/014-accounts-and-tokens/quickstart.md) or the Postman collection, and read the emails at
+`http://localhost:8025`.
+
+After an update, run `./scripts/setup-sign-in.ps1` once more before starting the stack. It creates the keys that
+Identity signs tokens with, and changes nothing that exists.
 
 An address gets at most one email a minute and five an hour. To try more, use another address.
 

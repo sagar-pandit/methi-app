@@ -97,6 +97,222 @@
           "path": ["api", "v1", "email-codes", "{{attemptId}}", "resend"]
         }
       }
+    },
+    {
+      "name": "Exchange a Code for Tokens",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokens = pm.response.json();",
+              "if (tokens.access_token) {",
+              "  pm.environment.set('accessToken', tokens.access_token);",
+              "  pm.environment.set('refreshToken', tokens.refresh_token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{identityServiceUrl}}/connect/token",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["connect", "token"]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "urn:methi:grant:email-code"
+            },
+            {
+              "key": "client_id",
+              "value": "methi-gateway"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{gatewayClientSecret}}"
+            },
+            {
+              "key": "scope",
+              "value": "openid profile email offline_access"
+            },
+            {
+              "key": "attempt_id",
+              "value": "{{attemptId}}"
+            },
+            {
+              "key": "email_code",
+              "value": "{{emailCode}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Renew Tokens",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokens = pm.response.json();",
+              "if (tokens.access_token) {",
+              "  pm.environment.set('accessToken', tokens.access_token);",
+              "  pm.environment.set('refreshToken', tokens.refresh_token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{identityServiceUrl}}/connect/token",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["connect", "token"]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "refresh_token"
+            },
+            {
+              "key": "client_id",
+              "value": "methi-gateway"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{gatewayClientSecret}}"
+            },
+            {
+              "key": "refresh_token",
+              "value": "{{refreshToken}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "End a Login",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{identityServiceUrl}}/connect/revoke",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["connect", "revoke"]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "token",
+              "value": "{{refreshToken}}"
+            },
+            {
+              "key": "client_id",
+              "value": "methi-gateway"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{gatewayClientSecret}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin - Find an Account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  pm.environment.set('accountId', pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{identityServiceUrl}}/api/v1/admin/accounts/search",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["api", "v1", "admin", "accounts", "search"]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"customer@methi.local\"\n}"
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin - Give a Role",
+      "request": {
+        "method": "PUT",
+        "url": {
+          "raw": "{{identityServiceUrl}}/api/v1/admin/accounts/{{accountId}}/roles/driver",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["api", "v1", "admin", "accounts", "{{accountId}}", "roles", "driver"]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin - Take Away a Role",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{identityServiceUrl}}/api/v1/admin/accounts/{{accountId}}/roles/driver",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["api", "v1", "admin", "accounts", "{{accountId}}", "roles", "driver"]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
     }
   ]
 }

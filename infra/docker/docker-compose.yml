@@ -206,6 +206,23 @@ services:
       SA_PASSWORD: '${SA_PASSWORD:-YourStrong!Passw0rd}'
     restart: 'no'
 
+  # Tells Identity which secret the gateway has. Runs once at every start, so a new secret takes effect.
+  identity-register:
+    build:
+      context: ../../backend
+      dockerfile: src/Methi.Services.Identity/Dockerfile
+    image: methi-identity:local
+    command: ['--register-gateway']
+    depends_on:
+      identity-migrate:
+        condition: service_completed_successfully
+    networks:
+      - methi-network
+    environment:
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_identity;User Id=methi_identity;Password=${IDENTITY_DB_PASSWORD:-IdentityStrong!Passw0rd};TrustServerCertificate=true'
+      Tokens__GatewaySecret: '${GATEWAY_CLIENT_SECRET:?run scripts/setup-sign-in.ps1 first}'
+    restart: 'no'
+
   notification-migrate:
     build:
       context: ../../backend
@@ -492,14 +509,33 @@ services:
       - '127.0.0.1:5007:8080'
     networks:
       - methi-network
+    # Only its own two keys. If one is missing, run scripts/setup-sign-in.ps1.
+    volumes:
+      - type: bind
+        source: ./keys/identity-signing.pem
+        target: /keys/identity-signing.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./keys/identity-encryption.pem
+        target: /keys/identity-encryption.pem
+        read_only: true
+        bind:
+          create_host_path: false
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       Codes__HashKey: '${CODE_HASH_KEY:?run scripts/setup-sign-in.ps1 first}'
+      Tokens__Issuer: 'http://methi-identity:8080/'
+      Tokens__SigningKeyPath: /keys/identity-signing.pem
+      Tokens__EncryptionKeyPath: /keys/identity-encryption.pem
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
       identity-seed:
+        condition: service_completed_successfully
+      identity-register:
         condition: service_completed_successfully
       rabbitmq-init:
         condition: service_completed_successfully

@@ -16,3 +16,18 @@ FROM (VALUES
     ('40000000-0000-0000-0000-000000000005', N'multi@methi.local', N'Joseph Dsouza')
 ) AS sample (Id, Email, Name)
 WHERE NOT EXISTS (SELECT 1 FROM Accounts AS saved WHERE saved.Email = sample.Email COLLATE Latin1_General_BIN2);
+
+-- Only for accounts that never had a role, so that changes made by an administrator stay.
+INSERT INTO AccountRoles (AccountId, Role)
+SELECT account.Id, sample.Role
+FROM (VALUES
+    (N'staff@methi.local', N'restaurant-staff'),
+    (N'customer@methi.local', N'customer'),
+    (N'driver@methi.local', N'driver'),
+    (N'admin@methi.local', N'admin'),
+    (N'multi@methi.local', N'customer'),
+    (N'multi@methi.local', N'driver')
+) AS sample (Email, Role)
+JOIN Accounts AS account ON account.Email = sample.Email COLLATE Latin1_General_BIN2
+WHERE NOT EXISTS (SELECT 1 FROM AccountRoles AS saved WHERE saved.AccountId = account.Id)
+    AND NOT EXISTS (SELECT 1 FROM RoleChanges AS change WHERE change.AccountId = account.Id);
