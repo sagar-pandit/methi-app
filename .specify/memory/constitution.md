@@ -64,7 +64,7 @@ All development MUST run on local infrastructure with zero cloud costs. Azure se
 - ORM: Entity Framework Core
 - Testing: XUnit
 - Gateway/BFF: YARP
-- Identity: Keycloak (local)
+- Identity: our own Identity service with OpenIddict, no passwords (ADR-008; Keycloak until spec 012 is finished)
 - Live updates: SignalR
 - Messaging client: RabbitMQ.Client with our own outbox and inbox (no MassTransit)
 - Resilience: Polly (circuit breaker, retry)
@@ -132,4 +132,4 @@ This constitution supersedes all ad-hoc decisions. Any development practice, too
 - Complexity MUST be justified against Principle II (Simplicity)
 - Cloud resource usage MUST be justified against Principle VII (Local-First)
 
-**Version**: 2.3.1 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-26
+**Version**: 2.4.0 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-28

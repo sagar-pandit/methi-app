@@ -7,7 +7,7 @@ restaurants), 04 (reliable messaging), 05 (checkout and authorisation) and 07 (c
 
 | Flow                                                                       | Priority  | What goes wrong if it is wrong     |
 | -------------------------------------------------------------------------- | --------- | ---------------------------------- |
-| [01 Sign in and authorised request](01-sign-in.md)                         | Critical  | People see or change others' data  |
+| [01 Sign up, log in and authorised request](01-sign-in.md)                 | Critical  | People see or change others' data  |
 | [04 Reliable messaging](04-reliable-messaging.md)                          | Critical  | Orders get lost or processed twice |
 | [05 Checkout and authorisation](05-checkout-and-authorisation.md)          | Critical  | Double orders or wrong prices      |
 | [06 Restaurant, capture and kitchen](06-restaurant-capture-and-kitchen.md) | Critical  | Food cooked without payment        |
