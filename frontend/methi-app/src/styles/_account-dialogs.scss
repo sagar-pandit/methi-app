@@ -1,0 +1,65 @@
+// The parts of the sign-in and sign-up dialogs that Material draws outside the components.
+@use '@angular/material' as mat;
+@use '@fontsource/metropolis/latin-400.css';
+@use '@fontsource/metropolis/latin-500.css';
+
+.account-panel {
+  @include mat.dialog-overrides(
+    (
+      container-color: #fff,
+      container-shape: 6px,
+      subhead-color: #4f4f4f,
+      subhead-font: (
+        Metropolis,
+        sans-serif,
+      ),
+      subhead-size: 1.875rem,
+      subhead-line-height: 36px,
+      subhead-weight: 500,
+      subhead-tracking: 0.6px,
+    )
+  );
+
+  .mat-mdc-text-field-wrapper {
+    border-radius: 6px;
+    background: var(--field-background, #fff);
+  }
+
+  // Without the overlap, a gap shows between the parts of the border on a scaled screen.
+  .mdc-notched-outline__trailing {
+    margin-left: -1px;
+  }
+
+  // The message fits below the field, so that nothing moves when it appears.
+  .mat-mdc-form-field-subscript-wrapper {
+    position: absolute;
+    top: 100%;
+  }
+
+  .mat-mdc-form-field-error::before {
+    content: none;
+  }
+
+  // The box stays beside the first line of its label.
+  .mat-internal-form-field {
+    align-items: flex-start;
+  }
+}
+
+.account-backdrop {
+  background: rgb(0 0 0 / 76%);
+}
+
+.country-list {
+  @include mat.menu-overrides(
+    (
+      container-color: #fff,
+    )
+  );
+
+  img {
+    margin-right: 12px;
+    border-radius: 3px;
+    vertical-align: middle;
+  }
+}

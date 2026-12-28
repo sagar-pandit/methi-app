@@ -73,6 +73,12 @@ public class RegistrationTests : IAsyncLifetime
     private static async Task RegisterAsync(IPage page, string email, string password)
     {
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign up" }).ClickAsync();
+        await page.GetByLabel("Full Name").FillAsync("New Visitor");
+        await page.GetByLabel("Email", new() { Exact = true }).FillAsync(email);
+        await page.GetByRole(AriaRole.Checkbox).CheckAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Create account" }).ClickAsync();
+
+        // Keycloak's own page asks for the name and email again.
         await page.Locator("#email").FillAsync(email);
         await page.Locator("#password").FillAsync(password);
         await page.Locator("#password-confirm").FillAsync(password);

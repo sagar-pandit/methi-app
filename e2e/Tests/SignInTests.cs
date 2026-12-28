@@ -46,7 +46,7 @@ public class SignInTests : IAsyncLifetime
     {
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.GotoAsync($"{Gateway}/");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true }).ClickAsync();
+        await LocalStack.OpenSignInPageAsync(page);
 
         await LocalStack.FillSignInAsync(page, "nobody@methi.local", "Not-The-Password-1");
 
@@ -103,6 +103,7 @@ public class SignInTests : IAsyncLifetime
         await page.GotoAsync($"{Gateway}/");
 
         await page.PressWithKeyboardAsync("Sign in");
+        await page.PressWithKeyboardAsync("Continue with Email");
         await page.TypeWithKeyboardAsync("#username", Customer);
         await page.TypeWithKeyboardAsync("#password", LocalStack.SamplePassword);
         await page.PressWithKeyboardAsync("Sign In");
