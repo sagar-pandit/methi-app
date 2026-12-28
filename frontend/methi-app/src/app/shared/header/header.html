@@ -1,7 +1,7 @@
 <header>
   <mat-toolbar>
     <a class="home" routerLink="/">
-      <img src="/methi/logo.svg" width="147" height="49" alt="Methi home" />
+      <img src="/methi/logo.svg" width="126" height="42" alt="Methi home" />
     </a>
 
     @if (isLandingPage()) {
@@ -41,7 +41,7 @@
           >
           <button mat-button type="button" (click)="sessions.signOut()">Sign out</button>
         } @else {
-          <button mat-button type="button" (click)="open('sign-in')">Sign in</button>
+          <button mat-button type="button" (click)="open('sign-in')">Log in</button>
           <button mat-button type="button" (click)="open('sign-up')">Sign up</button>
         }
       }

@@ -102,14 +102,14 @@ public class SignInTests : IAsyncLifetime
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.GotoAsync($"{Gateway}/");
 
-        await page.PressWithKeyboardAsync("Sign in");
+        await page.PressWithKeyboardAsync("Log in");
         await page.PressWithKeyboardAsync("Continue with Email");
         await page.TypeWithKeyboardAsync("#username", Customer);
         await page.TypeWithKeyboardAsync("#password", LocalStack.SamplePassword);
         await page.PressWithKeyboardAsync("Sign In");
         await page.PressWithKeyboardAsync("Sign out");
 
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true })).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Log in", Exact = true })).ToBeVisibleAsync();
     }
 
     // SC-004: nothing that the services accept is kept where a script could read it.

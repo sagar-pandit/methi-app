@@ -58,7 +58,7 @@ public class SessionTests : IAsyncLifetime
         var second = await context.NewPageAsync();
         await second.GotoAsync($"{Gateway}/");
         await second.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
-        await Expect(second.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true })).ToBeVisibleAsync();
+        await Expect(second.GetByRole(AriaRole.Button, new() { Name = "Log in", Exact = true })).ToBeVisibleAsync();
 
         await first.GetByRole(AriaRole.Link, new() { Name = "Asha Rao" }).ClickAsync();
 
@@ -72,7 +72,7 @@ public class SessionTests : IAsyncLifetime
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.GotoAsync($"{Gateway}/sign-in-problem");
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Sign in again" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Log in again" }).ClickAsync();
         await LocalStack.FillSignInAsync(page, Customer, LocalStack.SamplePassword);
 
         await Expect(page).ToHaveURLAsync($"{Gateway}/");

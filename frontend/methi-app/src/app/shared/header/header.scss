@@ -1,14 +1,15 @@
+@use '@angular/material' as mat;
+
 // The links wrap below the logo on a narrow screen.
 mat-toolbar {
-  --mat-toolbar-container-background-color: #f8f5e9; // warm ivory
+  --mat-toolbar-container-background-color: #fff;
+  --mat-toolbar-container-text-color: var(--mat-sys-on-surface-variant);
 
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 1rem;
+  gap: 0 1.5rem;
   height: auto;
-  min-height: var(--mat-toolbar-standard-height, 4rem);
-  padding: 0.5rem max(1rem, (100% - 70rem) / 2);
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  min-height: 70px;
+  padding: 0.5rem max(1rem, (100% - 69rem) / 2);
 }
 
 .home {
@@ -19,7 +20,7 @@ mat-toolbar {
 .tools {
   flex: 1 1 24rem;
   max-width: 44rem;
-  min-height: 3rem;
+  min-height: 54px;
 }
 
 @media (width < 40rem) {
@@ -34,10 +35,18 @@ nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.25rem 14px;
+  margin-left: auto;
+
+  @include mat.button-overrides(
+    (
+      text-label-text-size: 1.125rem,
+      text-label-text-weight: 400,
+      text-label-text-tracking: 0.4px,
+    )
+  );
 }
 
 .current {
-  background: var(--mat-sys-secondary-container);
-  --mat-button-text-label-text-color: var(--mat-sys-on-secondary-container);
+  --mat-toolbar-container-text-color: var(--mat-sys-primary);
 }

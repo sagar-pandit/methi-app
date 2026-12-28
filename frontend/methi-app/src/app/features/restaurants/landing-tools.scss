@@ -1,11 +1,12 @@
 form {
   display: flex;
-  height: 3rem;
-  border: 1px solid var(--mat-sys-outline);
-  border-radius: 0.5rem;
+  height: 54px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgb(28 28 28 / 8%);
   background: var(--mat-sys-surface-container-lowest);
-  font-size: 1rem;
-  letter-spacing: normal;
+  font-size: 0.875rem;
+  letter-spacing: 0.3px;
 
   &:focus-within {
     border-color: var(--mat-sys-primary);
@@ -14,7 +15,7 @@ form {
 }
 
 app-city-box {
-  flex: 0 1 38%;
+  flex: 0 1 244px;
   min-width: 0;
 }
 
@@ -22,7 +23,7 @@ app-city-box {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 0.5rem;
+  gap: 12px;
   min-width: 0;
   padding: 0 0.75rem 0 0;
   color: var(--mat-sys-on-surface-variant);
@@ -31,7 +32,7 @@ app-city-box {
   &::before {
     content: '';
     height: 1.25rem;
-    margin-right: 0.25rem;
+    margin-right: 6px;
     border-left: 1px solid var(--mat-sys-outline);
   }
 }

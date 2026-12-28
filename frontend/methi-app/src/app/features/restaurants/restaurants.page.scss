@@ -1,50 +1,95 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  margin-top: -21px;
+}
+
 .breadcrumb ol {
   display: flex;
   flex-wrap: wrap;
-  margin: 0 0 0.5rem;
+  margin: 0;
   padding: 0;
   color: var(--mat-sys-on-surface-variant);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.3px;
   list-style: none;
 
   li + li::before {
     content: '/';
     margin: 0 0.5rem;
   }
+
+  // Tall enough to hit with a finger.
+  a {
+    display: inline-block;
+    padding: 5px 0 1px;
+  }
+
+  a:not(:hover, :focus-visible) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  [aria-current] {
+    color: #767676;
+  }
 }
 
 .modes {
-  --mat-tab-container-height: 5.5rem;
-  --mat-tab-label-text-size: 1.25rem;
-  --mat-tab-active-label-text-color: var(--mat-sys-primary);
-  --mat-tab-active-hover-label-text-color: var(--mat-sys-primary);
-  --mat-tab-active-focus-label-text-color: var(--mat-sys-primary);
-  --mat-tab-active-indicator-height: 3px;
+  // The line under the tabs runs from one side of the window to the other.
+  border-bottom: 1px solid;
+  border-image: conic-gradient(#eee 0 0) 1 / 0 0 1px / 0 100vw;
 
-  margin-bottom: 1.5rem;
+  @include mat.tabs-overrides(
+    (
+      container-height: 98px,
+      divider-height: 0,
+      label-text-size: 1.25rem,
+      label-text-tracking: 0.3px,
+      inactive-label-text-color: var(--mat-sys-on-surface-variant),
+      active-label-text-color: var(--mat-sys-primary),
+      active-hover-label-text-color: var(--mat-sys-primary),
+      active-focus-label-text-color: var(--mat-sys-primary),
+      active-indicator-color: var(--methi-red-light),
+      active-hover-indicator-color: var(--methi-red-light),
+      active-focus-indicator-color: var(--methi-red-light),
+      active-indicator-height: 2px,
+      active-indicator-shape: 0,
+    )
+  );
 
   a.mat-mdc-tab-link {
-    color: inherit;
+    padding: 0 19px;
   }
 }
 
 .mode {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 10px;
 }
 
 .circle {
   display: grid;
   place-items: center;
-  width: 3.5rem;
+  width: 60px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--mat-sys-surface-container);
+  background: #f8f8f8;
+
+  img {
+    width: 50%;
+    height: auto;
+    filter: grayscale(1);
+  }
 
   .mdc-tab--active & {
-    background: var(--mat-sys-primary-container);
-    color: var(--mat-sys-on-primary-container);
+    background: #fceec0;
+
+    img {
+      filter: none;
+    }
   }
 }
 
@@ -73,25 +118,43 @@
 .cities {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  --mat-button-outlined-container-shape: 0.5rem;
+  gap: 14px;
+
+  @include mat.button-overrides(
+    (
+      outlined-container-height: 36px,
+      outlined-container-shape: 8px,
+      outlined-horizontal-padding: 9px,
+      outlined-label-text-color: var(--mat-sys-on-surface-variant),
+      outlined-label-text-size: 0.875rem,
+      outlined-label-text-weight: 400,
+      outlined-label-text-tracking: 0.3px,
+    )
+  );
 }
 
 .filters {
-  margin: 0.5rem 0 1.5rem;
+  margin: 25px 0 26px;
 
   .on,
   [aria-pressed='true'] {
     background: var(--mat-sys-primary-container);
-    --mat-button-outlined-label-text-color: var(--mat-sys-on-primary-container);
+
+    @include mat.button-overrides(
+      (
+        outlined-outline-color: var(--methi-red),
+        outlined-label-text-color: var(--mat-sys-on-primary-container),
+      )
+    );
   }
 }
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
-  margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem 0.5rem;
+  // The pictures line up with the title, not the edges of the cards.
+  margin: 0 -13px;
   padding: 0;
   list-style: none;
 }

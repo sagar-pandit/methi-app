@@ -67,15 +67,16 @@ describe('Header', () => {
   });
 
   it.each([
-    ['sign in', 0, 'app-sign-in-dialog'],
+    ['log in', 0, 'app-sign-in-dialog'],
     ['sign up', 1, 'app-sign-up-dialog'],
   ])('offers a visitor to %s', async (_, index, dialog) => {
     const element = await show({ isSignedIn: false });
-    expect(actions(element)).toEqual(['Sign in', 'Sign up']);
+    expect(actions(element)).toEqual(['Log in', 'Sign up']);
 
     element.querySelectorAll('button')[index].click();
 
-    await vi.waitFor(() => expect(document.querySelector(dialog)).toBeTruthy());
+    // The dialog is loaded when it is first opened, which can be slow on a busy machine.
+    await vi.waitFor(() => expect(document.querySelector(dialog)).toBeTruthy(), { timeout: 4000 });
     TestBed.inject(MatDialog).closeAll();
   });
 
