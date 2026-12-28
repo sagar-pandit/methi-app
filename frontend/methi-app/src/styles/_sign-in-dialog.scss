@@ -1,0 +1,55 @@
+// The parts of the sign-in dialog that Material draws outside the component.
+@use '@angular/material' as mat;
+@use '@fontsource/metropolis/latin-400.css';
+@use '@fontsource/metropolis/latin-500.css';
+
+.sign-in-panel {
+  @include mat.dialog-overrides(
+    (
+      container-color: #fff,
+      container-shape: 6px,
+      subhead-color: #4f4f4f,
+      subhead-font: (
+        Metropolis,
+        sans-serif,
+      ),
+      subhead-size: 1.875rem,
+      subhead-line-height: 36px,
+      subhead-weight: 500,
+      subhead-tracking: 0.6px,
+    )
+  );
+
+  .mat-mdc-text-field-wrapper {
+    border-radius: 6px;
+    background: #fcfcfc;
+  }
+
+  // The message fits between the field and the button, so that nothing moves when it appears.
+  .mat-mdc-form-field-subscript-wrapper {
+    position: absolute;
+    top: 100%;
+  }
+
+  .mat-mdc-form-field-error::before {
+    content: none;
+  }
+}
+
+.sign-in-backdrop {
+  background: rgb(0 0 0 / 76%);
+}
+
+.country-list {
+  @include mat.menu-overrides(
+    (
+      container-color: #fff,
+    )
+  );
+
+  img {
+    margin-right: 12px;
+    border-radius: 3px;
+    vertical-align: middle;
+  }
+}

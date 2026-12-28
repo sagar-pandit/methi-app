@@ -1,0 +1,69 @@
+<h2 mat-dialog-title>Log in</h2>
+<button mat-icon-button class="close" type="button" aria-label="Close" mat-dialog-close>
+  <app-icon name="close" />
+</button>
+
+<div class="ways">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <button
+      matPrefix
+      class="country"
+      type="button"
+      [attr.aria-label]="'Country: ' + country().name + ' ' + country().dialCode"
+      [matMenuTriggerFor]="list"
+    >
+      <img [src]="'/flags/' + country().flag + '.svg'" width="24" height="16" alt="" />
+      {{ country().dialCode }}
+      <app-icon name="more" />
+    </button>
+    <input
+      matInput
+      type="tel"
+      autocomplete="tel-national"
+      aria-label="Phone number"
+      placeholder="Phone number"
+      [formControl]="phone"
+    />
+    @if (phone.invalid) {
+      <mat-error>Enter a valid mobile number.</mat-error>
+    }
+  </mat-form-field>
+  <mat-menu #list class="country-list">
+    @for (option of countries; track option.dialCode) {
+      <button
+        mat-menu-item
+        type="button"
+        role="menuitemradio"
+        [attr.aria-checked]="option === country()"
+        (click)="choose(option)"
+      >
+        <img [src]="'/flags/' + option.flag + '.svg'" width="24" height="16" alt="" />
+        {{ option.name }} ({{ option.dialCode }})
+      </button>
+    }
+  </mat-menu>
+
+  <button
+    mat-flat-button
+    class="send"
+    type="button"
+    [disabled]="!phone.value.trim() || phone.invalid"
+  >
+    Send OTP
+  </button>
+
+  <div class="or"><mat-divider />or<mat-divider /></div>
+
+  <button mat-stroked-button class="email" type="button" (click)="sessions.signIn()">
+    <img src="/sign-in/mail.svg" width="24" height="21" alt="" />Continue with Email
+  </button>
+  <button mat-stroked-button class="google" type="button">
+    <img src="/sign-in/google.svg" width="17" height="17" alt="" />Sign in with Google
+  </button>
+
+  <mat-divider />
+  <p>
+    New to Methi?
+    <button class="create" type="button" (click)="sessions.register()">Create account</button>
+  </p>
+</div>

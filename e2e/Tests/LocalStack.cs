@@ -18,9 +18,16 @@ public static class LocalStack
 
     public static async Task SignInFromTheHeaderAsync(IPage page, string email)
     {
-        await page.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true }).ClickAsync();
+        await OpenSignInPageAsync(page);
         await FillSignInAsync(page, email, SamplePassword);
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Sign out" })).ToBeVisibleAsync();
+    }
+
+    /// <summary>Goes from the header, through the sign-in dialog, to Keycloak's sign-in page.</summary>
+    public static async Task OpenSignInPageAsync(IPage page)
+    {
+        await page.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Continue with Email" }).ClickAsync();
     }
 
     /// <summary>Fills in Keycloak's sign-in page.</summary>

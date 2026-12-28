@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { Router, provideRouter } from '@angular/router';
 import { Role, Session } from '../../core/auth/session.models';
 import { SessionService } from '../../core/auth/session.service';
@@ -14,7 +15,6 @@ describe('Header', () => {
   const sessions = {
     session: current,
     load: vi.fn(),
-    signIn: vi.fn(),
     register: vi.fn(),
     signOut: vi.fn(),
   };
@@ -73,7 +73,8 @@ describe('Header', () => {
     expect(actions(element)).toEqual(['Sign in', 'Sign up']);
     const [signIn, register] = Array.from(element.querySelectorAll('button'));
     signIn.click();
-    expect(sessions.signIn).toHaveBeenCalled();
+    await vi.waitFor(() => expect(document.querySelector('app-sign-in-dialog')).toBeTruthy());
+    TestBed.inject(MatDialog).closeAll();
     register.click();
     expect(sessions.register).toHaveBeenCalled();
   });

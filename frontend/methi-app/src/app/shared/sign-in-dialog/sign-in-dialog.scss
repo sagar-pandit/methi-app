@@ -1,0 +1,183 @@
+// Every size and colour is measured from the design. What Material draws outside this component is in
+// `src/styles/_sign-in-dialog.scss`.
+@use '@angular/material' as mat;
+
+$red: #ef4f5f;
+$ink: #1c1c1c;
+$font: (Metropolis, sans-serif);
+
+:host {
+  display: block;
+  position: relative;
+  color: $ink;
+  font-family: $font;
+}
+
+h2 {
+  height: 93px;
+  padding: 18px 24px 0;
+
+  // Material's own space above a title.
+  &::before {
+    content: none;
+  }
+}
+
+.close {
+  position: absolute;
+  top: 15px;
+  right: 14px;
+  color: $ink;
+
+  app-icon {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-width: 0.8;
+  }
+}
+
+.ways {
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px;
+}
+
+mat-form-field {
+  position: relative;
+
+  @include mat.form-field-overrides(
+    (
+      container-height: 48px,
+      container-vertical-padding: 12px,
+      container-text-font: $font,
+      container-text-size: 1.125rem,
+      container-text-tracking: 0.6px,
+      outlined-container-shape: 6px,
+      outlined-outline-color: #cfcfcf,
+      outlined-hover-outline-color: #b5b5b5,
+      outlined-focus-outline-color: $ink,
+      outlined-focus-outline-width: 1px,
+      outlined-input-text-color: $ink,
+      outlined-input-text-placeholder-color: #b5b5b5,
+      outlined-caret-color: $ink,
+      subscript-text-font: $font,
+      subscript-text-line-height: 15px,
+    )
+  );
+}
+
+.country {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin-right: 7px;
+  padding: 0 9px;
+  border: 0;
+  border-right: 1px solid #cfcfcf;
+  background: none;
+  color: $ink;
+  font: 1rem $font;
+  cursor: pointer;
+
+  img {
+    margin-right: 20px;
+    border-radius: 3px;
+  }
+
+  app-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.send {
+  margin-top: 15px;
+
+  @include mat.button-overrides(
+    (
+      filled-container-height: 48px,
+      filled-container-shape: 6px,
+      filled-container-color: $red,
+      filled-label-text-color: #fff,
+      filled-disabled-container-color: #cdcdcd,
+      filled-disabled-label-text-color: #fff,
+      filled-label-text-font: $font,
+      filled-label-text-size: 1rem,
+      filled-label-text-weight: 400,
+      filled-label-text-tracking: 0.3px,
+    )
+  );
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 48px;
+  color: #787878;
+  font-size: 1.125rem;
+
+  mat-divider {
+    flex: 1;
+  }
+}
+
+mat-divider {
+  --mat-divider-color: #e8e8e8;
+}
+
+.email,
+.google {
+  @include mat.button-overrides(
+    (
+      outlined-container-height: 43px,
+      outlined-container-shape: 4px,
+      outlined-outline-color: #cfcfcf,
+      outlined-label-text-color: #3c4043,
+      outlined-label-text-font: (
+        Arial,
+        sans-serif,
+      ),
+      outlined-label-text-size: 0.875rem,
+      outlined-label-text-weight: 400,
+      outlined-label-text-tracking: 0.25px,
+    )
+  );
+
+  img {
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+}
+
+.google {
+  margin: 24px 0 52px;
+
+  @include mat.button-overrides(
+    (
+      outlined-container-height: 40px,
+      outlined-outline-color: #dadce0,
+      outlined-label-text-font: $font,
+      outlined-label-text-weight: 500,
+      outlined-label-text-tracking: 0.4px,
+    )
+  );
+}
+
+p {
+  margin: 0;
+  padding-bottom: 6px;
+  line-height: 50px;
+  letter-spacing: 0.45px;
+}
+
+.create {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $red;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}

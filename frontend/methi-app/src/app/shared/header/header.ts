@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, Injector, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -26,6 +26,7 @@ const areas: { path: string; name: string; role: Role }[] = [
 export class Header implements OnInit {
   protected readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -40,5 +41,10 @@ export class Header implements OnInit {
   ngOnInit(): void {
     // The page does not wait for this.
     void this.sessions.load();
+  }
+
+  protected async openSignIn(): Promise<void> {
+    const { openSignInDialog } = await import('../sign-in-dialog/sign-in-dialog');
+    openSignInDialog(this.injector);
   }
 }
