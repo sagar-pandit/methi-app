@@ -50,12 +50,14 @@ public class AuthorisationTests(ContainerStack stack)
         var unanswered = Guid.NewGuid();
 
         await app.PublishAsync(Authorise(approved, MockPaymentProvider.Approves));
-        await app.PublishAsync(Authorise(unanswered, MockPaymentProvider.NeverAnswers));
-
         await app.WaitForStatusAsync(approved, PaymentStatus.Authorised);
-        await ContainerStack.EventuallyAsync(
-            () => Task.FromResult(app.Logs.Entries.Any(entry => entry.Text.Contains("No answer"))),
-            "the missing answer is logged");
+        await app.WithShortProviderTimeoutAsync(async () =>
+        {
+            await app.PublishAsync(Authorise(unanswered, MockPaymentProvider.NeverAnswers));
+            await ContainerStack.EventuallyAsync(
+                () => Task.FromResult(app.Logs.Entries.Any(entry => entry.Text.Contains("No answer"))),
+                "the missing answer is logged");
+        });
         Assert.DoesNotContain(app.Logs.Entries, entry =>
             entry.Text.Contains(MockPaymentProvider.Approves) || entry.Text.Contains(MockPaymentProvider.NeverAnswers));
     }

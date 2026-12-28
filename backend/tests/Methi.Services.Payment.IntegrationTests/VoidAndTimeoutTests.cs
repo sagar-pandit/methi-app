@@ -17,8 +17,7 @@ public class VoidAndTimeoutTests(ContainerStack stack)
     public async Task A_late_answer_is_found_when_the_provider_is_asked_again()
     {
         await using var app = await PaymentApp.StartAsync(stack);
-        var order = await AskAsync(app, MockPaymentProvider.AnswersLate);
-        await WaitForNoAnswerAsync(app, order);
+        var order = await AskWithoutAnswerAsync(app, MockPaymentProvider.AnswersLate);
         Assert.Empty(await app.PublishedAsync(order));
 
         app.Clock.Advance(AMinute);
@@ -31,8 +30,7 @@ public class VoidAndTimeoutTests(ContainerStack stack)
     public async Task A_payment_that_is_never_answered_is_given_up_after_its_time_limit()
     {
         await using var app = await PaymentApp.StartAsync(stack);
-        var order = await AskAsync(app, MockPaymentProvider.NeverAnswers);
-        await WaitForNoAnswerAsync(app, order);
+        var order = await AskWithoutAnswerAsync(app, MockPaymentProvider.NeverAnswers);
 
         app.Clock.Advance(TimeSpan.FromMinutes(6));
 
@@ -66,8 +64,7 @@ public class VoidAndTimeoutTests(ContainerStack stack)
         string token, ProviderStatus? atProvider, PaymentStatus status)
     {
         await using var app = await PaymentApp.StartAsync(stack);
-        var order = await AskAsync(app, token);
-        await WaitForNoAnswerAsync(app, order);
+        var order = await AskWithoutAnswerAsync(app, token);
 
         await app.PublishAsync(new VoidPayment(order));
         await ContainerStack.EventuallyAsync(
@@ -163,6 +160,17 @@ public class VoidAndTimeoutTests(ContainerStack stack)
     {
         var order = Guid.NewGuid();
         await app.PublishAsync(Authorise(order, token));
+        return order;
+    }
+
+    private static async Task<Guid> AskWithoutAnswerAsync(PaymentApp app, string token)
+    {
+        var order = Guid.Empty;
+        await app.WithShortProviderTimeoutAsync(async () =>
+        {
+            order = await AskAsync(app, token);
+            await WaitForNoAnswerAsync(app, order);
+        });
         return order;
     }
 
