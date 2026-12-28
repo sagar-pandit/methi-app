@@ -36,7 +36,7 @@ They are one phase, because checking a code without refusing wrong ones must nev
 - [X] T011 [US1] Test logging in in tests `TokenTests.cs`: new account, known address, claims, ignored role, accepted terms, only the gateway (FR-012)
 - [X] T012 [US2] Test refusals in tests `RefusalTests.cs`: each case in R2, alike for an unknown address (FR-003), 20 wrong and 20 right at once (SC-002), two sign-ups for one address at once (FR-005)
 - [X] T013 [US2] Refuse a new code for a used attempt in Identity `Codes/CodeSender.cs`, tested in tests `LimitTests.cs`
-- [ ] T014 [US1] Test in `backend/tests/Methi.Saga.IntegrationTests/IdentityTokenTests.cs` that the real Catalog and Ordering accept the tokens and apply the roles (R10, FR-008, SC-001)
+- [X] T014 [US1] Test in `backend/tests/Methi.Saga.IntegrationTests/IdentityTokenTests.cs` that the real Catalog and Ordering accept the tokens and apply the roles (R10, FR-008, SC-001)
 
 **Checkpoint**: Codes give tokens.
 
@@ -64,8 +64,8 @@ They are one phase, because checking a code without refusing wrong ones must nev
 - [X] T020 Count and log the outcomes of the token endpoint in Identity `Tokens/TokenOutcomes.cs` (R7, FR-019)
 - [X] T021 Search the logs for codes, tokens, secrets, names and addresses in tests `LogSafetyTests.cs` (SC-005)
 - [X] T022 Remove old tokens and logins in Identity `Cleanup/CleanupWorker.cs`, tested in tests `CleanupTests.cs` (R9, FR-020)
-- [ ] T023 Add `identity-register`, the keys and the issuer to `infra/docker/docker-compose.yml`
-- [ ] T024 [P] Update `README.md`, `docs/architecture/folder-structure.md`, `postman/` and `specs/012-email-code-accounts/` (R1, R4 and R12) with what was built
+- [X] T023 Add `identity-register`, the keys and the issuer to `infra/docker/docker-compose.yml`
+- [X] T024 [P] Update `README.md`, `docs/architecture/folder-structure.md`, `postman/` and `specs/012-email-code-accounts/` (R1, R4 and R12) with what was built
 - [ ] T025 Review the security of the whole change, fix serious findings, and write down the others in `research.md` (FR-022, SC-006)
 - [ ] T026 Run formatting, the contract check, all backend tests with coverage one project at a time, and every step of `quickstart.md`; compare the times of refusals (SC-003); check that the app and today's login still work (FR-021, SC-007)
 
