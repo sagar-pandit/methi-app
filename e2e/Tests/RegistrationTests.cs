@@ -33,12 +33,12 @@ public class RegistrationTests : IAsyncLifetime
     public async Task A_visitor_creates_an_account_and_is_signed_in_as_a_customer()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/?page=2");
+        await page.GotoAsync($"{Gateway}/?cityId=any&q=noodles&open=1");
         var email = NewEmail();
 
         await RegisterAsync(page, email, Password);
 
-        await Expect(page).ToHaveURLAsync($"{Gateway}/?page=2");
+        await Expect(page).ToHaveURLAsync($"{Gateway}/?cityId=any&q=noodles&open=1");
         await page.GetByRole(AriaRole.Link, new() { Name = "New Visitor" }).ClickAsync();
         await Expect(page.Locator("app-profile-page dd")).ToHaveTextAsync(["New Visitor", email, "customer"]);
     }
@@ -72,7 +72,7 @@ public class RegistrationTests : IAsyncLifetime
 
     private static async Task RegisterAsync(IPage page, string email, string password)
     {
-        await page.GetByRole(AriaRole.Button, new() { Name = "Create account" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Sign up" }).ClickAsync();
         await page.Locator("#email").FillAsync(email);
         await page.Locator("#password").FillAsync(password);
         await page.Locator("#password-confirm").FillAsync(password);

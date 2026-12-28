@@ -1,61 +1,127 @@
-@if (cities.hasValue()) {
-  <mat-form-field>
-    <mat-label>City</mat-label>
-    <select matNativeControl #choice (change)="choose(choice.value)">
-      <option value="" disabled [selected]="!city()">Choose a city</option>
-      @for (option of cities.value().items; track option.id) {
-        <option [value]="option.id" [selected]="option.id === city()?.id">{{ option.name }}</option>
-      }
-    </select>
-  </mat-form-field>
+@if (city(); as chosen) {
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a routerLink="/" [queryParams]="{ cityId: chosen.id }">Home</a></li>
+      <li>India</li>
+      <li aria-current="page">{{ chosen.name }} Restaurants</li>
+    </ol>
+  </nav>
 }
 
-<h2 #heading tabindex="-1">Restaurants{{ city() ? ' in ' + city()?.name : '' }}</h2>
+<nav
+  mat-tab-nav-bar
+  class="modes"
+  aria-label="Ways to eat"
+  mat-stretch-tabs="false"
+  [tabPanel]="panel"
+>
+  @for (option of modes; track option.mode) {
+    <a
+      mat-tab-link
+      routerLink="/"
+      queryParamsHandling="merge"
+      [queryParams]="{ mode: option.mode === 'delivery' ? null : option.mode }"
+      [active]="address.mode() === option.mode"
+    >
+      <span class="mode"
+        ><span class="circle"><app-icon [name]="option.mode" /></span>{{ option.name }}</span
+      >
+    </a>
+  }
+</nav>
 
-<app-request-status
-  [loading]="cities.isLoading() || restaurants.isLoading()"
-  [error]="cities.error() ?? restaurants.error()"
-  [retryIn]="retryIn()"
-  (retry)="tryAgain()"
-/>
+<mat-tab-nav-panel #panel>
+  @if (!comingSoon() && cuisines().length) {
+    <app-cuisine-row
+      [cuisines]="cuisines()"
+      [chosen]="address.cuisine()"
+      (choose)="chooseCuisine($event)"
+    />
 
-<!-- Always on the page, so that screen readers hear each change. -->
-<p role="status">{{ summary() }}</p>
-
-@if (restaurants.hasValue()) {
-  @let result = restaurants.value();
-
-  @if (result.items.length) {
-    <mat-nav-list aria-label="Restaurants">
-      @for (restaurant of result.items; track restaurant.id) {
-        @let status = restaurant.isOpen ? 'Open now' : 'Closed';
-        <a mat-list-item [routerLink]="['/restaurants', restaurant.id]">
-          <span matListItemTitle>{{ restaurant.name }}</span>
-          <span matListItemLine
-            >{{ restaurant.cuisine }} ·
-            <span [class]="restaurant.isOpen ? 'open' : 'closed'">{{ status }}</span></span
-          >
-        </a>
-      }
-    </mat-nav-list>
-
-    <nav class="pages" aria-label="Pages">
-      <button mat-stroked-button [disabled]="result.page <= 1" (click)="goTo(result.page - 1)">
-        Previous
-      </button>
-      <span>Page {{ result.page }} of {{ pageCount(result) }}</span>
+    <div class="filters" role="group" aria-label="Filters">
       <button
         mat-stroked-button
-        [disabled]="result.page >= pageCount(result)"
-        (click)="goTo(result.page + 1)"
+        type="button"
+        [disabled]="!city()"
+        [attr.aria-pressed]="address.openNow()"
+        (click)="address.showOpenOnly(!address.openNow())"
       >
-        Next
+        Open now
       </button>
-    </nav>
-  } @else if (result.totalCount > 0) {
-    <p>There are no restaurants on this page.</p>
-    <a mat-stroked-button routerLink="/" [queryParams]="{ cityId: city()?.id }"
-      >Go to the first page</a
-    >
+      <button
+        mat-stroked-button
+        type="button"
+        [class.on]="address.cuisine()"
+        [disabled]="!city()"
+        [matMenuTriggerFor]="menu"
+      >
+        {{ address.cuisine() ? 'Cuisine: ' + address.cuisine() : 'Cuisines' }}
+        <app-icon matButtonIcon iconPositionEnd name="more" />
+      </button>
+      <mat-menu #menu>
+        @for (cuisine of ['', ...cuisines()]; track cuisine) {
+          <button
+            mat-menu-item
+            type="button"
+            role="menuitemradio"
+            [attr.aria-checked]="isSame(cuisine, address.cuisine())"
+            (click)="chooseCuisine(cuisine)"
+          >
+            {{ cuisine || 'All cuisines' }}
+          </button>
+        }
+      </mat-menu>
+    </div>
   }
-}
+
+  <h2 #heading tabindex="-1">{{ title() }}</h2>
+
+  <app-request-status
+    [loading]="!comingSoon() && (cities.list.isLoading() || restaurants.isLoading())"
+    [error]="comingSoon() ? undefined : (cities.list.error() ?? restaurants.error())"
+    [retryIn]="retryIn()"
+    (retry)="tryAgain()"
+  />
+
+  <!-- Always on the page, so that screen readers hear each change. -->
+  <p role="status">{{ summary() }}</p>
+
+  @if (comingSoon()) {
+    <a
+      mat-stroked-button
+      routerLink="/"
+      queryParamsHandling="merge"
+      [queryParams]="{ mode: null }"
+      (click)="focusHeading()"
+      >Back to Delivery</a
+    >
+  } @else if (needsCity()) {
+    <div class="cities" role="group" aria-label="Cities">
+      @for (option of cities.all(); track option.id) {
+        <button mat-stroked-button type="button" (click)="chooseCity(option.id)">
+          {{ option.name }}
+        </button>
+      }
+    </div>
+  } @else if (restaurants.hasValue()) {
+    @let result = restaurants.value();
+
+    @if (result.totalCount > result.items.length) {
+      <p class="notice">
+        Only the first {{ result.items.length }} of {{ result.totalCount }} restaurants are shown.
+      </p>
+    }
+
+    @if (matches().length) {
+      <nav aria-label="Restaurants">
+        <ul class="cards">
+          @for (restaurant of matches(); track restaurant.id) {
+            <li><app-restaurant-card [restaurant]="restaurant" /></li>
+          }
+        </ul>
+      </nav>
+    } @else if (result.items.length) {
+      <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+    }
+  }
+</mat-tab-nav-panel>

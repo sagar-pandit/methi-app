@@ -1,117 +1,173 @@
 import { httpResource } from '@angular/common/http';
-import { Component, ElementRef, computed, effect, inject, input, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatInputModule } from '@angular/material/input';
-import { MatListModule } from '@angular/material/list';
-import { Router, RouterLink } from '@angular/router';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatTabsModule } from '@angular/material/tabs';
+import { RouterLink } from '@angular/router';
 import { RequestStatus } from '../../shared/request-status/request-status';
 import { retryOnce } from '../../shared/request-status/retry-once';
+import { Icon } from '../../shared/icon';
 import { ChosenCity } from './chosen-city';
-import { City, RestaurantPage } from './restaurant.models';
+import { Cities } from './cities';
+import { cuisinesWithPhoto } from './cuisine-photos';
+import { CuisineRow } from './cuisine-row';
+import { LandingAddress, Mode } from './landing-address';
+import { RestaurantCard } from './restaurant-card';
+import { filterRestaurants, isSame } from './restaurant-filter';
+import { RestaurantPage } from './restaurant.models';
 
+const modes: { mode: Mode; name: string }[] = [
+  { mode: 'dining-out', name: 'Dining Out' },
+  { mode: 'delivery', name: 'Delivery' },
+  { mode: 'nightlife', name: 'Nightlife' },
+];
+
+/** The home page. What it shows is in the address, which the box in the header changes too. */
 @Component({
   selector: 'app-restaurants-page',
-  imports: [MatButtonModule, MatInputModule, MatListModule, RequestStatus, RouterLink],
+  imports: [
+    CuisineRow,
+    MatButtonModule,
+    Icon,
+    MatMenuModule,
+    MatTabsModule,
+    RequestStatus,
+    RestaurantCard,
+    RouterLink,
+  ],
   templateUrl: './restaurants.page.html',
   styleUrl: './restaurants.page.scss',
 })
 export class RestaurantsPage {
-  /** The city and page number from the address, such as `/?cityId=…&page=2`. */
-  readonly cityId = input<string>();
-  readonly page = input<string>();
-
-  private readonly router = inject(Router);
-  private readonly chosenCity = inject(ChosenCity);
+  protected readonly address = inject(LandingAddress);
+  protected readonly cities = inject(Cities);
+  private readonly remembered = inject(ChosenCity);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
-  protected readonly cities = httpResource<{ items: City[] }>(() => '/api/v1/cities');
-  /** The city in the address, once it turns out to be one that Methi serves. */
-  protected readonly city = computed(() => this.find(this.cityId()));
+  protected readonly modes = modes;
+  protected readonly isSame = isSame;
+  protected readonly city = this.cities.chosen;
+  /** The mode that Methi does not have yet, if one is chosen. */
+  protected readonly comingSoon = computed(() =>
+    this.address.mode() === 'delivery'
+      ? undefined
+      : modes.find(({ mode }) => mode === this.address.mode()),
+  );
+  protected readonly needsCity = computed(() => this.cities.list.hasValue() && !this.city());
+
+  // 50 is the most that the API gives at once.
   protected readonly restaurants = httpResource<RestaurantPage>(() => {
     const city = this.city();
-    return (
-      city && {
-        url: '/api/v2/restaurants',
-        params: { cityId: city.id, page: this.page() ?? '1' },
-      }
-    );
+    return city && { url: '/api/v2/restaurants', params: { cityId: city.id, pageSize: 50 } };
   });
+  private readonly all = computed(() =>
+    this.restaurants.hasValue() ? this.restaurants.value().items : [],
+  );
+  protected readonly matches = computed(() =>
+    filterRestaurants(this.all(), {
+      text: this.address.text(),
+      cuisine: this.address.cuisine(),
+      openNow: this.address.openNow(),
+    }),
+  );
+  /** The cuisines of the city, or every one with a picture before a city is chosen. */
+  protected readonly cuisines = computed(() =>
+    this.needsCity()
+      ? cuisinesWithPhoto
+      : [...new Set(this.all().map(({ cuisine }) => cuisine))].sort((a, b) => a.localeCompare(b)),
+  );
 
-  private readonly retryCitiesIn = retryOnce(this.cities);
+  private readonly retryCitiesIn = retryOnce(this.cities.list);
   private readonly retryRestaurantsIn = retryOnce(this.restaurants);
   protected readonly retryIn = computed(() => this.retryCitiesIn() ?? this.retryRestaurantsIn());
 
-  /** What the page found, or what the visitor can do about finding nothing. */
-  protected readonly summary = computed(() => {
+  protected readonly title = computed(() => {
     const city = this.city();
-    if (city) {
-      return this.restaurants.hasValue()
-        ? countOf(this.restaurants.value().totalCount, city.name)
-        : '';
+    return (
+      this.comingSoon()?.name ??
+      (city && `Restaurants in ${city.name}`) ??
+      (this.needsCity() ? 'Choose your city' : 'Restaurants')
+    );
+  });
+
+  /** What the page found, or what the visitor can do. Empty while the request status speaks. */
+  protected readonly summary = computed(() => {
+    const comingSoon = this.comingSoon();
+    if (comingSoon) {
+      return `${comingSoon.name} is coming soon.`;
     }
-    if (!this.cities.hasValue()) {
-      return '';
+    if (this.needsCity()) {
+      return this.address.cityId()
+        ? 'City not found. Choose another city.'
+        : 'Choose a city to see its restaurants.';
     }
-    return this.cityId()
-      ? 'City not found. Choose another city.'
-      : 'Choose a city to see its restaurants.';
+    return this.restaurants.hasValue() ? this.count(this.restaurants.value().totalCount) : '';
   });
 
   constructor() {
     effect(() => {
       const city = this.city();
       if (city) {
-        this.chosenCity.remember(city.id);
-      } else if (this.cities.hasValue() && !this.cityId()) {
+        this.remembered.remember(city.id);
+      } else if (this.needsCity() && !this.address.cityId()) {
         this.returnToRememberedCity();
       }
     });
   }
 
-  protected pageCount(result: RestaurantPage): number {
-    return Math.ceil(result.totalCount / result.pageSize);
+  protected chooseCity(id: string): void {
+    this.cities.choose(id);
+    this.focusHeading();
   }
 
-  protected choose(cityId: string): void {
-    void this.router.navigate(['/'], { queryParams: { cityId } });
+  protected chooseCuisine(cuisine: string): void {
+    this.address.chooseCuisine(cuisine);
+    if (this.needsCity() && cuisine) {
+      this.focusHeading();
+    }
   }
 
-  protected goTo(page: number): void {
-    // The buttons go away while the next page loads, which would lose the keyboard's place.
+  protected clearFilters(): void {
+    this.address.clearFilters();
+    this.focusHeading();
+  }
+
+  // For controls that go away when they are used, which would lose the keyboard's place.
+  protected focusHeading(): void {
     this.heading().nativeElement.focus();
-    const queryParams = { cityId: this.cityId(), page: page > 1 ? page : undefined };
-    void this.router.navigate(['/'], { queryParams });
   }
 
   protected tryAgain(): void {
-    if (this.cities.error()) {
-      this.cities.reload();
+    if (this.cities.list.error()) {
+      this.cities.list.reload();
     } else {
       this.restaurants.reload();
     }
   }
 
-  // Replaces the address, so that Back does not lead to one that moves on at once.
+  private count(total: number): string {
+    const city = this.city()?.name;
+    if (total === 0) {
+      return `There are no restaurants in ${city} yet. Choose another city.`;
+    }
+    if (!this.address.isFiltered()) {
+      return `${total} ${total === 1 ? 'restaurant' : 'restaurants'} in ${city}`;
+    }
+    const found = this.matches().length;
+    if (found === 0) {
+      return `No restaurants match in ${city}.`;
+    }
+    return found === 1
+      ? `1 restaurant matches in ${city}`
+      : `${found} restaurants match in ${city}`;
+  }
+
   private returnToRememberedCity(): void {
-    const city = this.find(this.chosenCity.read());
+    const city = this.cities.find(this.remembered.read());
     if (city) {
-      const queryParams = { cityId: city.id };
-      void this.router.navigate(['/'], { queryParams, replaceUrl: true });
+      this.address.addCity(city.id);
     } else {
-      this.chosenCity.forget();
+      this.remembered.forget();
     }
   }
-
-  private find(id: string | undefined): City | undefined {
-    return this.cities.hasValue()
-      ? this.cities.value().items.find((city) => city.id === id)
-      : undefined;
-  }
-}
-
-function countOf(count: number, city: string): string {
-  if (count === 0) {
-    return `There are no restaurants in ${city} yet. Choose another city.`;
-  }
-  return `${count} ${count === 1 ? 'restaurant' : 'restaurants'} in ${city}`;
 }

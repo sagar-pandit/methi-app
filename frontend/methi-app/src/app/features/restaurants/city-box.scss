@@ -1,0 +1,39 @@
+.box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0 0.75rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pin {
+  color: var(--mat-sys-primary);
+}
+
+.arrow {
+  pointer-events: none;
+  transition: rotate 150ms;
+
+  &.up {
+    rotate: 180deg;
+  }
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0; // the box around it shows the focus
+  background: none;
+  color: var(--mat-sys-on-surface);
+  font: inherit;
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    color: var(--mat-sys-on-surface-variant);
+    opacity: 1;
+  }
+}

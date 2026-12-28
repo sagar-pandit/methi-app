@@ -33,11 +33,11 @@ public class SignInTests : IAsyncLifetime
     public async Task A_visitor_signs_in_and_returns_to_the_page_they_were_on()
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await page.GotoAsync($"{Gateway}/?page=2");
+        await page.GotoAsync($"{Gateway}/?cityId=any&q=noodles&open=1");
 
         await LocalStack.SignInFromTheHeaderAsync(page, Customer);
 
-        await Expect(page).ToHaveURLAsync($"{Gateway}/?page=2");
+        await Expect(page).ToHaveURLAsync($"{Gateway}/?cityId=any&q=noodles&open=1");
         await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Asha Rao" })).ToBeVisibleAsync();
     }
 

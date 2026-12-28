@@ -82,7 +82,81 @@ public class BrowseRestaurantsTests : IAsyncLifetime
         await page.GoBackAsync();
 
         await ExpectCityAsync(page, "Pune");
-        await Expect(page.GetByLabel("City").Locator("option:checked")).ToHaveTextAsync("Pune");
+        await Expect(CityBox(page)).ToHaveValueAsync("Pune");
+    }
+
+    // Spec 011, SC-003: for every sample city and cuisine, all matching restaurants and no others.
+    [Fact]
+    public async Task Every_cuisine_of_every_city_shows_its_own_restaurants()
+    {
+        var page = await OpenRestaurantsAsync();
+        foreach (var city in await ReadCitiesAsync(page))
+        {
+            await ChooseAsync(page, city);
+            var cards = await ReadCardsAsync(page);
+            foreach (var cuisine in cards.Select(card => card.Cuisine).Distinct())
+            {
+                var picture = page.GetByRole(AriaRole.List, new() { Name = "Cuisines" })
+                    .GetByRole(AriaRole.Button, new() { Name = cuisine, Exact = true });
+                await picture.ClickAsync();
+                await Expect(picture).ToHaveAttributeAsync("aria-pressed", "true");
+                await Expect(page.Locator("app-restaurant-card"))
+                    .ToHaveCountAsync(cards.Count(card => card.Cuisine == cuisine));
+                Assert.Equal(cards.Where(card => card.Cuisine == cuisine), await ReadCardsAsync(page));
+            }
+
+            await page.GetByRole(AriaRole.Link, new() { Name = "Home", Exact = true }).ClickAsync();
+            await Expect(page.Locator("app-restaurant-card")).ToHaveCountAsync(cards.Count);
+        }
+    }
+
+    [Fact]
+    public async Task Back_from_a_restaurant_restores_the_search_and_filters_and_leaves_coming_soon()
+    {
+        var page = await OpenRestaurantsAsync();
+        await ChooseAsync(page, "Mumbai");
+        await page.GetByRole(AriaRole.Searchbox).PressSequentiallyAsync("noo");
+        await Expect(page.Locator("app-restaurant-card .name")).ToHaveTextAsync(["Night Owl Noodles"]);
+        var address = page.Url;
+        Assert.EndsWith("&q=noo", address);
+
+        await page.GetByRole(AriaRole.Tab, new() { Name = "Nightlife" }).ClickAsync();
+        await Expect(page.GetByText("Nightlife is coming soon.")).ToBeVisibleAsync();
+        await page.GoBackAsync();
+        await page.Locator("app-restaurant-card a").ClickAsync();
+        await ExpectRestaurantAsync(page, "Night Owl Noodles");
+        await page.GoBackAsync();
+
+        await Expect(page).ToHaveURLAsync(address);
+        await Expect(page.GetByRole(AriaRole.Searchbox)).ToHaveValueAsync("noo");
+        await Expect(page.Locator("app-restaurant-card .name")).ToHaveTextAsync(["Night Owl Noodles"]);
+    }
+
+    // Spec 011, SC-004: 95% of filters change the list within half a second.
+    [Fact]
+    public async Task A_filter_changes_the_list_within_half_a_second()
+    {
+        var page = await OpenRestaurantsAsync();
+        await ChooseAsync(page, "Mumbai");
+        var cards = await ReadCardsAsync(page);
+        var cuisine = cards[0].Cuisine;
+        var count = cards.Count(card => card.Cuisine == cuisine);
+        Assert.NotEqual(cards.Count, count);
+        var picture = page.GetByRole(AriaRole.List, new() { Name = "Cuisines" })
+            .GetByRole(AriaRole.Button, new() { Name = cuisine, Exact = true });
+
+        var times = new List<long>();
+        for (var change = 0; change < 20; change++)
+        {
+            var clock = Stopwatch.StartNew();
+            await picture.ClickAsync();
+            await page.WaitForFunctionAsync(
+                "count => document.querySelectorAll('app-restaurant-card').length === count",
+                change % 2 == 0 ? count : cards.Count);
+            times.Add(clock.ElapsedMilliseconds);
+        }
+
+        ExpectFast(times, "choosing a cuisine", 500);
     }
 
     // SC-005: 95% of city changes show the new restaurants within 1 second.
@@ -109,9 +183,9 @@ public class BrowseRestaurantsTests : IAsyncLifetime
         var link = page.GetByRole(AriaRole.Navigation, new() { Name = "Restaurants" })
             .GetByRole(AriaRole.Link).First;
         var address = await link.GetAttributeAsync("href");
-        var name = await link.Locator("[matListItemTitle]").InnerTextAsync();
+        var name = await link.Locator(".name").InnerTextAsync();
 
-        // One selection reaches the menu; SC-001 allows two.
+        // One selection reaches the menu. Spec 011, SC-001 allows three, for a cuisine and "Open now" first.
         await link.ClickAsync();
         await ExpectRestaurantAsync(page, name);
         await Expect(page).ToHaveURLAsync($"{BaseUrl}{address}");
@@ -151,16 +225,16 @@ public class BrowseRestaurantsTests : IAsyncLifetime
         ExpectFast(times, url);
     }
 
-    private static void ExpectFast(List<long> times, string what)
+    private static void ExpectFast(List<long> times, string what, int limit = 1000)
     {
         var all = string.Join(", ", times);
         TestContext.Current.TestOutputHelper?.WriteLine($"{what}: {all} ms");
-        Assert.True(times.Count(time => time <= 1000) >= 19, $"Too slow: {what} took {all} ms.");
+        Assert.True(times.Count(time => time <= limit) >= 19, $"Too slow: {what} took {all} ms.");
     }
 
     private static async Task ExpectRestaurantAsync(IPage page, string name)
     {
-        await Expect(page.GetByRole(AriaRole.Heading, new() { Level = 2 })).ToHaveTextAsync(name);
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = name, Level = 2, Exact = true })).ToBeVisibleAsync();
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Menu" })).ToBeVisibleAsync();
     }
 
@@ -171,13 +245,21 @@ public class BrowseRestaurantsTests : IAsyncLifetime
         return page;
     }
 
-    // The first option only asks for a choice.
+    // The page offers every city until one is chosen.
     private static async Task<IReadOnlyList<string>> ReadCitiesAsync(IPage page) =>
-        [.. (await page.GetByLabel("City").Locator("option").AllInnerTextsAsync()).Skip(1)];
+        await page.GetByRole(AriaRole.Group, new() { Name = "Cities" }).GetByRole(AriaRole.Button).AllInnerTextsAsync();
+
+    private static ILocator CityBox(IPage page) =>
+        page.GetByRole(AriaRole.Combobox, new() { Name = "City" });
 
     private static async Task ChooseAsync(IPage page, string city)
     {
-        await page.GetByLabel("City").SelectOptionAsync(new SelectOptionValue { Label = city });
+        await CityBox(page).ClickAsync();
+        await page.Keyboard.TypeAsync(city);
+        // Enter takes the active option, which follows a moment after the last letter.
+        await Expect(page.GetByRole(AriaRole.Option)).ToHaveTextAsync([city]);
+        await Expect(CityBox(page)).ToHaveAttributeAsync("aria-activedescendant", new Regex(".+"));
+        await page.Keyboard.PressAsync("Enter");
         await ExpectCityAsync(page, city);
     }
 
@@ -186,7 +268,16 @@ public class BrowseRestaurantsTests : IAsyncLifetime
         Expect(Count(page, city)).ToBeVisibleAsync();
 
     private static ILocator Count(IPage page, string city) =>
-        page.GetByRole(AriaRole.Status).Filter(new() { HasTextRegex = new Regex($"^\\d+ restaurants? in {city}$") });
+        page.GetByRole(AriaRole.Status).Filter(new() { HasTextRegex = new Regex($"^\\d+ restaurants?( match(es)?)? in {city}$") });
+
+    private record Card(string Name, string Cuisine);
+
+    private static async Task<List<Card>> ReadCardsAsync(IPage page)
+    {
+        var names = await page.Locator("app-restaurant-card .name").AllInnerTextsAsync();
+        var cuisines = await page.Locator("app-restaurant-card .muted").AllInnerTextsAsync();
+        return [.. names.Zip(cuisines, (name, cuisine) => new Card(name, cuisine))];
+    }
 
     private static Task<string[]> ReadLinksAsync(IPage page) =>
         page.GetByRole(AriaRole.Navigation, new() { Name = "Restaurants" })

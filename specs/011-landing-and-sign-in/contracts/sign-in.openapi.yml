@@ -1,0 +1,167 @@
+openapi: 3.0.3
+info:
+  title: Methi API Gateway, proposed sign-in
+  description: |
+    Proposed for spec 012 and not served yet. The dialogs of spec 011 are written against it. When the
+    gateway supports it, it moves to api/gateway.openapi.yml.
+  version: '0.1.0'
+  contact:
+    name: Sagar Pandit
+servers:
+  - url: https://localhost:5001
+tags:
+  - name: SignIn
+    description: Logging in and signing up without leaving the page
+paths:
+  /api/v1/session:
+    post:
+      summary: Log in
+      description: |
+        Starts a session and sets the session and XSRF-TOKEN cookies. Takes JSON only, and only from the
+        app's own address. The answer never tells whether the account exists.
+      operationId: logIn
+      tags: [SignIn]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogIn'
+      responses:
+        '200':
+          $ref: '#/components/responses/SignedIn'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          description: The email address or password is wrong
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/TooManyAttempts'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/accounts:
+    post:
+      summary: Sign up
+      description: Creates an account with the customer role only, and logs it in as POST /api/v1/session does.
+      operationId: signUp
+      tags: [SignIn]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignUp'
+      responses:
+        '201':
+          $ref: '#/components/responses/SignedIn'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '409':
+          description: The email address already has an account. The code is `email-in-use`
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/TooManyAttempts'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  responses:
+    SignedIn:
+      description: The new session
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Session'
+    Refused:
+      description: A value is missing or invalid. The code is `password-refused` when the password breaks a rule
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyAttempts:
+      description: Too many attempts. Answered alike for addresses with and without an account
+      headers:
+        Retry-After:
+          description: Seconds to wait
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unavailable:
+      description: Signing in cannot be reached
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    LogIn:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          maxLength: 128
+    SignUp:
+      type: object
+      required: [firstName, lastName, email, password]
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 128
+          description: Must not equal the email address
+    Session:
+      type: object
+      description: The existing session, with accountId added
+      required: [isSignedIn]
+      properties:
+        isSignedIn:
+          type: boolean
+        accountId:
+          type: string
+          description: Present only when signed in. The same for every session of one account
+        name:
+          type: string
+          example: Asha Rao
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [customer, restaurant-staff, driver, admin]
+    Problem:
+      type: object
+      description: Problem Details, as defined in RFC 9457
+      required: [title, status]
+      properties:
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+          enum: [email-in-use, password-refused]
