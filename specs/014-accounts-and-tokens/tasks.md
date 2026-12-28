@@ -66,7 +66,7 @@ They are one phase, because checking a code without refusing wrong ones must nev
 - [X] T022 Remove old tokens and logins in Identity `Cleanup/CleanupWorker.cs`, tested in tests `CleanupTests.cs` (R9, FR-020)
 - [X] T023 Add `identity-register`, the keys and the issuer to `infra/docker/docker-compose.yml`
 - [X] T024 [P] Update `README.md`, `docs/architecture/folder-structure.md`, `postman/` and `specs/012-email-code-accounts/` (R1, R4 and R12) with what was built
-- [ ] T025 Review the security of the whole change, fix serious findings, and write down the others in `research.md` (FR-022, SC-006)
+- [X] T025 Review the security of the whole change, fix serious findings, and write down the others in `research.md` (FR-022, SC-006)
 - [ ] T026 Run formatting, the contract check, all backend tests with coverage one project at a time, and every step of `quickstart.md`; compare the times of refusals (SC-003); check that the app and today's login still work (FR-021, SC-007)
 
 ## Dependencies

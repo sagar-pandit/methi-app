@@ -60,7 +60,7 @@ An attempt for an unknown address has a random hash, so it takes the same path, 
 ## R8 Keys
 
 - **Decision**: `setup-sign-in.ps1` writes `identity-signing.pem` and `identity-encryption.pem`, RSA with 3072 bits, into
-  `infra/docker/certs/`, which is not in version control. A key that exists is never replaced. Only Identity gets these two files.
+  `infra/docker/keys/`, which is not in version control. A key that exists is never replaced. Only Identity gets these two files.
 - **Development**: without paths, keys are temporary. Anywhere else, the service does not start without them.
 
 ## R9 Cleaning up
@@ -72,3 +72,19 @@ An attempt for an unknown address has a random hash, so it takes the same path, 
 
 - **Decision**: One test starts the real Identity, Catalog and Ordering together, in `Methi.Saga.IntegrationTests`, which already runs
   several services. Catalog and Ordering get Identity's public keys from its own address for them, as in the local stack later.
+
+## R11 Security review on 2026-12-29
+
+No serious finding (SC-006). Found and fixed:
+
+- **Keys**: they were in `infra/docker/certs/`, which the gateway and Keycloak read too. Now they have a folder of their own.
+- **Ending a login**: OpenIddict ends only the token it is given. A login that was renewed twice within 30 seconds has two that work, so
+  one stayed. Now the whole login ends.
+
+Known and accepted:
+
+- **Metrics** count log-ins without an account, so whoever can read `/metrics` can find out whether an address has one. Only this machine
+  can reach them, and it can read every email in Mailpit as well. The gateway must never pass `/metrics` on.
+- **On Linux**, every user of the machine can read the two keys, as with the certificate, because the container runs as its own user.
+- **For stage 4**: services tell access tokens from ID tokens only by whom they are for. Once Keycloak is gone, they can also ask for the
+  type `at+jwt`.

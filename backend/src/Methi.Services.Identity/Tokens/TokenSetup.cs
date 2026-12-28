@@ -54,6 +54,8 @@ public static class TokenSetup
         // Right after OpenIddict has put its own error names into the standard ones.
         server.AddEventHandler<ApplyTokenResponseContext>(handler => handler.UseSingletonHandler<TokenOutcomes>()
             .SetOrder(OpenIddictServerHandlers.Exchange.NormalizeErrorResponse.Descriptor.Order + 1));
+        server.AddEventHandler<HandleRevocationRequestContext>(handler => handler.UseScopedHandler<LoginEnding>()
+            .SetOrder(OpenIddictServerHandlers.Revocation.RevokeToken.Descriptor.Order + 1));
         // Requests stay inside the local stack, where the constitution allows plain HTTP.
         server.UseAspNetCore().EnableTokenEndpointPassthrough().DisableTransportSecurityRequirement();
     }

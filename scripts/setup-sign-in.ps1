@@ -10,6 +10,8 @@ $ErrorActionPreference = 'Stop'
 
 $dockerDir = Join-Path $PSScriptRoot '../infra/docker'
 $certDir = Join-Path $dockerDir 'certs'
+# Apart from the certificate, which other containers read too.
+$keyDir = Join-Path $dockerDir 'keys'
 $envFile = Join-Path $dockerDir '.env'
 $secretNames = @(
   'KEYCLOAK_ADMIN_PASSWORD'
@@ -48,8 +50,9 @@ function Export-Certificate {
 
 # Identity signs tokens with the first key and encrypts refresh tokens with the second.
 function New-MissingKeys {
+  New-Item -ItemType Directory -Force $keyDir | Out-Null
   foreach ($name in 'identity-signing', 'identity-encryption') {
-    $file = Join-Path $certDir "$name.pem"
+    $file = Join-Path $keyDir "$name.pem"
     if (Test-Path $file) { continue }
 
     $rsa = [System.Security.Cryptography.RSA]::Create(3072)

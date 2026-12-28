@@ -114,6 +114,20 @@ public class RenewalTests(ContainerStack stack)
     }
 
     [Fact]
+    public async Task Ending_a_login_ends_every_renewal_of_it()
+    {
+        await using var app = await IdentityApp.StartAsync(stack);
+        var login = await app.GetTokensAsync(IdentityApp.Known);
+        var first = await app.RenewAsync(login.RefreshToken!);
+        var second = await app.RenewAsync(login.RefreshToken!);
+        Assert.Equal(HttpStatusCode.OK, second.Status);
+
+        await app.EndAsync(first.RefreshToken!);
+
+        Assert.Equal("invalid_grant", (await app.RenewAsync(second.RefreshToken!)).Error);
+    }
+
+    [Fact]
     public async Task A_login_survives_a_restart()
     {
         using var keys = new TestKeys();

@@ -148,8 +148,8 @@ paths:
           description: The client secret is wrong
   /connect/revoke:
     post:
-      summary: End a refresh token
-      description: Used when someone signs out. Answers 200 for an unknown token too.
+      summary: End a login
+      description: Used when someone signs out. Every refresh token of that login stops working. Answers 200 for an unknown token too.
       operationId: revokeToken
       tags: [Tokens]
       requestBody:
@@ -168,7 +168,7 @@ paths:
                   type: string
       responses:
         '200':
-          description: The token no longer works
+          description: The login can no longer be renewed
         '401':
           description: The client secret is wrong
   /api/v1/admin/accounts/search:

@@ -512,13 +512,13 @@ services:
     # Only its own two keys. If one is missing, run scripts/setup-sign-in.ps1.
     volumes:
       - type: bind
-        source: ./certs/identity-signing.pem
+        source: ./keys/identity-signing.pem
         target: /keys/identity-signing.pem
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ./certs/identity-encryption.pem
+        source: ./keys/identity-encryption.pem
         target: /keys/identity-encryption.pem
         read_only: true
         bind:

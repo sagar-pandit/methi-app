@@ -49,7 +49,7 @@ public class IdentityTokenTests(ContainerStack stack)
 
         async Task AssertAllowedAsync(string email, bool customer = false, bool staff = false, bool admin = false)
         {
-            var token = await LogInAsync(identity, email);
+            var (token, idToken) = await LogInAsync(identity, email);
             Assert.Equal(HttpStatusCode.OK, await GetAsync(ordering, "/api/v1/me", token));
             Assert.Equal(Allowed(customer), await GetAsync(ordering, "/api/v1/basket", token));
             Assert.Equal(Allowed(staff), await GetAsync(catalog, "/api/v1/staff/restaurant", token));
@@ -57,6 +57,9 @@ public class IdentityTokenTests(ContainerStack stack)
             Assert.Equal(
                 admin ? HttpStatusCode.NotFound : HttpStatusCode.Forbidden,
                 await GetAsync(ordering, $"/api/v1/admin/orders/{Guid.NewGuid()}", token));
+            // The ID token is only for the gateway.
+            Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(ordering, "/api/v1/me", idToken));
+            Assert.Equal(HttpStatusCode.Unauthorized, await GetAsync(catalog, "/api/v1/admin/cities", idToken));
         }
     }
 
@@ -97,7 +100,8 @@ public class IdentityTokenTests(ContainerStack stack)
             scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>(), Secret, Token);
     }
 
-    private static async Task<string> LogInAsync(WebApplicationFactory<IdentityApp::Program> identity, string email)
+    private static async Task<(string Access, string Id)> LogInAsync(
+        WebApplicationFactory<IdentityApp::Program> identity, string email)
     {
         using var client = identity.CreateClient();
         using var started = await client.PostAsJsonAsync("/api/v1/sign-ins", new { email }, Token);
@@ -111,7 +115,8 @@ public class IdentityTokenTests(ContainerStack stack)
             ["attempt_id"] = attempt.GetProperty("attemptId").GetString()!,
             ["email_code"] = await CodeForAsync(identity, email),
         }), Token);
-        return (await answer.Content.ReadFromJsonAsync<JsonElement>(Token)).GetProperty("access_token").GetString()!;
+        var tokens = await answer.Content.ReadFromJsonAsync<JsonElement>(Token);
+        return (tokens.GetProperty("access_token").GetString()!, tokens.GetProperty("id_token").GetString()!);
     }
 
     // Without a broker, the message with the code stays in the outbox.
