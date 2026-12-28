@@ -1,0 +1,62 @@
+// Only what differs from `account-dialog.scss`.
+@use '@angular/material' as mat;
+
+$ink: #1c1c1c;
+
+mat-form-field {
+  --field-background: #fcfcfc;
+}
+
+input {
+  position: relative;
+  top: 1px;
+}
+
+.country {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin-right: 7px;
+  padding: 0 9px;
+  border: 0;
+  border-right: 1px solid #cfcfcf;
+  background: none;
+  color: $ink;
+  font:
+    1rem Metropolis,
+    sans-serif;
+  cursor: pointer;
+
+  img {
+    margin-right: 20px;
+    border-radius: 3px;
+  }
+
+  app-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.main {
+  margin-top: 15px;
+}
+
+.email {
+  @include mat.button-overrides(
+    (
+      outlined-container-height: 43px,
+      outlined-outline-color: #cfcfcf,
+      outlined-label-text-font: (
+        Arial,
+        sans-serif,
+      ),
+      outlined-label-text-weight: 400,
+      outlined-label-text-tracking: 0.25px,
+    )
+  );
+}
+
+.google {
+  margin: 24px 0 52px;
+}

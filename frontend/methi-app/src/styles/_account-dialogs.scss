@@ -1,9 +1,9 @@
-// The parts of the sign-in dialog that Material draws outside the component.
+// The parts of the sign-in and sign-up dialogs that Material draws outside the components.
 @use '@angular/material' as mat;
 @use '@fontsource/metropolis/latin-400.css';
 @use '@fontsource/metropolis/latin-500.css';
 
-.sign-in-panel {
+.account-panel {
   @include mat.dialog-overrides(
     (
       container-color: #fff,
@@ -22,10 +22,15 @@
 
   .mat-mdc-text-field-wrapper {
     border-radius: 6px;
-    background: #fcfcfc;
+    background: var(--field-background, #fff);
   }
 
-  // The message fits between the field and the button, so that nothing moves when it appears.
+  // Without the overlap, a gap shows between the parts of the border on a scaled screen.
+  .mdc-notched-outline__trailing {
+    margin-left: -1px;
+  }
+
+  // The message fits below the field, so that nothing moves when it appears.
   .mat-mdc-form-field-subscript-wrapper {
     position: absolute;
     top: 100%;
@@ -34,9 +39,14 @@
   .mat-mdc-form-field-error::before {
     content: none;
   }
+
+  // The box stays beside the first line of its label.
+  .mat-internal-form-field {
+    align-items: flex-start;
+  }
 }
 
-.sign-in-backdrop {
+.account-backdrop {
   background: rgb(0 0 0 / 76%);
 }
 

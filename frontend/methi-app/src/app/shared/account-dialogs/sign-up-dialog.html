@@ -1,0 +1,56 @@
+<h2 mat-dialog-title>Sign up</h2>
+<button mat-icon-button class="close" type="button" aria-label="Close" mat-dialog-close>
+  <app-icon name="close" />
+</button>
+
+<form class="body" [formGroup]="form" (ngSubmit)="create()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <input
+      matInput
+      autocomplete="name"
+      aria-label="Full Name"
+      placeholder="Full Name"
+      formControlName="name"
+    />
+    @if (form.controls.name.invalid) {
+      <mat-error>Enter your full name.</mat-error>
+    }
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <input
+      matInput
+      type="email"
+      autocomplete="email"
+      aria-label="Email"
+      placeholder="Email"
+      formControlName="email"
+    />
+    @if (form.controls.email.invalid) {
+      <mat-error>Enter a valid email address.</mat-error>
+    }
+  </mat-form-field>
+
+  <!-- They become links once Methi has these pages. -->
+  <mat-checkbox formControlName="agreed">
+    <span>
+      I agree to Methi's <strong>Terms of Service</strong>, <strong>Privacy Policy</strong> and
+      <strong>Content Policies</strong>
+    </span>
+  </mat-checkbox>
+
+  <button mat-flat-button class="main" type="submit" [disabled]="form.invalid">
+    Create account
+  </button>
+
+  <div class="or"><mat-divider />or<mat-divider /></div>
+
+  <button mat-stroked-button class="other google" type="button">
+    <img src="/sign-in/google.svg" width="17" height="17" alt="" />Sign in with Google
+  </button>
+
+  <mat-divider />
+  <p>
+    Already have an account?
+    <button class="switch" type="button" mat-dialog-close="sign-in">Log in</button>
+  </p>
+</form>

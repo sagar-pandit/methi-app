@@ -3,7 +3,7 @@
   <app-icon name="close" />
 </button>
 
-<div class="ways">
+<div class="body">
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <button
       matPrefix
@@ -45,7 +45,7 @@
 
   <button
     mat-flat-button
-    class="send"
+    class="main"
     type="button"
     [disabled]="!phone.value.trim() || phone.invalid"
   >
@@ -54,16 +54,16 @@
 
   <div class="or"><mat-divider />or<mat-divider /></div>
 
-  <button mat-stroked-button class="email" type="button" (click)="sessions.signIn()">
+  <button mat-stroked-button class="other email" type="button" (click)="sessions.signIn()">
     <img src="/sign-in/mail.svg" width="24" height="21" alt="" />Continue with Email
   </button>
-  <button mat-stroked-button class="google" type="button">
+  <button mat-stroked-button class="other google" type="button">
     <img src="/sign-in/google.svg" width="17" height="17" alt="" />Sign in with Google
   </button>
 
   <mat-divider />
   <p>
     New to Methi?
-    <button class="create" type="button" (click)="sessions.register()">Create account</button>
+    <button class="switch" type="button" mat-dialog-close="sign-up">Create account</button>
   </p>
 </div>

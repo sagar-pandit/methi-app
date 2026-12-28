@@ -2,18 +2,18 @@ import { ApplicationRef, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { SessionService } from '../../core/auth/session.service';
-import { openSignInDialog, SignInDialog } from './sign-in-dialog';
+import { openAccountDialog } from './open-account-dialog';
 
 describe('SignInDialog', () => {
-  const sessions = { signIn: vi.fn(), register: vi.fn() };
-  let dialog: MatDialogRef<SignInDialog>;
+  const sessions = { signIn: vi.fn() };
+  let dialog: MatDialogRef<unknown>;
 
   beforeEach(async () => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [{ provide: SessionService, useValue: sessions }],
     });
-    dialog = openSignInDialog(TestBed.inject(Injector));
+    dialog = openAccountDialog(TestBed.inject(Injector), 'sign-in');
     await settle();
   });
 
@@ -59,12 +59,6 @@ describe('SignInDialog', () => {
     button('Continue with Email').click();
 
     expect(sessions.signIn).toHaveBeenCalled();
-  });
-
-  it('creates an account', () => {
-    button('Create account').click();
-
-    expect(sessions.register).toHaveBeenCalled();
   });
 
   it.each([

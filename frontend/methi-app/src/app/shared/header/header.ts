@@ -7,6 +7,7 @@ import { filter, map } from 'rxjs';
 import { Role } from '../../core/auth/session.models';
 import { SessionService } from '../../core/auth/session.service';
 import { LandingTools } from '../../features/restaurants/landing-tools';
+import type { AccountDialog } from '../account-dialogs/open-account-dialog';
 
 // The areas that only one role may open, in the order the header lists them.
 const areas: { path: string; name: string; role: Role }[] = [
@@ -43,8 +44,8 @@ export class Header implements OnInit {
     void this.sessions.load();
   }
 
-  protected async openSignIn(): Promise<void> {
-    const { openSignInDialog } = await import('../sign-in-dialog/sign-in-dialog');
-    openSignInDialog(this.injector);
+  protected async open(dialog: AccountDialog): Promise<void> {
+    const { openAccountDialog } = await import('../account-dialogs/open-account-dialog');
+    openAccountDialog(this.injector, dialog);
   }
 }

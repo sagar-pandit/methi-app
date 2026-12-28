@@ -15,7 +15,6 @@ describe('Header', () => {
   const sessions = {
     session: current,
     load: vi.fn(),
-    register: vi.fn(),
     signOut: vi.fn(),
   };
 
@@ -67,16 +66,17 @@ describe('Header', () => {
     expect(element.querySelector('nav')?.textContent).toContain('Sign-in unavailable');
   });
 
-  it('offers a visitor to sign in or sign up', async () => {
+  it.each([
+    ['sign in', 0, 'app-sign-in-dialog'],
+    ['sign up', 1, 'app-sign-up-dialog'],
+  ])('offers a visitor to %s', async (_, index, dialog) => {
     const element = await show({ isSignedIn: false });
-
     expect(actions(element)).toEqual(['Sign in', 'Sign up']);
-    const [signIn, register] = Array.from(element.querySelectorAll('button'));
-    signIn.click();
-    await vi.waitFor(() => expect(document.querySelector('app-sign-in-dialog')).toBeTruthy());
+
+    element.querySelectorAll('button')[index].click();
+
+    await vi.waitFor(() => expect(document.querySelector(dialog)).toBeTruthy());
     TestBed.inject(MatDialog).closeAll();
-    register.click();
-    expect(sessions.register).toHaveBeenCalled();
   });
 
   it('shows the name of a signed-in user, linked to the account, and offers to sign out', async () => {
