@@ -58,6 +58,7 @@ jobs:
             /d:sonar.tsql.file.suffixes=".sql,.tsql" \
             /d:sonar.plsql.file.suffixes=".pks,.pkb" \
             /d:sonar.coverage.exclusions="**/*.js,**/*.ps1,**/main.ts,**/Migrations/**" \
+            /d:sonar.cpd.exclusions="**/Migrations/**" \
             /d:sonar.javascript.lcov.reportPaths="frontend/methi-app/coverage/methi-app/lcov.info"
 
       - name: Build and test the backend with coverage
