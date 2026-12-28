@@ -1,0 +1,178 @@
+openapi: '3.0.3'
+info:
+  title: Methi Identity Service
+  description: |
+    Starts signing up and logging in, with a 6-digit code by email. Not reachable through the gateway yet.
+    Answers never tell whether an email address has an account. Checking codes, tokens and administration
+    follow with spec 012.
+  version: '0.1.0'
+  contact:
+    name: Sagar Pandit
+servers:
+  - url: http://localhost:5007
+    description: Local development
+tags:
+  - name: Codes
+    description: Signing up and logging in with a code by email
+  - name: Health
+    description: Service health
+paths:
+  /api/v1/sign-ups:
+    post:
+      summary: Start signing up
+      description: Sends a code. The account is created when the code is entered. A role in the request is ignored.
+      operationId: startSignUp
+      tags: [Codes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignUp'
+      responses:
+        '202':
+          $ref: '#/components/responses/CodeSent'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '429':
+          $ref: '#/components/responses/TooMany'
+  /api/v1/sign-ins:
+    post:
+      summary: Start logging in
+      description: Sends a code, or an email saying that there is no account. The answer is the same.
+      operationId: startSignIn
+      tags: [Codes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  $ref: '#/components/schemas/Email'
+      responses:
+        '202':
+          $ref: '#/components/responses/CodeSent'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '429':
+          $ref: '#/components/responses/TooMany'
+  /api/v1/email-codes/{attemptId}/resend:
+    post:
+      summary: Send a new code
+      description: The earlier code of this attempt stops working.
+      operationId: resendCode
+      tags: [Codes]
+      parameters:
+        - $ref: '#/components/parameters/AttemptId'
+      responses:
+        '202':
+          $ref: '#/components/responses/CodeSent'
+        '404':
+          description: The attempt is unknown, finished or older than an hour. Start again
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/TooMany'
+  /health:
+    get:
+      summary: Is the service running
+      description: Checks the process only.
+      operationId: getHealth
+      tags: [Health]
+      responses:
+        '200':
+          description: Running
+  /health/ready:
+    get:
+      summary: Can the service work
+      description: Checks the database and the broker.
+      operationId: getReadiness
+      tags: [Health]
+      responses:
+        '200':
+          description: Ready
+        '503':
+          description: Not ready
+components:
+  parameters:
+    AttemptId:
+      name: attemptId
+      in: path
+      required: true
+      description: The id that starting returned
+      schema:
+        type: string
+        format: uuid
+  responses:
+    CodeSent:
+      description: An email is on its way. The same for every address
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CodeSent'
+    InvalidRequest:
+      description: A value is missing or invalid
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooMany:
+      description: Too many emails for this address. The same with and without an account
+      headers:
+        Retry-After:
+          description: Seconds to wait
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+      example: asha@example.com
+    SignUp:
+      type: object
+      required: [name, email, acceptedTerms]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Asha Rao
+        email:
+          $ref: '#/components/schemas/Email'
+        acceptedTerms:
+          type: boolean
+          description: Must be true. The server records the version and the time
+    CodeSent:
+      type: object
+      required: [attemptId, expiresInSeconds, resendInSeconds]
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        expiresInSeconds:
+          type: integer
+          example: 600
+        resendInSeconds:
+          type: integer
+          example: 60
+    Problem:
+      type: object
+      description: Problem Details, as defined in RFC 9457
+      required: [title, status]
+      properties:
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string

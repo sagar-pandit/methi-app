@@ -1,0 +1,102 @@
+{
+  "info": {
+    "_postman_id": "methi-identity",
+    "name": "Methi - Identity Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{identityServiceUrl}}/health",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Readiness Check",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{identityServiceUrl}}/health/ready",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["health", "ready"]
+        }
+      }
+    },
+    {
+      "name": "Start Signing Up",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"new@example.com\",\n  \"acceptedTerms\": true\n}"
+        },
+        "url": {
+          "raw": "{{identityServiceUrl}}/api/v1/sign-ups",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["api", "v1", "sign-ups"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.environment.set('attemptId', pm.response.json().attemptId);"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start Logging In",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"customer@methi.local\"\n}"
+        },
+        "url": {
+          "raw": "{{identityServiceUrl}}/api/v1/sign-ins",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["api", "v1", "sign-ins"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.environment.set('attemptId', pm.response.json().attemptId);"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send a New Code",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{identityServiceUrl}}/api/v1/email-codes/{{attemptId}}/resend",
+          "host": ["{{identityServiceUrl}}"],
+          "path": ["api", "v1", "email-codes", "{{attemptId}}", "resend"]
+        }
+      }
+    }
+  ]
+}

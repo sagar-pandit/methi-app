@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 # scripts/seed-db.ps1
-# Purpose : Loads the sample restaurants and menus into the Catalog database.
+# Purpose : Loads the sample restaurants, menus and accounts into the databases of Catalog and Identity.
 # Usage   : ./scripts/seed-db.ps1
 #           Safe to run again: only missing rows are added.
 # Requires: Docker. SQL Server is started and the migrations applied first, if needed.
@@ -15,7 +15,9 @@ function Write-Step([string]$Message) {
 Write-Step 'Loading the sample data'
 
 # Native commands do not stop the script on failure, so check the exit code.
-docker compose --project-directory "$PSScriptRoot/../infra/docker" run --rm catalog-seed
-if ($LASTEXITCODE -ne 0) { throw 'Loading the sample data failed.' }
+foreach ($job in 'catalog-seed', 'identity-seed') {
+  docker compose --project-directory "$PSScriptRoot/../infra/docker" run --rm $job
+  if ($LASTEXITCODE -ne 0) { throw "Loading the sample data failed: $job." }
+}
 
 Write-Host "`n[DONE] Sample data loaded." -ForegroundColor Green

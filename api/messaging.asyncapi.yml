@@ -1,7 +1,7 @@
 asyncapi: '3.0.0'
 info:
   title: Methi messages
-  version: '0.4.0'
+  version: '0.5.0'
   description: |
     Messages between services over RabbitMQ. Each has a unique `messageId` property, its name in the
     `type` property and a `traceparent` header. Delivery is at least once, so consumers keep an inbox.
@@ -12,6 +12,8 @@ info:
   tags:
     - name: orders
       description: Ordering, payment and menu copies
+    - name: emails
+      description: Emails that Notification sends
   license:
     name: MIT
 defaultContentType: application/json
@@ -124,6 +126,18 @@ channels:
     messages:
       OrderReady:
         $ref: '#/components/messages/OrderReady'
+  sendEmailCode:
+    address: notification.send-email-code
+    description: Command. Direct exchange methi.commands, to the methi.notification.email queue
+    messages:
+      SendEmailCode:
+        $ref: '#/components/messages/SendEmailCode'
+  sendNoAccountEmail:
+    address: notification.send-no-account-email
+    description: Command. Direct exchange methi.commands, to the methi.notification.email queue
+    messages:
+      SendNoAccountEmail:
+        $ref: '#/components/messages/SendNoAccountEmail'
 operations:
   catalogPublishesRestaurant:
     action: send
@@ -227,6 +241,18 @@ operations:
     description: 'Ordering announces that food is ready.'
     channel:
       $ref: '#/channels/orderReady'
+  identityAsksToSendCode:
+    action: send
+    summary: Identity asks Notification to email a code
+    description: 'Identity asks Notification to email a code.'
+    channel:
+      $ref: '#/channels/sendEmailCode'
+  identityAsksToSendNoAccount:
+    action: send
+    summary: Identity asks Notification to tell someone that there is no account
+    description: 'Identity asks Notification to tell someone that there is no account.'
+    channel:
+      $ref: '#/channels/sendNoAccountEmail'
 components:
   messages:
     RestaurantChanged:
@@ -448,6 +474,37 @@ components:
           restaurantId:
             type: string
             format: uuid
+    SendEmailCode:
+      name: SendEmailCode
+      summary: Email a code. The only message with a code. Dropped once the code has expired
+      payload:
+        type: object
+        required: [email, code, expiresAt]
+        properties:
+          email:
+            type: string
+            format: email
+            maxLength: 254
+          code:
+            type: string
+            pattern: '^[0-9]{6}$'
+          expiresAt:
+            type: string
+            format: date-time
+    SendNoAccountEmail:
+      name: SendNoAccountEmail
+      summary: Tell someone who tried to log in that there is no account. Dropped once it has expired
+      payload:
+        type: object
+        required: [email, expiresAt]
+        properties:
+          email:
+            type: string
+            format: email
+            maxLength: 254
+          expiresAt:
+            type: string
+            format: date-time
   schemas:
     OrderReference:
       type: object

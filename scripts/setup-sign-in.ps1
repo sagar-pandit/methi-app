@@ -17,6 +17,7 @@ $secretNames = @(
   'GATEWAY_CLIENT_SECRET'
   'SESSION_REDIS_PASSWORD'
   'SAMPLE_USER_PASSWORD'
+  'CODE_HASH_KEY'
 )
 
 function Write-Step([string]$Message) {

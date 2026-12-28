@@ -68,6 +68,46 @@ ALTER ROLE db_datareader ADD MEMBER methi_payment;
 ALTER ROLE db_datawriter ADD MEMBER methi_payment;
 GO
 
+-- Identity: accounts, and attempts to sign up or log in.
+IF DB_ID(N'methi_identity') IS NULL
+    CREATE DATABASE methi_identity;
+GO
+
+IF SUSER_ID(N'methi_identity') IS NULL
+    CREATE LOGIN methi_identity WITH PASSWORD = N'$(IDENTITY_DB_PASSWORD)';
+ELSE
+    ALTER LOGIN methi_identity WITH PASSWORD = N'$(IDENTITY_DB_PASSWORD)';
+GO
+
+USE methi_identity;
+GO
+
+IF USER_ID(N'methi_identity') IS NULL
+    CREATE USER methi_identity FOR LOGIN methi_identity;
+ALTER ROLE db_datareader ADD MEMBER methi_identity;
+ALTER ROLE db_datawriter ADD MEMBER methi_identity;
+GO
+
+-- Notification: which messages it has handled.
+IF DB_ID(N'methi_notification') IS NULL
+    CREATE DATABASE methi_notification;
+GO
+
+IF SUSER_ID(N'methi_notification') IS NULL
+    CREATE LOGIN methi_notification WITH PASSWORD = N'$(NOTIFICATION_DB_PASSWORD)';
+ELSE
+    ALTER LOGIN methi_notification WITH PASSWORD = N'$(NOTIFICATION_DB_PASSWORD)';
+GO
+
+USE methi_notification;
+GO
+
+IF USER_ID(N'methi_notification') IS NULL
+    CREATE USER methi_notification FOR LOGIN methi_notification;
+ALTER ROLE db_datareader ADD MEMBER methi_notification;
+ALTER ROLE db_datawriter ADD MEMBER methi_notification;
+GO
+
 -- Keycloak keeps the accounts in its own database, and creates its own tables.
 IF DB_ID(N'methi_keycloak') IS NULL
     CREATE DATABASE methi_keycloak;
@@ -93,5 +133,4 @@ ALTER ROLE db_owner ADD MEMBER methi_keycloak;
 GO
 
 -- Future databases:
--- Notification Service: notifications and templates
 -- Delivery Service: drivers, assignments and locations

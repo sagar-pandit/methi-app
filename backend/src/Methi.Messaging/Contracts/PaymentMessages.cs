@@ -16,7 +16,7 @@ public sealed partial record AuthorisePayment(
         .. Rules.Id(OrderId, nameof(OrderId)),
         .. Rules.Money(Amount, nameof(Amount)),
         .. IsToken(PaymentToken) ? Array.Empty<string>() : [$"{nameof(PaymentToken)} is not valid"],
-        .. ExpiresAt == default ? [$"{nameof(ExpiresAt)} is missing"] : Array.Empty<string>(),
+        .. Rules.Time(ExpiresAt, nameof(ExpiresAt)),
     ];
 
     // Never prints the reference, in case a whole message is ever logged.

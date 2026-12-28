@@ -41,8 +41,19 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       Kestrel__Endpoints__Http__Url: 'http://+:8080'
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_notification;User Id=methi_notification;Password=${NOTIFICATION_DB_PASSWORD:-NotificationStrong!Passw0rd};TrustServerCertificate=true'
       RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: '${RABBITMQ_DEFAULT_USER:-guest}'
+      RabbitMQ__Password: '${RABBITMQ_DEFAULT_PASS:-guest}'
+
+  methi-identity:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Kestrel__Endpoints__Http__Url: 'http://+:8080'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_identity;User Id=methi_identity;Password=${IDENTITY_DB_PASSWORD:-IdentityStrong!Passw0rd};TrustServerCertificate=true'
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: '${RABBITMQ_DEFAULT_USER:-guest}'
+      RabbitMQ__Password: '${RABBITMQ_DEFAULT_PASS:-guest}'
 
   methi-delivery:
     environment:

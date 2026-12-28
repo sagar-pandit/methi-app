@@ -27,6 +27,8 @@ jobs:
             image: methi-payment
           - service: Methi.Services.Notification
             image: methi-notification
+          - service: Methi.Services.Identity
+            image: methi-identity
           - service: Methi.Services.Delivery
             image: methi-delivery
 

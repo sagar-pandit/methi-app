@@ -77,14 +77,20 @@ methi-app/                               ← repository root
 │   │   │   ├── Payments/  Provider/     ← holds and releases money; the pretend provider
 │   │   │   └── Data/                    ← DbContext and migrations
 │   │   ├── Methi.Services.Notification/ ← port 5005
+│   │   │   ├── Emails/                  ← handlers, texts and sending
+│   │   │   └── Data/                    ← DbContext and migrations
 │   │   ├── Methi.Services.Delivery/     ← port 5006
+│   │   ├── Methi.Services.Identity/     ← port 5007
+│   │   │   ├── Codes/                   ← endpoints, codes, limits and sending
+│   │   │   ├── Accounts/  Cleanup/      ← the account; deletes old attempts
+│   │   │   └── Data/                    ← DbContext and migrations
 │   │   ├── Methi.Messaging/             ← messages, outbox, inbox, retries and dead letters
 │   │   └── Methi.Shared/                ← class library for technical code (no Dockerfile)
 │   │
 │   └── tests/
 │       ├── Methi.<name>.Tests/                       ← unit tests, without Docker
 │       ├── Methi.Gateway.IntegrationTests/           ← uses real Keycloak and Redis containers
-│       ├── Methi.<name>.IntegrationTests/            ← use real SQL Server and RabbitMQ containers
+│       ├── Methi.<name>.IntegrationTests/            ← use real SQL Server and RabbitMQ containers, and Mailpit
 │       └── Methi.Saga.IntegrationTests/              ← Ordering and Payment together, with failures
 │
 ├── e2e/                                 ← Playwright E2E tests in C# (not part of Methi.slnx)
@@ -131,7 +137,7 @@ methi-app/                               ← repository root
 │   │   ├── rabbitmq/definitions.json
 │   │   ├── keycloak/methi-realm.json    ← realm, client, roles and sample accounts
 │   │   ├── certs/                       ← this machine's certificate (not in Git)
-│   │   └── sql/                         ← creates the databases, and the Catalog sample data
+│   │   └── sql/                         ← creates the databases, and the sample data of Catalog and Identity
 │   ├── k8s/                             ← namespace, deployments, services, ingress
 │   └── observability/                   ← Prometheus, Grafana and Jaeger config
 │
@@ -142,7 +148,7 @@ methi-app/                               ← repository root
 ├── scripts/                             ← dev automation (PowerShell)
 │   ├── setup.ps1                        ← first-time environment setup
 │   ├── setup-sign-in.ps1                ← HTTPS certificate and local secrets
-│   ├── seed-db.ps1                      ← loads the sample restaurants
+│   ├── seed-db.ps1                      ← loads the sample restaurants and accounts
 │   └── reset.ps1                        ← remove containers and data, then restart
 │
 ├── docs/
@@ -171,9 +177,12 @@ methi-app/                               ← repository root
 | Payment Service       | 5004  |
 | Notification Service  | 5005  |
 | Delivery Service      | 5006  |
+| Identity Service      | 5007  |
 | SQL Server            | 1433  |
 | RabbitMQ (AMQP)       | 5672  |
 | RabbitMQ (Management) | 15672 |
+| Mailpit (inbox)       | 8025  |
+| Mailpit (SMTP)        | 1025  |
 | Prometheus            | 9090  |
 | Grafana               | 3000  |
 | Jaeger UI             | 16686 |

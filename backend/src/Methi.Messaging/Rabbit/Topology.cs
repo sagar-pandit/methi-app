@@ -14,6 +14,9 @@ public static class Topology
     public const string Notification = "methi.notification";
     public const string Delivery = "methi.delivery";
 
+    /// <summary>Emails to send, apart from the news about orders, which nothing reads yet.</summary>
+    public const string Email = "methi.notification.email";
+
     public const int AttemptsPerDelay = 3;
 
     private static readonly TimeSpan[] DefaultDelays =
@@ -41,6 +44,8 @@ public static class Topology
         await DeclareConsumedAsync(
             channel, Payment, delays, cancellationToken,
             AuthorisePayment.Route, VoidPayment.Route, CapturePayment.Route, RefundPayment.Route);
+        await DeclareConsumedAsync(
+            channel, Email, delays, cancellationToken, SendEmailCode.Route, SendNoAccountEmail.Route);
         await DeclareUnreadAsync(
             channel, Notification, cancellationToken,
             OrderAwaitingRestaurant.Route, OrderCancelled.Route, OrderConfirmed.Route, OrderReady.Route);

@@ -49,8 +49,8 @@ integration tests repeat these checks on SQL Server.
 
 ## R6 Limits
 
-- **Per address**: Identity counts sent emails in SQL Server, in a serializable transaction, so that two requests at once cannot
-  both pass. Refusals are 429 with `Retry-After`.
+- **Per address**: Identity counts sent emails in SQL Server, behind a lock for each address, so that two requests at once cannot
+  both pass ([spec 013, R2](../013-codes-by-email/research.md)). Refusals are 429 with `Retry-After`.
 - **Per visitor**: The gateway gives the login calls their own limit of 20 a minute, below the ordinary 120. The end-to-end
   tests raise it, as they do the ordinary one.
 
@@ -61,7 +61,7 @@ integration tests repeat these checks on SQL Server.
   queue again with other settings.
 - **Notification** gets a small database for its inbox, as the messaging library needs one, and sends with MailKit 5.2.0.
   Microsoft [advises against](https://learn.microsoft.com/en-us/dotnet/api/system.net.mail.smtpclient) .NET's own `SmtpClient`.
-- **Mailpit** v1.35.1 receives everything. It passes nothing on, and only its web page is reachable from the machine.
+- **Mailpit** v1.35.1 receives everything. It passes nothing on, and only this machine can reach it.
 - **Twice is possible**: if Notification stops between sending and saving, the same code is sent again. That is harmless.
 
 ## R8 The gateway's session

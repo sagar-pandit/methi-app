@@ -39,6 +39,22 @@ public class OutboxTests(ContainerStack stack)
     }
 
     [Fact]
+    public async Task Emails_are_cleared_once_sent()
+    {
+        await using var service = await StartAsync();
+
+        await service.SaveAsync(database =>
+        {
+            database.AddToOutbox(new SendEmailCode("asha@example.com", "012345", DateTimeOffset.UtcNow));
+            database.AddToOutbox(new SendNoAccountEmail("asha@example.com", DateTimeOffset.UtcNow));
+        });
+
+        await service.WaitForAsync(Topology.Email, 2);
+        await SentAsync(service);
+        Assert.True(await service.QueryAsync(db => db.Set<OutboxMessage>().AllAsync(row => row.Payload == "", Token)));
+    }
+
+    [Fact]
     public async Task A_message_waits_while_the_broker_is_down()
     {
         var database = stack.NewDatabase();
@@ -90,6 +106,8 @@ public class OutboxTests(ContainerStack stack)
             database.AddToOutbox(new PaymentRefunded(order));
             database.AddToOutbox(new OrderConfirmed(order, restaurant));
             database.AddToOutbox(new OrderReady(order, restaurant));
+            database.AddToOutbox(new SendEmailCode("asha@example.com", "012345", DateTimeOffset.UtcNow));
+            database.AddToOutbox(new SendNoAccountEmail("asha@example.com", DateTimeOffset.UtcNow));
         });
 
         await SentAsync(service);

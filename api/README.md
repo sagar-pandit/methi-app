@@ -13,6 +13,7 @@ specification of the messages between them.
 | `payment-service.openapi.yml`      | Payment Service      | 5004 |
 | `notification-service.openapi.yml` | Notification Service | 5005 |
 | `delivery-service.openapi.yml`     | Delivery Service     | 5006 |
+| `identity-service.openapi.yml`     | Identity Service     | 5007 |
 | `messaging.asyncapi.yml`           | Messages on RabbitMQ | 5672 |
 
 ## Current Status
@@ -20,8 +21,9 @@ specification of the messages between them.
 The gateway contract describes signing in and out, `/api/v1/session`, `/api/v1/me`, browsing
 restaurants and menus, the basket, orders, and what administrators and restaurant staff manage. Catalog's describes browsing,
 managing restaurants and menus, and `/health/ready`, and Ordering's describes the basket, orders,
-what staff and administrators do with orders, and `/api/v1/me`. The other contracts contain only `/health`; Payment has no endpoints and is reached only
-through messages.
+what staff and administrators do with orders, and `/api/v1/me`. Identity's describes starting to sign up or
+log in with a code by email; the gateway does not pass these requests on yet. The other contracts contain
+only `/health`; Payment and Notification do their work through messages.
 
 The gateway and Ordering are reached differently. Browsers hold a session cookie with the gateway,
 which adds the access token. A service takes a `Bearer` access token from Keycloak.

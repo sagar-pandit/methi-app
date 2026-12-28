@@ -86,6 +86,20 @@
       }
     },
     {
+      "name": "Identity Service",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-identity",
+      "program": "${workspaceFolder}/backend/src/Methi.Services.Identity/bin/Debug/net10.0/Methi.Services.Identity.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/backend/src/Methi.Services.Identity",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5007"
+      }
+    },
+    {
       "name": "Angular (ng serve)",
       "type": "chrome",
       "request": "launch",
