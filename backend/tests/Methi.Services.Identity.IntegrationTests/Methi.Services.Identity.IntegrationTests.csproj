@@ -28,6 +28,7 @@
     <Compile Include="..\Methi.Messaging.IntegrationTests\ContainerStack.cs" Link="ContainerStack.cs" />
     <Compile Include="..\Methi.Messaging.IntegrationTests\Broker.cs" Link="Broker.cs" />
     <Compile Include="..\Methi.Shared.Tests\RecordedLogs.cs" Link="RecordedLogs.cs" />
+    <Compile Include="..\Methi.Services.Identity.Tests\TestKeys.cs" Link="TestKeys.cs" />
   </ItemGroup>
 
   <ItemGroup>

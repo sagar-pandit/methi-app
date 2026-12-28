@@ -97,6 +97,17 @@ public class LimitTests(ContainerStack stack)
         Assert.Single(await app.MessagesAsync());
     }
 
+    [Fact]
+    public async Task After_the_code_was_used_a_new_one_needs_a_new_start()
+    {
+        await using var app = await IdentityApp.StartAsync(stack);
+        var attempt = await IdentityApp.ReadAsync(await app.SignUpAsync(Email));
+        await app.ExchangeAsync(attempt.AttemptId, await app.LastCodeAsync());
+        app.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        Assert.Equal(HttpStatusCode.NotFound, (await app.ResendAsync(attempt.AttemptId)).StatusCode);
+    }
+
     private static void AssertRefused(int seconds, HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);

@@ -13,11 +13,35 @@ public class IdentityDbContext(DbContextOptions<IdentityDbContext> options) : Db
     private const int LockTimeoutMilliseconds = 10_000;
 
     public DbSet<Account> Accounts => Set<Account>();
+    public DbSet<RoleChange> RoleChanges => Set<RoleChange>();
     public DbSet<Attempt> Attempts => Set<Attempt>();
     public DbSet<SentEmail> SentEmails => Set<SentEmail>();
 
-    /// <summary>Waits until no other transaction holds this name, and keeps it until this one ends.</summary>
-    public async Task LockAsync(string name, CancellationToken cancellationToken)
+    /// <summary>
+    /// Runs the work in a transaction, one after another for the same name. The work ends it with
+    /// <see cref="SaveAndCommitAsync"/>. Without that, nothing is saved.
+    /// </summary>
+    public Task<T> OneAtATimeAsync<T>(
+        string name, Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken) =>
+        Database.CreateExecutionStrategy().ExecuteAsync(
+            async token =>
+            {
+                // After a lost connection, all of it runs again.
+                ChangeTracker.Clear();
+                await using var transaction = await Database.BeginTransactionAsync(token);
+                await LockAsync(name, token);
+                return await work(token);
+            },
+            cancellationToken);
+
+    public async Task SaveAndCommitAsync(CancellationToken cancellationToken)
+    {
+        await SaveChangesAsync(cancellationToken);
+        await Database.CommitTransactionAsync(cancellationToken);
+    }
+
+    // Waits until no other transaction holds this name, and keeps it until this one ends.
+    private async Task LockAsync(string name, CancellationToken cancellationToken)
     {
         var result = new SqlParameter("@result", SqlDbType.Int) { Direction = ParameterDirection.Output };
         await Database.ExecuteSqlAsync(
@@ -25,7 +49,7 @@ public class IdentityDbContext(DbContextOptions<IdentityDbContext> options) : Db
             cancellationToken);
         if ((int)result.Value < 0)
         {
-            throw new TimeoutException("Other requests for the same address took too long.");
+            throw new TimeoutException("Other requests under the same lock took too long.");
         }
     }
 
@@ -33,5 +57,6 @@ public class IdentityDbContext(DbContextOptions<IdentityDbContext> options) : Db
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(IdentityDbContext).Assembly);
         modelBuilder.AddOutbox();
+        modelBuilder.UseOpenIddict();
     }
 }
