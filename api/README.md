@@ -21,8 +21,8 @@ specification of the messages between them.
 The gateway contract describes signing in and out, `/api/v1/session`, `/api/v1/me`, browsing
 restaurants and menus, the basket, orders, and what administrators and restaurant staff manage. Catalog's describes browsing,
 managing restaurants and menus, and `/health/ready`, and Ordering's describes the basket, orders,
-what staff and administrators do with orders, and `/api/v1/me`. Identity's describes starting to sign up or
-log in with a code by email; the gateway does not pass these requests on yet. The other contracts contain
+what staff and administrators do with orders, and `/api/v1/me`. Identity's describes signing up and
+logging in with a code by email, tokens, and the roles of accounts; the gateway does not use it yet. The other contracts contain
 only `/health`; Payment and Notification do their work through messages.
 
 The gateway and Ordering are reached differently. Browsers hold a session cookie with the gateway,

@@ -1,9 +1,9 @@
 #!/usr/bin/env pwsh
 #requires -Version 7
 # scripts/setup-sign-in.ps1
-# Purpose : Prepares what sign-in needs on this machine: the HTTPS certificate and the local secrets.
+# Purpose : Prepares what sign-in needs on this machine: the HTTPS certificate, keys and local secrets.
 # Usage   : ./scripts/setup-sign-in.ps1
-#           Safe to run again. A secret that is already set is never changed.
+#           Safe to run again. A secret or key that exists is never changed.
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -46,6 +46,20 @@ function Export-Certificate {
   if (-not $IsWindows) { chmod 644 "$certDir/localhost.pem" "$certDir/localhost.key" }
 }
 
+# Identity signs tokens with the first key and encrypts refresh tokens with the second.
+function New-MissingKeys {
+  foreach ($name in 'identity-signing', 'identity-encryption') {
+    $file = Join-Path $certDir "$name.pem"
+    if (Test-Path $file) { continue }
+
+    $rsa = [System.Security.Cryptography.RSA]::Create(3072)
+    Set-Content -Path $file -Value $rsa.ExportPkcs8PrivateKeyPem() -Encoding utf8NoBOM
+    $rsa.Dispose()
+    if (-not $IsWindows) { chmod 644 $file }
+    Write-Host "  [NEW] $name.pem"
+  }
+}
+
 function Get-RandomCharacter([string]$Set) {
   $Set[[System.Security.Cryptography.RandomNumberGenerator]::GetInt32($Set.Length)]
 }
@@ -78,6 +92,9 @@ function Set-MissingSecrets {
 Write-Step 'Preparing the HTTPS certificate'
 Initialize-Certificate
 Export-Certificate
+
+Write-Step 'Creating missing keys for tokens'
+New-MissingKeys
 
 Write-Step 'Writing missing secrets to infra/docker/.env'
 Set-MissingSecrets
