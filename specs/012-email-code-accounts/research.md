@@ -7,7 +7,7 @@ integration tests repeat these checks on SQL Server.
 
 - **Decision**: Identity runs OpenIddict with a token endpoint, a revocation endpoint and one client,
   `methi-gateway`. A custom grant, `urn:methi:grant:email-code`, takes the attempt's id and the code. Access tokens
-  last 5 minutes and are not encrypted, so that services can read them. Refresh tokens last 30 days and work once.
+  last 4 minutes 30 seconds ([spec 014, R4](../014-accounts-and-tokens/research.md)) and are not encrypted, so that services can read them. Refresh tokens last 30 days and work once.
 - **Tried out**: The grant gives access, ID and refresh tokens. `Methi.Shared`'s token check accepts them, with one role
   or several. Own error names, such as `code_wrong`, reach the caller.
 - **Renewing** reads the account again, so changed roles arrive within 5 minutes (FR-022).
@@ -32,8 +32,8 @@ integration tests repeat these checks on SQL Server.
 
 - **Decision**: HMAC-SHA256 over the attempt's id and the code, with a secret key. A plain hash of 6 digits can be reversed by
   trying all million.
-- **Order**: The try is counted and saved first, guarded by `rowversion`, and only then is the code compared. Otherwise many
-  requests at once would get more than 5 tries.
+- **Order**: Codes for one address are checked one after another, behind the lock that sending uses too. Otherwise many
+  requests at once would get more than 5 tries ([spec 014, R1](../014-accounts-and-tokens/research.md)).
 - **Only the newest code of one attempt works.** A second attempt for the same address, in another browser, does not
   end the first, or a stranger could keep someone from logging in by starting again and again.
 - **Guessing**: at most 5 codes an hour with 5 tries each, so 25 guesses an hour out of a million for one address.
@@ -103,7 +103,8 @@ integration tests repeat these checks on SQL Server.
 
 - **Decision**: Three requests for admins in Identity. The lookup is a POST, because an address in a URL would end up in logs
   (FR-024). Changes are saved in a table with who made them.
-- **The last admin**: counted in a serializable transaction, so that two admins cannot remove each other at once.
+- **The last admin**: role changes run one after another, so that two admins cannot remove each other at once. The caller's own
+  role is read from the database ([spec 014, R5](../014-accounts-and-tokens/research.md)).
 
 ## R13 Cleaning up
 

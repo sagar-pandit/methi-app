@@ -81,8 +81,10 @@ methi-app/                               ← repository root
 │   │   │   └── Data/                    ← DbContext and migrations
 │   │   ├── Methi.Services.Delivery/     ← port 5006
 │   │   ├── Methi.Services.Identity/     ← port 5007
-│   │   │   ├── Codes/                   ← endpoints, codes, limits and sending
-│   │   │   ├── Accounts/  Cleanup/      ← the account; deletes old attempts
+│   │   │   ├── Codes/                   ← endpoints, codes, limits, sending and checking
+│   │   │   ├── Accounts/                ← accounts, roles and the admin endpoints
+│   │   │   ├── Tokens/                  ← OpenIddict: gives out, renews and ends tokens
+│   │   │   ├── Cleanup/                 ← deletes old attempts and ended logins
 │   │   │   └── Data/                    ← DbContext and migrations
 │   │   ├── Methi.Messaging/             ← messages, outbox, inbox, retries and dead letters
 │   │   └── Methi.Shared/                ← class library for technical code (no Dockerfile)
