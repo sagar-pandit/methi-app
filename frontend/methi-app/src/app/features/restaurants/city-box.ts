@@ -17,6 +17,7 @@ export class CityBox {
   /** The id of the city that the visitor picked from the list. */
   readonly chosen = output<string>();
 
+  protected readonly name = computed(() => this.city()?.name ?? '');
   /** What was typed since the list opened. */
   protected readonly typed = signal('');
   protected readonly matches = computed(() =>
@@ -27,9 +28,17 @@ export class CityBox {
     return this.cities().find((city) => city.id === id)?.name ?? '';
   }
 
+  /** The first letter replaces the name in the box, and the next ones follow it. */
+  protected selectName(box: HTMLInputElement): void {
+    // A list that opens because of a letter can do so before that letter is in "typed".
+    if (!this.typed() && box.value === this.name()) {
+      box.select();
+    }
+  }
+
   /** Puts the chosen city back in the box, whatever was typed. */
   protected reset(box: HTMLInputElement): void {
     this.typed.set('');
-    box.value = this.city()?.name ?? '';
+    box.value = this.name();
   }
 }

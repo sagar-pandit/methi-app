@@ -1,6 +1,6 @@
 // Methi Material 3 theme: orange primary, violet accent.
-// Every colour comes from the `--mat-sys-*` tokens, which follow the light or dark setting of the
-// operating system.
+// Every colour comes from the `--mat-sys-*` tokens. They are always the light ones, whatever the device is
+// set to.
 
 @use '@angular/material' as mat;
 
@@ -8,7 +8,7 @@
 $font: (system-ui, sans-serif);
 
 html {
-  color-scheme: light dark;
+  color-scheme: light;
 
   @include mat.theme(
     (
@@ -24,15 +24,7 @@ html {
     )
   );
 
-  // Material keeps the list of a native select black on white, which cannot be read in the dark.
-  --mat-form-field-select-option-text-color: var(--mat-sys-on-surface);
-  --mat-form-field-select-disabled-option-text-color: var(--mat-sys-on-surface-variant);
-
-  option {
-    background: var(--mat-sys-surface-container);
-  }
-
   // Material has no token for "good news" or for the mark of vegetarian food.
-  --methi-positive: light-dark(#1b5e20, #8fd694);
-  --methi-negative: light-dark(#8e1c14, #ffb4a9);
+  --methi-positive: #1b5e20;
+  --methi-negative: #8e1c14;
 }

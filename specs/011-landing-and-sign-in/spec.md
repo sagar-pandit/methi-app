@@ -172,7 +172,7 @@ A visitor who does something that needs an account gets the same dialog, and aft
 
 - **FR-022**: The landing page and both dialogs MUST work with the keyboard alone and with a screen reader. Opening a dialog MUST move the focus into it, and closing it MUST return the focus. When a control on the landing page disappears because it was used, the focus MUST move to a sensible place on the page
 - **FR-023**: Screen readers MUST hear how many restaurants remain after a search or filter, and MUST hear which city and which mode are chosen
-- **FR-024**: The landing page and dialogs MUST be readable and complete in light and dark mode, and on screens from 360 pixels wide
+- **FR-024**: The landing page and dialogs MUST be readable and complete on screens from 360 pixels wide, and always in the light colours, whatever the device is set to
 
 ### Key Entities
 
@@ -202,7 +202,7 @@ A visitor who does something that needs an account gets the same dialog, and aft
 - **SC-003**: For every sample city and cuisine, the search and filters show all matching restaurants and no others
 - **SC-004**: On the local environment, 95% of searches and filters change the list within 0.5 seconds, and 95% of landing page visits show the restaurants within 2 seconds
 - **SC-005**: No typed checkout details are lost when a session ends and the same customer logs in again
-- **SC-006**: Automated accessibility checks find no violations on the landing page and both dialogs, in each of their states, in light and dark mode
+- **SC-006**: Automated accessibility checks find no violations on the landing page and both dialogs, in each of their states
 - **SC-007**: In the running system, all existing sign-in, basket, checkout and order tests pass, apart from changes for the new layout and wording
 
 ## Assumptions

@@ -4,11 +4,12 @@
     #box
     aria-label="City"
     placeholder="Choose a city"
-    [value]="city()?.name ?? ''"
+    [value]="name()"
     [disabled]="!cities().length"
     [matAutocomplete]="panel"
     [matAutocompleteConnectedTo]="origin"
     matAutocompletePosition="below"
+    (keydown)="selectName(box)"
     (input)="typed.set(box.value.trim())"
   />
   <app-icon class="arrow" [class.up]="panel.isOpen" name="arrow" />
@@ -21,7 +22,7 @@
   panelWidth="min(24rem, 100vw - 2rem)"
   [displayWith]="nameOf.bind(this)"
   [autoActiveFirstOption]="!!typed()"
-  (opened)="box.select()"
+  (opened)="selectName(box)"
   (optionSelected)="chosen.emit($event.option.value)"
   (closed)="reset(box)"
 >

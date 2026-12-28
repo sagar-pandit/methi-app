@@ -117,7 +117,7 @@
 ## R12 Tests
 
 - **Vitest**: filter function, city box, modes, breadcrumb, landing page states, guard, interceptor, dialog service, both forms, the simulation.
-- **Accessibility**: the landing page on port 4200, both dialogs in each state on 4201, each in light and dark mode and at 360
+- **Accessibility**: the landing page on port 4200, both dialogs in each state on 4201, each at 1280 and 360
   pixels wide.
 - **End to end**: browsing tests follow the new layout; sign-in tests change only the button names, because the served app
   still goes to Keycloak.

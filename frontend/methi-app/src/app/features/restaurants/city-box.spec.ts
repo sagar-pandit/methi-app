@@ -65,6 +65,23 @@ describe('CityBox', () => {
     expect(names()).toEqual(['Mumbai', 'Pune']);
   });
 
+  it('replaces the name with the first letter typed, and keeps that letter when the list opens again', async () => {
+    await show(pune);
+    await open();
+    await press('Escape', 27);
+    box.setSelectionRange(4, 4);
+
+    box.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
+    expect([box.selectionStart, box.selectionEnd]).toEqual([0, 4]);
+    // What the browser does with the letter.
+    box.setRangeText('m', 0, 4, 'end');
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+
+    expect(names()).toEqual(['Mumbai']);
+    expect([box.selectionStart, box.selectionEnd]).toEqual([1, 1]);
+  });
+
   it('chooses nothing on Enter before anything is typed', async () => {
     await show(pune);
     await open();

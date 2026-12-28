@@ -1,6 +1,6 @@
 // The links wrap below the logo on a narrow screen.
 mat-toolbar {
-  --mat-toolbar-container-background-color: light-dark(#f8f5e9, #1a1311); // warm ivory, warm black
+  --mat-toolbar-container-background-color: #f8f5e9; // warm ivory
 
   flex-wrap: wrap;
   justify-content: space-between;

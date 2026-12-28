@@ -41,7 +41,7 @@ Tests are required (constitution III) and come first in each story. `[P]` means 
 - [X] T018 [US1] Test in `app/shared/header/header.spec.ts`, then build in `header.ts`, `header.html` and `header.scss` in the same folder: the tools show on `/` only, whatever its parameters, the "Restaurants" link shows for everyone on every other page (FR-002), and the buttons say "Sign in" and "Sign up" (R11)
 - [X] T019 [US1] Change the wording in `e2e/Tests/LocalStack.cs`, `RegistrationTests.cs`, `SessionTests.cs`, `SignInTests.cs` and `AccessibilityTests.cs`. "Sign in again" and Keycloak's own pages keep theirs. `SignInTests.cs` and `RegistrationTests.cs` return to `/?page=2`: use the address of a city with a search instead, and check that it comes back whole
 - [X] T020 [US1] Change `e2e/Tests/BrowseRestaurantsTests.cs`: for every sample city and cuisine, the filter shows the right restaurants (SC-003); Back restores the search and filters, and leaves "Coming soon"; the city is chosen by typing in the box; an open restaurant's menu is reached from the landing page in at most 3 actions (SC-001); 20 filter changes, at least 19 within 0.5 seconds, and 20 visits, at least 19 within 2 seconds (SC-004)
-- [X] T021 [US1] Change the restaurants tests in `e2e/Tests/AccessibilityTests.cs`: every row of "What the page shows" in data-model.md, including cities that fail to load and a city not found, in light and dark mode and at 360 pixels wide without sideways scrolling; replace the paging test with city box, search, modes, row and filters by keyboard. Include the open list of cities, "No city matches" and "Coming soon". The test that reads the native select's names becomes one for the new list
+- [X] T021 [US1] Change the restaurants tests in `e2e/Tests/AccessibilityTests.cs`: every row of "What the page shows" in data-model.md, including cities that fail to load and a city not found, at 1280 and 360 pixels wide without sideways scrolling; replace the paging test with city box, search, modes, row and filters by keyboard. Include the open list of cities, "No city matches" and "Coming soon". The test that reads the native select's names becomes one for the new list
 
 **Checkpoint**: the landing page can be merged on its own. Signing in works as before.
 
@@ -67,7 +67,7 @@ Tests are required (constitution III) and come first in each story. `[P]` means 
 - [ ] T030 [P] [US2] Add the words for each "Dialog result" of data-model.md in `app/shared/account-dialog/account-messages.ts`
 - [ ] T031 [US2] Add the form with data-model.md `Forms.Email address` and `Forms.Password` in `app/shared/account-dialog/log-in.form.ts`, with a way to show the password (FR-012) and the field names that password managers know (FR-015)
 - [ ] T032 [US2] Add the dialog that holds the forms, its title, close button and the switch between them, in `app/shared/account-dialog/account.dialog.ts`. Until T036 its "Sign up" link uses today's way to register
-- [ ] T033 [US2] Add `e2e/Tests/AccessibilityTests.Dialogs.cs`, against port 4201: the log in dialog in each state, light and dark, at 360 pixels wide; focus goes in and comes back; the address never changes (SC-002). Start the second server in the accessibility job of `.github/workflows/build.yml`
+- [ ] T033 [US2] Add `e2e/Tests/AccessibilityTests.Dialogs.cs`, against port 4201: the log in dialog in each state, at 1280 and 360 pixels wide; focus goes in and comes back; the address never changes (SC-002). Start the second server in the accessibility job of `.github/workflows/build.yml`
 
 **Checkpoint**: on port 4201 a visitor logs in without the address changing.
 
@@ -80,7 +80,7 @@ Tests are required (constitution III) and come first in each story. `[P]` means 
 - [ ] T034 [P] [US3] Test in `app/shared/account-dialog/sign-up.form.spec.ts` each rule of "Forms" and each "Dialog result" of data-model.md that signing up can have, that nothing is sent while a value is invalid, showing the password (FR-012), the field names that password managers know (FR-015), and that the password stays out of storage, address and console as in T024 (FR-014)
 - [ ] T035 [US3] Add `signUp` to `app/core/auth/session.service.ts`, with its test in `session.service.spec.ts`, and its answers to `web/src/simulated/simulated-sign-in.ts`, with theirs
 - [ ] T036 [US3] Add the form with data-model.md `Forms.First name, last name`, `Forms.Email address` and `Forms.Password` in `app/shared/account-dialog/sign-up.form.ts`, and show it in `account.dialog.ts`, with showing the password and field names as in T031 (FR-012, FR-015). Switching keeps the email address and moves the focus to the title
-- [ ] T037 [US3] Add the sign up dialog in each state, and switching between the two, to `e2e/Tests/AccessibilityTests.Dialogs.cs`, in light and dark mode and at 360 pixels wide as in T033 (SC-006)
+- [ ] T037 [US3] Add the sign up dialog in each state, and switching between the two, to `e2e/Tests/AccessibilityTests.Dialogs.cs`, at 1280 and 360 pixels wide as in T033 (SC-006)
 
 **Checkpoint**: both dialogs work on port 4201.
 
@@ -100,7 +100,7 @@ Tests are required (constitution III) and come first in each story. `[P]` means 
 
 - [ ] T041 [US4] Open the dialog from `app/core/auth/auth.guard.ts` (R8) and `app/core/auth/unauthorized.interceptor.ts` (R9), comparing data-model.md `Session.accountId`, and leave a page that needs an account when the dialog is closed (FR-017a)
 - [ ] T042 [US4] Load again after logging in, in `app/shared/request-status/retry-once.ts`, and add the message for a 401 to `app/features/checkout/refusal.ts`
-- [ ] T043 [US4] Add to `e2e/Tests/AccessibilityTests.Dialogs.cs`: a protected address, closing its dialog, "Add to basket" as a visitor, and a session that ends during checkout with every typed detail kept after logging in (SC-005) and gone after closing (FR-017a). Check each in light and dark mode and at 360 pixels wide as in T033 (SC-006)
+- [ ] T043 [US4] Add to `e2e/Tests/AccessibilityTests.Dialogs.cs`: a protected address, closing its dialog, "Add to basket" as a visitor, and a session that ends during checkout with every typed detail kept after logging in (SC-005) and gone after closing (FR-017a). Check each at 1280 and 360 pixels wide as in T033 (SC-006)
 
 **Checkpoint**: with the dialogs on, nothing sends the browser to another address, except signing out.
 

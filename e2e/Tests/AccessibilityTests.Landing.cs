@@ -5,11 +5,11 @@ using static Microsoft.Playwright.Assertions;
 
 namespace Methi.E2E.Tests;
 
-/// <summary>The home page (spec 011): every state of it, in light and dark, and on a narrow phone.</summary>
+/// <summary>The home page (spec 011): every state of it, on a desktop and on a narrow phone.</summary>
 public partial class AccessibilityTests
 {
-    /// <summary>What the page shows (data-model.md of spec 011), in light and dark, on a desktop and a narrow phone.</summary>
-    public static TheoryData<string, int, int, string, string, ColorScheme, int> HomePageStates()
+    /// <summary>What the page shows (data-model.md of spec 011), on a desktop and a narrow phone.</summary>
+    public static TheoryData<string, int, int, string, string, int> HomePageStates()
     {
         (string Path, int CitiesStatus, int Status, string Answer, string Expected)[] states =
         [
@@ -26,14 +26,11 @@ public partial class AccessibilityTests
             ($"{CityPath}&mode=dining-out", 200, 200, "", "Dining Out is coming soon."),
             ($"{CityPath}&mode=nightlife", 200, 200, "", "Nightlife is coming soon."),
         ];
-        var data = new TheoryData<string, int, int, string, string, ColorScheme, int>();
+        var data = new TheoryData<string, int, int, string, string, int>();
         foreach (var (path, citiesStatus, status, answer, expected) in states)
         {
-            foreach (var scheme in new[] { ColorScheme.Light, ColorScheme.Dark })
-            {
-                data.Add(path, citiesStatus, status, answer, expected, scheme, 1280);
-                data.Add(path, citiesStatus, status, answer, expected, scheme, 360);
-            }
+            data.Add(path, citiesStatus, status, answer, expected, 1280);
+            data.Add(path, citiesStatus, status, answer, expected, 360);
         }
 
         return data;
@@ -42,9 +39,9 @@ public partial class AccessibilityTests
     [Theory]
     [MemberData(nameof(HomePageStates))]
     public async Task The_home_page_and_its_states_have_no_violations(
-        string path, int citiesStatus, int status, string answer, string expected, ColorScheme scheme, int width)
+        string path, int citiesStatus, int status, string answer, string expected, int width)
     {
-        var page = await OpenHomeAsync(path, scheme, width, citiesStatus, status, answer);
+        var page = await OpenHomeAsync(path, width, citiesStatus, status, answer);
         await Expect(page.GetByText(expected).First).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);
@@ -52,13 +49,11 @@ public partial class AccessibilityTests
     }
 
     [Theory]
-    [InlineData(ColorScheme.Light, 1280)]
-    [InlineData(ColorScheme.Dark, 1280)]
-    [InlineData(ColorScheme.Light, 360)]
-    [InlineData(ColorScheme.Dark, 360)]
-    public async Task The_open_list_of_cities_has_no_violations(ColorScheme scheme, int width)
+    [InlineData(1280)]
+    [InlineData(360)]
+    public async Task The_open_list_of_cities_has_no_violations(int width)
     {
-        var page = await OpenHomeAsync(CityPath, scheme, width);
+        var page = await OpenHomeAsync(CityPath, width);
         await CityBox(page).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Chennai", "Pune"]);
         await ExpectNoViolationsAsync(page);
@@ -69,12 +64,10 @@ public partial class AccessibilityTests
         await ExpectNoSidewaysScrollingAsync(page);
     }
 
-    [Theory]
-    [InlineData(ColorScheme.Light)]
-    [InlineData(ColorScheme.Dark)]
-    public async Task The_open_list_of_cuisines_has_no_violations(ColorScheme scheme)
+    [Fact]
+    public async Task The_open_list_of_cuisines_has_no_violations()
     {
-        var page = await OpenHomeAsync(CityPath, scheme);
+        var page = await OpenHomeAsync(CityPath);
         await page.GetByRole(AriaRole.Button, new() { Name = "Cuisines", Exact = true }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Menuitemradio)).ToHaveTextAsync(["All cuisines", "Chinese", "South Indian"]);
 
@@ -82,9 +75,24 @@ public partial class AccessibilityTests
     }
 
     [Fact]
+    public async Task The_page_stays_light_on_a_device_set_to_dark()
+    {
+        var page = await OpenHomeAsync(CityPath);
+        await Expect(page.GetByText("2 restaurants in Pune")).ToBeVisibleAsync();
+        const string colors = "() => [...document.querySelectorAll('*')].map(element => getComputedStyle(element))"
+            + ".map(style => [style.color, style.backgroundColor, style.borderColor, style.fill].join()).join('\\n')";
+        var light = await page.EvaluateAsync<string>(colors);
+
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+
+        Assert.True(await page.EvaluateAsync<bool>("() => matchMedia('(prefers-color-scheme: dark)').matches"));
+        Assert.Equal(light, await page.EvaluateAsync<string>(colors));
+    }
+
+    [Fact]
     public async Task All_three_modes_fit_on_a_narrow_phone()
     {
-        var page = await OpenHomeAsync(CityPath, ColorScheme.Light, width: 360);
+        var page = await OpenHomeAsync(CityPath, width: 360);
 
         foreach (var mode in new[] { "Dining Out", "Delivery", "Nightlife" })
         {
@@ -95,7 +103,7 @@ public partial class AccessibilityTests
     [Fact]
     public async Task Every_picture_of_a_cuisine_can_be_loaded()
     {
-        var page = await OpenHomeAsync("", ColorScheme.Light);
+        var page = await OpenHomeAsync("");
         var pictures = page.GetByRole(AriaRole.List, new() { Name = "Cuisines" }).Locator("img");
         await Expect(pictures).ToHaveCountAsync(14);
 
@@ -108,7 +116,7 @@ public partial class AccessibilityTests
     [Fact]
     public async Task Choosing_a_city_works_with_the_keyboard_and_is_announced()
     {
-        var page = await OpenHomeAsync("?cityId=c1&open=1", ColorScheme.Light);
+        var page = await OpenHomeAsync("?cityId=c1&open=1");
         await Expect(CityBox(page)).ToHaveValueAsync("Chennai");
 
         // The name is selected, so typing replaces it.
@@ -122,8 +130,11 @@ public partial class AccessibilityTests
         await Expect(CityBox(page)).ToBeFocusedAsync();
         await Expect(CityBox(page)).ToHaveValueAsync("Pune");
 
-        // Half a name is not a choice.
+        // The box is still in use, and typing replaces the name again. Half a name is not a choice.
         await page.Keyboard.TypeAsync("chen");
+        await Expect(CityBox(page)).ToHaveValueAsync("chen");
+        await Expect(page.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Chennai"]);
+        await Expect(CityBox(page)).ToHaveAttributeAsync("aria-activedescendant", new Regex(".+"));
         await page.Keyboard.PressAsync("Tab");
         await Expect(CityBox(page)).ToHaveValueAsync("Pune");
         await Expect(page.GetByRole(AriaRole.Searchbox)).ToBeFocusedAsync();
@@ -133,7 +144,7 @@ public partial class AccessibilityTests
     [Fact]
     public async Task Search_and_filters_work_with_the_keyboard_and_are_announced()
     {
-        var page = await OpenHomeAsync(CityPath, ColorScheme.Light);
+        var page = await OpenHomeAsync(CityPath);
         await Expect(Announced(page, "2 restaurants in Pune")).ToBeVisibleAsync();
 
         await page.TypeWithKeyboardAsync("input[type=search]", "night owl");
@@ -156,7 +167,7 @@ public partial class AccessibilityTests
     [Fact]
     public async Task The_modes_work_with_the_keyboard_and_are_announced()
     {
-        var page = await OpenHomeAsync(CityPath, ColorScheme.Light);
+        var page = await OpenHomeAsync(CityPath);
         var delivery = page.GetByRole(AriaRole.Tab, new() { Name = "Delivery" });
         await Expect(delivery).ToHaveAttributeAsync("aria-selected", "true");
 
@@ -171,11 +182,10 @@ public partial class AccessibilityTests
     }
 
     private async Task<IPage> OpenHomeAsync(
-        string path, ColorScheme scheme, int width = 1280, int citiesStatus = 200, int status = 200, string answer = "")
+        string path, int width = 1280, int citiesStatus = 200, int status = 200, string answer = "")
     {
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.SetViewportSizeAsync(width, 800);
-        await page.EmulateMediaAsync(new() { ColorScheme = scheme });
         await page.RouteAsync(Api, route => AnswerAsync(route, status, Restaurants(answer)));
         await FakeSessionAsync(page, signedIn: false);
         await FakeCitiesAsync(page, citiesStatus);

@@ -16,7 +16,7 @@ answers are in [data-model.md](./data-model.md) and [contracts/sign-in.openapi.y
 | 5 | Type `mum` in the city part of the box and press Enter | Mumbai's restaurants; the search and filters are cleared |
 | 6 | Search for `zzz` | "No restaurants match", and one button clears it |
 | 7 | Open `/restaurants?page=2` | The list, without an error |
-| 8 | Repeat 1 to 3 at 360 pixels wide, in light and dark mode | Nothing cut off, no sideways scrolling |
+| 8 | Repeat 1 to 3 at 360 pixels wide, then with the device set to dark | Nothing cut off, no sideways scrolling; the colours stay light |
 | 9 | Choose "Sign in" | Keycloak's page, as before this feature; basket and checkout work |
 | 10 | Type `zzz` in the city part, then press Tab | "No city matches", then the chosen city's name again; the list is unchanged |
 | 11 | Turn on "Open now", choose Nightlife, then Back | "Coming soon" without restaurants, then the same filtered list |

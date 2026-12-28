@@ -54,7 +54,7 @@ message and the way back to Delivery stand below them. The table is for Delivery
 |---|---|---|
 | No city | "Choose a city" as a hint | Every active city |
 | City chosen, list just opened | The city's name, selected | Every active city |
-| Typing | The typed text | Cities containing it, ignoring case and outer spaces; the first is highlighted |
+| Typing | The typed text, which replaces the city's name | Cities containing it, ignoring case and outer spaces; the first is highlighted |
 | Nothing matches | The typed text | "No city matches", which cannot be chosen |
 | Closed without choosing | The chosen city's name, or the hint | closed |
 
