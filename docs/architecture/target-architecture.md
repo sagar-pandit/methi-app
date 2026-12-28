@@ -6,6 +6,9 @@ answer, capture and kitchen (without the reminder), cancellation and refunds are
 managing restaurants and menus. Payment webhooks and reconciliation are still to come. Delivery
 and Notification have no business endpoints yet.
 
+Identity below is the target of [ADR-008](adr-008-own-identity-service.md). Until spec 012 is finished, the
+running system signs in through Keycloak.
+
 Decisions are recorded in the ADRs listed at the end.
 
 ## Load target
@@ -36,24 +39,26 @@ becomes one, location tracking moves out of Delivery into its own service.
 flowchart LR
   WEB[Angular: customer, restaurant, admin] -->|cookie, WebSocket| GW[Gateway / BFF: YARP]
   DRV[Simulated driver client] -->|token| GW
-  WEB & DRV -->|login| KC[Keycloak]
-  GW -->|tokens| KC
+  GW -->|codes, tokens| ID[Identity]
   GW --> SR[(Session Redis)]
   PSP[Mock payment provider] -->|signed webhook| GW
   GW --> C[Catalog] & O[Ordering] & P[Payment] & D[Delivery] & N[Notification]
   P -->|authorise, capture, refund| PSP
   C & O & P & D <-->|commands and events| MQ[[RabbitMQ]]
+  ID -->|commands| MQ
   MQ --> N
+  N -->|SMTP| MAIL[Mailpit: local test inbox]
   D & N --> TR[(Realtime Redis)]
 ```
 
-Not drawn: each service has its own database, and Keycloak has one too.
+Not drawn: each service has its own database.
 
 ## Services
 
 | Service      | Owns                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------- |
 | Gateway/BFF  | Routing, login session, CSRF protection, rate limits, serving the Angular app. No business logic. |
+| Identity     | Accounts, roles, codes by email, tokens                                                           |
 | Catalog      | Cities, restaurants, menus, prices, opening hours, restaurant staff                               |
 | Ordering     | Cart, checkout, saved addresses and contact details, order state, saga, deadlines                 |
 | Kitchen      | A module inside Ordering: restaurant acceptance, preparation, ready status                        |
@@ -61,7 +66,8 @@ Not drawn: each service has its own database, and Keycloak has one too.
 | Delivery     | Drivers, assignment, live location                                                                |
 | Notification | Live order updates and email                                                                      |
 
-Keycloak owns accounts and roles. There is no User service.
+Identity knows who someone is and which roles they have. Saved addresses stay in Ordering, and which
+restaurant a person works at stays in Catalog.
 
 ## Communication
 
@@ -94,6 +100,7 @@ consumer.
 
 | Message                                                                         | From     | To                     |
 | ------------------------------------------------------------------------------- | -------- | ---------------------- |
+| `SendEmailCode`, `SendNoAccountEmail` (commands)                                | Identity | Notification           |
 | `MenuChanged`, `RestaurantChanged`                                              | Catalog  | Ordering               |
 | `StaffChanged`                                                                  | Catalog  | Ordering, Notification |
 | `AuthorisePayment`, `CapturePayment`, `VoidPayment`, `RefundPayment` (commands) | Ordering | Payment                |
@@ -221,6 +228,8 @@ Every waiting state has a limit. These are starting values, kept in configuratio
 
 ## Security
 
+- No passwords: a 6-digit code by email proves who someone is. Codes are stored only as a keyed hash,
+  work once, expire, and are never logged.
 - Browser: HTTP-only session cookie held with the gateway. No tokens in browser storage.
 - Services validate the JWT and check ownership themselves, not only at the gateway.
 - One origin: the gateway serves Angular. State-changing requests need CSRF protection.
@@ -249,7 +258,7 @@ Every waiting state has a limit. These are starting values, kept in configuratio
 ## Build order
 
 1. Gateway, Catalog and Angular restaurant browsing (built)
-2. Keycloak login (built)
+2. Login (built with Keycloak; spec 012 replaces it with Identity)
 3. Ordering and Payment with outbox, saga and refunds (built, except payment webhooks and
    reconciliation)
 4. Delivery with simulated drivers and live tracking
@@ -278,7 +287,7 @@ order saga, payment authorisation and separate restaurant and delivery concerns.
 [DoorDash order workflows](https://careersatdoordash.com/blog/building-reliable-workflows-cadence-as-a-fallback-for-event-driven-processing/),
 [.NET eShop](https://github.com/dotnet/eShop) (RabbitMQ and YARP) and the
 [IETF guidance for browser apps](https://datatracker.ietf.org/doc/draft-ietf-oauth-browser-based-apps/) (BFF).
-Dropping the User service, keeping Kitchen inside Ordering and using no direct service calls are
+Keeping Kitchen inside Ordering and using no direct service calls are
 our own judgement.
 
 ## Flows
@@ -294,3 +303,4 @@ Detailed flowcharts are in [flows/](flows/README.md).
 - [ADR-005: Data ownership](adr-005-data-ownership.md)
 - [ADR-006: Live updates and driver location](adr-006-live-updates-and-location.md)
 - [ADR-007: Integration tests with containers](adr-007-integration-tests-with-containers.md)
+- [ADR-008: Our own Identity service](adr-008-own-identity-service.md)

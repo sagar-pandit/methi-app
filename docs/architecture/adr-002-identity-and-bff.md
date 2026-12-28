@@ -1,6 +1,7 @@
 # ADR-002: Keycloak and a backend-for-frontend
 
-**Status**: Accepted (2026-12-22)
+**Status**: Accepted (2026-12-22). [ADR-008](adr-008-own-identity-service.md) replaces Keycloak with our own
+Identity service. The gateway as a BFF, below, still applies.
 
 ## Context
 

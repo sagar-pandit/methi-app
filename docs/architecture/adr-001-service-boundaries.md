@@ -1,6 +1,7 @@
 # ADR-001: Service boundaries
 
-**Status**: Accepted (2026-12-22)
+**Status**: Accepted (2026-12-22). [ADR-008](adr-008-own-identity-service.md) adds an Identity service,
+which replaces "No User service" below.
 
 ## Context
 
