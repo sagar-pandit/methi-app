@@ -83,6 +83,8 @@ services:
       CATALOG_DB_PASSWORD: '${CATALOG_DB_PASSWORD:-CatalogStrong!Passw0rd}'
       ORDERING_DB_PASSWORD: '${ORDERING_DB_PASSWORD:-OrderingStrong!Passw0rd}'
       PAYMENT_DB_PASSWORD: '${PAYMENT_DB_PASSWORD:-PaymentStrong!Passw0rd}'
+      IDENTITY_DB_PASSWORD: '${IDENTITY_DB_PASSWORD:-IdentityStrong!Passw0rd}'
+      NOTIFICATION_DB_PASSWORD: '${NOTIFICATION_DB_PASSWORD:-NotificationStrong!Passw0rd}'
       KEYCLOAK_DB_PASSWORD: '${KEYCLOAK_DB_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
     restart: 'no'
 
@@ -167,6 +169,56 @@ services:
       - methi-network
     environment:
       ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_payment;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+    restart: 'no'
+
+  identity-migrate:
+    build:
+      context: ../../backend
+      dockerfile: src/Methi.Services.Identity/Dockerfile
+      target: migrate
+    image: methi-identity-migrate:local
+    depends_on:
+      sql-init:
+        condition: service_completed_successfully
+    networks:
+      - methi-network
+    environment:
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_identity;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+    restart: 'no'
+
+  identity-seed:
+    # Same image as sql-server: it ships the sqlcmd used below.
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      identity-migrate:
+        condition: service_completed_successfully
+    networks:
+      - methi-network
+    volumes:
+      - ./sql/identity-sample-data.sql:/identity-sample-data.sql:ro
+    entrypoint: ['/bin/bash', '-c']
+    command:
+      - |
+        set -e
+        /opt/mssql-tools18/bin/sqlcmd -b -S sql-server -U sa -P "$${SA_PASSWORD}" -C -d methi_identity -i /identity-sample-data.sql
+        echo "Sample accounts loaded."
+    environment:
+      SA_PASSWORD: '${SA_PASSWORD:-YourStrong!Passw0rd}'
+    restart: 'no'
+
+  notification-migrate:
+    build:
+      context: ../../backend
+      dockerfile: src/Methi.Services.Notification/Dockerfile
+      target: migrate
+    image: methi-notification-migrate:local
+    depends_on:
+      sql-init:
+        condition: service_completed_successfully
+    networks:
+      - methi-network
+    environment:
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_notification;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
     restart: 'no'
 
   rabbitmq:
@@ -275,6 +327,19 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # The test inbox: http://localhost:8025. It keeps every email and passes none on.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_DISABLE_VERSION_CHECK: 'true'
+      MP_SMTP_DISABLE_RDNS: 'true'
+    ports:
+      - '127.0.0.1:8025:8025'
+      # For a Notification service that runs outside Docker.
+      - '127.0.0.1:1025:1025'
+    networks:
+      - methi-network
 
   # ─── Microservices ─────────────────────────────────────────────────────────
 
@@ -405,11 +470,36 @@ services:
       - methi-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Email__Host: mailpit
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
-      sql-init:
+      notification-migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_healthy
+      rabbitmq-init:
+        condition: service_completed_successfully
+
+  # Not behind the gateway yet: only this machine reaches it.
+  methi-identity:
+    build:
+      context: ../../backend
+      dockerfile: src/Methi.Services.Identity/Dockerfile
+    image: methi-identity:local
+    ports:
+      - '127.0.0.1:5007:8080'
+    networks:
+      - methi-network
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Codes__HashKey: '${CODE_HASH_KEY:?run scripts/setup-sign-in.ps1 first}'
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
+    healthcheck: *app-healthcheck
+    depends_on:
+      identity-seed:
         condition: service_completed_successfully
       rabbitmq-init:
         condition: service_completed_successfully

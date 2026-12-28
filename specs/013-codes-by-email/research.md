@@ -4,7 +4,9 @@ Adds to [spec 012's research](../012-email-code-accounts/research.md), R2, R4 to
 
 ## R1 Which email addresses are valid
 
-- **Decision**: The pattern browsers use for email fields, on the trimmed address in lower case: ASCII only, at most 254 characters.
+- **Decision**: The pattern browsers use for email fields, on the trimmed address: ASCII only, at most 254 characters, 64 of them before
+  the @. Unlike browsers, it refuses empty parts between dots. Only then is it put in lower case, because that would turn a few
+  other characters into ordinary letters.
 - **Rationale**: SQL Server's default comparison treats some different characters as equal, such as wide letters. An address that only
   looks like Asha's could then find her account, and her code would go to someone else. ASCII only rules this out. The pattern
   also refuses line breaks, commas and brackets, which could add recipients.
@@ -12,7 +14,7 @@ Adds to [spec 012's research](../012-email-code-accounts/research.md), R2, R4 to
 
 ## R2 One request at a time per address
 
-- **Decision**: `sp_getapplock` inside the transaction, on a hash of the address. This replaces the serializable transaction of spec
+- **Decision**: `sp_getapplock` inside the transaction, on the address. This replaces the serializable transaction of spec
   012's R6.
 - **Rationale**: With serializable transactions, 20 requests at once all read the count, and then block each other until SQL Server ends
   most of them as deadlocks. With the lock they wait in line, and all but the first find that an email was just sent.

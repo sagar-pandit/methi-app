@@ -55,6 +55,7 @@ body:
         - Payment Service
         - Notification Service
         - Delivery Service
+        - Identity Service
         - Frontend (Angular)
         - Infrastructure / Docker
         - Other

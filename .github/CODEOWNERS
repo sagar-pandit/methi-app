@@ -19,6 +19,7 @@
 /backend/src/Methi.Services.Catalog/ @sagar-pandit
 /backend/src/Methi.Services.Notification/ @sagar-pandit
 /backend/src/Methi.Services.Delivery/ @sagar-pandit
+/backend/src/Methi.Services.Identity/ @sagar-pandit
 /backend/src/Methi.Shared/ @sagar-pandit
 
 # Frontend

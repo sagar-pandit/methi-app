@@ -24,12 +24,14 @@ method, follow their orders and cancel them (see [Ordering](#ordering)). Adminis
 restaurants, menus, opening hours, cities and staff with requests, and restaurant staff their own menu and
 hours; the areas for deliveries and administration have no screens yet. The code consists of:
 
-- **6 ASP.NET Core microservices** — Gateway, Catalog, Ordering, Payment, Notification, Delivery
+- **7 ASP.NET Core microservices** — Gateway, Catalog, Ordering, Payment, Notification, Delivery, Identity
 - **Angular 22 SPA** — standalone components, Material 3 design system, SCSS, ESLint
-- **Keycloak** — accounts, sign-in, registration and roles
+- **Keycloak** — accounts, sign-in, registration and roles. The Identity service will replace it
+  ([ADR-008](docs/architecture/adr-008-own-identity-service.md)); so far it only sends [codes by email](#codes-by-email)
 - **Redis** — the signed-in sessions. Browsers hold only a session cookie; the gateway keeps the tokens
-- **SQL Server 2022** — Catalog, Ordering and Payment each have their own database and login
-  (`methi_catalog`, `methi_ordering`, `methi_payment`), and Keycloak has `methi_keycloak`
+- **SQL Server 2022** — each service that keeps data has its own database and login, such as
+  `methi_catalog` and `methi_identity`, and Keycloak has `methi_keycloak`
+- **Mailpit** — the local inbox that receives every email. Nothing is sent to real addresses
 - **RabbitMQ** — the only way services talk to each other, with an outbox, an inbox and dead letters
 - **Docker Compose V2** — single-command local environment with health checks on every service
 - **Observability** — structured logs, traces and metrics in every service, with optional Prometheus, Grafana, Jaeger and Loki
@@ -212,6 +214,17 @@ docker compose --project-directory infra/docker run --rm methi-ordering --replay
 
 ---
 
+## Codes by Email
+
+The Identity service and Notification can already email a 6-digit code to someone who signs up or logs in. The
+dialogs of the app do not use this yet: entering a code follows in the next stages of
+[spec 012](specs/012-email-code-accounts/plan.md). Try it with [the quickstart](specs/013-codes-by-email/quickstart.md)
+or the Postman collection, and read the emails at `http://localhost:8025`.
+
+An address gets at most one email a minute and five an hour. To try more, use another address.
+
+---
+
 ## Checks
 
 ```powershell
@@ -221,9 +234,9 @@ npm run format:check                                                # Formatting
 ```
 
 The integration tests start containers of their own (SQL Server, RabbitMQ, Keycloak and Redis) and
-remove them afterwards. The end-to-end tests are described in [CONTRIBUTING.md](CONTRIBUTING.md#code-quality-gates).
+remove them afterwards. Those for Notification also start Mailpit. The end-to-end tests are described in [CONTRIBUTING.md](CONTRIBUTING.md#code-quality-gates).
 
-CI runs these on every pull request, along with the builds, linting and all six Docker images. It fails
+CI runs these on every pull request, along with the builds, linting and all seven Docker images. It fails
 if line coverage is below 70% for the backend or the frontend. The full list is in
 [CONTRIBUTING.md](CONTRIBUTING.md#code-quality-gates).
 
@@ -241,10 +254,13 @@ if line coverage is below 70% for the backend or the frontend. The full list is 
 | Payment Service      | 5004      | `http://localhost:5004`  |
 | Notification Service | 5005      | `http://localhost:5005`  |
 | Delivery Service     | 5006      | `http://localhost:5006`  |
+| Identity Service     | 5007      | `http://localhost:5007`  |
 | Angular dev server   | 4200      | `https://localhost:4200` |
 | SQL Server           | 1433      | —                        |
 | RabbitMQ AMQP        | 5672      | —                        |
 | RabbitMQ Management  | 15672     | `http://localhost:15672` |
+| Mailpit, test inbox  | 8025      | `http://localhost:8025`  |
+| Mailpit SMTP         | 1025      | —                        |
 | Prometheus \*        | 9090      | `http://localhost:9090`  |
 | Grafana \*           | 3000      | `http://localhost:3000`  |
 | Jaeger UI \*         | 16686     | `http://localhost:16686` |
@@ -266,7 +282,7 @@ and second hyphen is the trace id: search for `{service_name=~"Methi.+"} | trace
 
 ```text
 methi/
-├── backend/                  # .NET solution — 6 services + 2 shared libs + 13 test projects
+├── backend/                  # .NET solution — 7 services + 2 shared libs + 16 test projects
 │   ├── src/
 │   │   ├── Methi.Gateway/
 │   │   ├── Methi.Services.Catalog/
@@ -274,6 +290,7 @@ methi/
 │   │   ├── Methi.Services.Payment/
 │   │   ├── Methi.Services.Notification/
 │   │   ├── Methi.Services.Delivery/
+│   │   ├── Methi.Services.Identity/
 │   │   ├── Methi.Messaging/   # Messages, outbox, inbox and dead letters
 │   │   └── Methi.Shared/      # Shared service setup: logging, tracing, metrics, health, API docs
 │   └── tests/                 # XUnit unit tests, and integration tests that use containers

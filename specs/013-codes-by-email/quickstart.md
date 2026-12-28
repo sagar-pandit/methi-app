@@ -47,3 +47,10 @@ Expected: nothing. Search for a code from the inbox as well.
 ## 5 Nothing else changed
 
 Sign in at `https://localhost:5001` as before.
+
+## Results on 2026-12-28
+
+- All five steps gave the expected result. All 652 backend tests and the 7 browser tests for signing in pass
+- SC-001: 30 of 30 emails arrived within 5 seconds, half of them within 0.27 seconds, the slowest after 0.44
+- Answers for addresses with and without an account took about as long: medians of 24 and 28 ms, 8 requests each
+- In your own scripts on Windows, use `127.0.0.1`. `localhost` can add 2 seconds to each request, because IPv6 is tried first
