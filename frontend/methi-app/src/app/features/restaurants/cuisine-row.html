@@ -1,28 +1,34 @@
-<div class="title">
-  <h2>What are you craving?</h2>
-  <!-- For the mouse. The keyboard moves the row by itself, from one cuisine to the next. -->
-  <span class="arrows" aria-hidden="true">
-    <button mat-icon-button type="button" tabindex="-1" (click)="scroll(-1)">
-      <app-icon name="back" />
-    </button>
-    <button mat-icon-button type="button" tabindex="-1" (click)="scroll(1)">
-      <app-icon name="forward" />
-    </button>
-  </span>
-</div>
+<h2>Inspiration for your first order</h2>
 
-<ul #row aria-label="Cuisines">
-  @for (cuisine of cuisines(); track cuisine) {
-    @let isChosen = isSame(cuisine, chosen());
-    <li>
-      <button
-        type="button"
-        [attr.aria-pressed]="isChosen"
-        (click)="choose.emit(isChosen ? '' : cuisine)"
-      >
-        <img [src]="photoOf(cuisine)" width="96" height="96" alt="" />
-        {{ cuisine }}
+<div class="row">
+  <ul #row aria-label="Cuisines" (scroll)="findEnds()">
+    @for (cuisine of cuisines(); track cuisine) {
+      @let isChosen = isSame(cuisine, chosen());
+      <li>
+        <button
+          class="cuisine"
+          type="button"
+          [attr.aria-pressed]="isChosen"
+          (click)="choose.emit(isChosen ? '' : cuisine)"
+        >
+          <img [src]="photoOf(cuisine)" width="150" height="150" alt="" />
+          {{ cuisine }}
+        </button>
+      </li>
+    }
+  </ul>
+
+  <!-- For the mouse. The keyboard moves the row by itself, from one cuisine to the next. -->
+  <div aria-hidden="true">
+    @if (hasMoreBefore()) {
+      <button mat-icon-button class="arrow before" type="button" tabindex="-1" (click)="scroll(-1)">
+        <app-icon name="back" />
       </button>
-    </li>
-  }
-</ul>
+    }
+    @if (hasMoreAfter()) {
+      <button mat-icon-button class="arrow after" type="button" tabindex="-1" (click)="scroll(1)">
+        <app-icon name="forward" />
+      </button>
+    }
+  </div>
+</div>

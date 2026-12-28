@@ -4,14 +4,14 @@
   gap: 0.125rem 0.75rem;
   height: 100%;
   padding: 0.75rem;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 1rem;
-  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid transparent;
+  border-radius: 1.25rem;
   color: var(--mat-sys-on-surface);
   text-decoration: none;
 
   &:hover {
-    border-color: var(--mat-sys-primary);
+    border-color: var(--mat-sys-outline-variant);
+    box-shadow: 0 4px 12px rgb(28 28 28 / 10%);
   }
 
   &:focus-visible {
@@ -27,7 +27,7 @@ img {
   height: auto;
   aspect-ratio: 4 / 3;
   margin-bottom: 0.5rem;
-  border-radius: 0.75rem;
+  border-radius: 1rem;
   background: var(--mat-sys-surface-container-high);
   object-fit: cover;
 }

@@ -1,17 +1,18 @@
 .box {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 5px;
   height: 100%;
-  padding: 0 0.75rem;
+  padding: 0 6px 0 8px;
   color: var(--mat-sys-on-surface-variant);
 }
 
 .pin {
-  color: var(--mat-sys-primary);
+  color: var(--methi-red-light);
 }
 
 .arrow {
+  color: #4f4f4f;
   pointer-events: none;
   transition: rotate 150ms;
 
@@ -28,7 +29,7 @@ input {
   border: 0;
   outline: 0; // the box around it shows the focus
   background: none;
-  color: var(--mat-sys-on-surface);
+  color: var(--mat-sys-on-surface-variant);
   font: inherit;
   text-overflow: ellipsis;
 

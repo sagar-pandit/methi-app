@@ -24,7 +24,9 @@
       [active]="address.mode() === option.mode"
     >
       <span class="mode"
-        ><span class="circle"><app-icon [name]="option.mode" /></span>{{ option.name }}</span
+        ><span class="circle"
+          ><img [src]="'/modes/' + option.mode + '.svg'" width="30" height="30" alt="" /></span
+        >{{ option.name }}</span
       >
     </a>
   }
@@ -32,12 +34,6 @@
 
 <mat-tab-nav-panel #panel>
   @if (!comingSoon() && cuisines().length) {
-    <app-cuisine-row
-      [cuisines]="cuisines()"
-      [chosen]="address.cuisine()"
-      (choose)="chooseCuisine($event)"
-    />
-
     <div class="filters" role="group" aria-label="Filters">
       <button
         mat-stroked-button
@@ -72,6 +68,12 @@
         }
       </mat-menu>
     </div>
+
+    <app-cuisine-row
+      [cuisines]="cuisines()"
+      [chosen]="address.cuisine()"
+      (choose)="chooseCuisine($event)"
+    />
   }
 
   <h2 #heading tabindex="-1">{{ title() }}</h2>

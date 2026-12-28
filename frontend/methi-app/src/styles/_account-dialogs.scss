@@ -1,7 +1,5 @@
 // The parts of the sign-in and sign-up dialogs that Material draws outside the components.
 @use '@angular/material' as mat;
-@use '@fontsource/metropolis/latin-400.css';
-@use '@fontsource/metropolis/latin-500.css';
 
 .account-panel {
   @include mat.dialog-overrides(

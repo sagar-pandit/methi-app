@@ -26,7 +26,7 @@ public static class LocalStack
     /// <summary>Goes from the header, through the sign-in dialog, to Keycloak's sign-in page.</summary>
     public static async Task OpenSignInPageAsync(IPage page)
     {
-        await page.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Log in", Exact = true }).ClickAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Continue with Email" }).ClickAsync();
     }
 
