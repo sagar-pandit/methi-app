@@ -18,7 +18,7 @@ public static class LocalStack
 
     public static async Task SignInFromTheHeaderAsync(IPage page, string email)
     {
-        await page.GetByRole(AriaRole.Button, new() { Name = "Log in", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true }).ClickAsync();
         await FillSignInAsync(page, email, SamplePassword);
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Sign out" })).ToBeVisibleAsync();
     }

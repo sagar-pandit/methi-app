@@ -63,7 +63,7 @@ public partial class AccessibilityTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(false, "Log in")]
+    [InlineData(false, "Sign in")]
     [InlineData(true, "Sign out")]
     public async Task The_header_has_no_violations_signed_in_and_out(bool signedIn, string button)
     {

@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideIcons } from '../../shared/icons';
 import { CityBox } from './city-box';
 
 const mumbai = { id: 'c1', name: 'Mumbai' };
@@ -11,7 +10,6 @@ describe('CityBox', () => {
   let chosen: string[];
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideIcons()] });
     fixture = TestBed.createComponent(CityBox);
     fixture.componentRef.setInput('cities', [mumbai, pune]);
     chosen = [];

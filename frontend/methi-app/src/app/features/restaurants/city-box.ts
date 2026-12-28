@@ -1,13 +1,13 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatIconModule } from '@angular/material/icon';
+import { Icon } from '../../shared/icon';
 import { contains } from './restaurant-filter';
 import { City } from './restaurant.models';
 
 /** Shows the chosen city, and lets the visitor type to find another. */
 @Component({
   selector: 'app-city-box',
-  imports: [MatAutocompleteModule, MatIconModule],
+  imports: [MatAutocompleteModule, Icon],
   templateUrl: './city-box.html',
   styleUrl: './city-box.scss',
 })

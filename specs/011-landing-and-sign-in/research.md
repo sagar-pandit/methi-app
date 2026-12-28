@@ -111,8 +111,7 @@
 
 ## R11 Wording
 
-- **Decision**: "Log in" and "Sign up" replace "Sign in" and "Create account" in the header, with the switch on or
-  off. Keycloak's pages keep their words.
+- **Decision**: In the header, "Sign up" replaces "Create account" and "Sign in" stays, with the switch on or off. Keycloak's pages keep their words.
 - **Row heading**: "What are you craving?", because the heading on Zomato's page is Zomato's text (FR-009).
 
 ## R12 Tests
@@ -162,8 +161,9 @@
 
 ## R16 Icons
 
-- **Decision**: `mat-icon` with the few Material Symbols needed, registered as inline SVG. Their Apache 2.0 licence and source go
+- **Decision**: A small `app-icon` component that draws the few Material Icons needed as inline SVG. Their Apache 2.0 licence and source go
   into the credits file beside the photographs.
+- **Alternatives considered**: `mat-icon` takes inline SVG only when Angular's sanitizing is switched off for it.
 - **Rationale**: No icon font to download, no request that the content security policy would have to allow, and colours
   follow the theme. Zomato's icons are not used (FR-009).
 

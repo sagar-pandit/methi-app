@@ -1,7 +1,7 @@
 <form role="search" (submit)="$event.preventDefault()">
   <app-city-box [cities]="cities.all()" [city]="cities.chosen()" (chosen)="cities.choose($event)" />
   <div class="query">
-    <mat-icon svgIcon="search" />
+    <app-icon name="search" />
     <input
       #box
       type="search"

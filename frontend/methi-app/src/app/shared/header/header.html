@@ -16,14 +16,9 @@
     }
 
     <nav aria-label="Main">
-      <a
-        mat-button
-        routerLink="/"
-        routerLinkActive="current"
-        [routerLinkActiveOptions]="homeOnly"
-        ariaCurrentWhenActive="page"
-        >Restaurants</a
-      >
+      @if (!isLandingPage()) {
+        <a mat-button routerLink="/">Restaurants</a>
+      }
 
       @if (sessions.session(); as session) {
         @if (session.isUnavailable) {
@@ -49,7 +44,7 @@
           >
           <button mat-button type="button" (click)="sessions.signOut()">Sign out</button>
         } @else {
-          <button mat-button type="button" (click)="sessions.signIn()">Log in</button>
+          <button mat-button type="button" (click)="sessions.signIn()">Sign in</button>
           <button mat-button type="button" (click)="sessions.register()">Sign up</button>
         }
       }

@@ -4,7 +4,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { provideIcons } from '../../shared/icons';
 import { RestaurantPage } from './restaurant.models';
 import { RestaurantsPage } from './restaurants.page';
 
@@ -32,7 +31,6 @@ describe('RestaurantsPage', () => {
         provideRouter([{ path: '', component: RestaurantsPage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideIcons(),
       ],
     });
     http = TestBed.inject(HttpTestingController);

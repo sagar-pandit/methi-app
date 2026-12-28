@@ -1,5 +1,5 @@
 import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+import { Icon } from '../../shared/icon';
 import { Cities } from './cities';
 import { CityBox } from './city-box';
 import { LandingAddress, tidy } from './landing-address';
@@ -7,7 +7,7 @@ import { LandingAddress, tidy } from './landing-address';
 /** One box in the header: the city, and what to look for in it. */
 @Component({
   selector: 'app-landing-tools',
-  imports: [CityBox, MatIconModule],
+  imports: [CityBox, Icon],
   templateUrl: './landing-tools.html',
   styleUrl: './landing-tools.scss',
 })

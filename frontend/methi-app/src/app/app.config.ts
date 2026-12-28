@@ -6,7 +6,6 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 import { routes } from './app.routes';
-import { provideIcons } from './shared/icons';
 import { unauthorizedInterceptor } from './core/auth/unauthorized.interceptor';
 
 // Indian number and price formats, such as ₹1,250.00.
@@ -19,6 +18,5 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'en-IN' },
     provideHttpClient(withInterceptors([unauthorizedInterceptor])),
     provideAnimationsAsync(),
-    provideIcons(),
   ],
 };

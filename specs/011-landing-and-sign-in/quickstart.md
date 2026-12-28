@@ -17,7 +17,7 @@ answers are in [data-model.md](./data-model.md) and [contracts/sign-in.openapi.y
 | 6 | Search for `zzz` | "No restaurants match", and one button clears it |
 | 7 | Open `/restaurants?page=2` | The list, without an error |
 | 8 | Repeat 1 to 3 at 360 pixels wide, in light and dark mode | Nothing cut off, no sideways scrolling |
-| 9 | Choose "Log in" | Keycloak's page, as before this feature; basket and checkout work |
+| 9 | Choose "Sign in" | Keycloak's page, as before this feature; basket and checkout work |
 | 10 | Type `zzz` in the city part, then press Tab | "No city matches", then the chosen city's name again; the list is unchanged |
 | 11 | Turn on "Open now", choose Nightlife, then Back | "Coming soon" without restaurants, then the same filtered list |
 | 12 | Choose Dining Out, then type a search | Delivery again, with the result |
@@ -30,7 +30,7 @@ Start them with `npm run start:dialogs` in `frontend/methi-app`. The page's addr
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | "Log in" on a restaurant's page, with `customer@methi.local` and any password | Same page, "Asha Rao" in the header |
+| 1 | "Sign in" on a restaurant's page, with `customer@methi.local` and any password | Same page, "Asha Rao" in the header |
 | 2 | Log in with `wrong@methi.local` | Message; the email address is kept |
 | 3 | Log in with `locked@methi.local`, then `down@methi.local` | Try later; unavailable |
 | 4 | Type a password, close, open again | The password is gone |

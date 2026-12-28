@@ -2,13 +2,7 @@ import { Component, computed, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import {
-  IsActiveMatchOptions,
-  NavigationEnd,
-  Router,
-  RouterLink,
-  RouterLinkActive,
-} from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Role } from '../../core/auth/session.models';
 import { SessionService } from '../../core/auth/session.service';
@@ -21,14 +15,6 @@ const areas: { path: string; name: string; role: Role }[] = [
   { path: '/delivery', name: 'Delivery', role: 'driver' },
   { path: '/admin', name: 'Admin', role: 'admin' },
 ];
-
-// Every address starts with "/", so the link to the restaurants needs the whole path to match.
-const homeOnly: IsActiveMatchOptions = {
-  paths: 'exact',
-  queryParams: 'ignored',
-  matrixParams: 'ignored',
-  fragment: 'ignored',
-};
 
 /** The top of every page: where to go, and whether you are signed in. */
 @Component({
@@ -47,10 +33,9 @@ export class Header implements OnInit {
     ),
     { initialValue: this.router.url },
   );
-  /** Only the landing page has a use for the city and the search. */
+  /** Shows the restaurants itself, so it has the city and the search instead of a link to them. */
   protected readonly isLandingPage = computed(() => /^\/?([?#]|$)/.test(this.url()));
   protected readonly areas = areas;
-  protected readonly homeOnly = homeOnly;
 
   ngOnInit(): void {
     // The page does not wait for this.

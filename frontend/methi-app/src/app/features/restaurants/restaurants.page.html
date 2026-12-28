@@ -24,7 +24,7 @@
       [active]="address.mode() === option.mode"
     >
       <span class="mode"
-        ><span class="circle"><mat-icon [svgIcon]="option.mode" /></span>{{ option.name }}</span
+        ><span class="circle"><app-icon [name]="option.mode" /></span>{{ option.name }}</span
       >
     </a>
   }
@@ -56,7 +56,7 @@
         [matMenuTriggerFor]="menu"
       >
         {{ address.cuisine() ? 'Cuisine: ' + address.cuisine() : 'Cuisines' }}
-        <mat-icon iconPositionEnd svgIcon="more" />
+        <app-icon matButtonIcon iconPositionEnd name="more" />
       </button>
       <mat-menu #menu>
         @for (cuisine of ['', ...cuisines()]; track cuisine) {

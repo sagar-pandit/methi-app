@@ -1,12 +1,12 @@
 import { httpResource } from '@angular/common/http';
 import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
 import { RequestStatus } from '../../shared/request-status/request-status';
 import { retryOnce } from '../../shared/request-status/retry-once';
+import { Icon } from '../../shared/icon';
 import { ChosenCity } from './chosen-city';
 import { Cities } from './cities';
 import { cuisinesWithPhoto } from './cuisine-photos';
@@ -28,7 +28,7 @@ const modes: { mode: Mode; name: string }[] = [
   imports: [
     CuisineRow,
     MatButtonModule,
-    MatIconModule,
+    Icon,
     MatMenuModule,
     MatTabsModule,
     RequestStatus,
@@ -74,7 +74,7 @@ export class RestaurantsPage {
   protected readonly cuisines = computed(() =>
     this.needsCity()
       ? cuisinesWithPhoto
-      : [...new Set(this.all().map(({ cuisine }) => cuisine))].sort(),
+      : [...new Set(this.all().map(({ cuisine }) => cuisine))].sort((a, b) => a.localeCompare(b)),
   );
 
   private readonly retryCitiesIn = retryOnce(this.cities.list);

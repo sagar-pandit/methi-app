@@ -5,7 +5,6 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { provideIcons } from '../../shared/icons';
 import { CityBox } from './city-box';
 import { LandingTools } from './landing-tools';
 
@@ -21,7 +20,6 @@ describe('LandingTools', () => {
         provideRouter([{ path: '', component: Host }]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideIcons(),
       ],
     });
   });

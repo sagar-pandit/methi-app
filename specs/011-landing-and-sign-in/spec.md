@@ -51,7 +51,7 @@ A visitor opens Methi and sees a page about food instead of a plain list: a sear
 
 ### User Story 2 - Log in without leaving the page (Priority: P2)
 
-A visitor chooses "Log in" and a dialog opens over the page they are on. The page's address does not change.
+A visitor chooses "Sign in" and a dialog opens over the page they are on. The page's address does not change.
 
 **Why this priority**: Being sent to another address with another look feels like leaving Methi. Existing customers sign in far more often than new ones register.
 
@@ -59,7 +59,7 @@ A visitor chooses "Log in" and a dialog opens over the page they are on. The pag
 
 **Acceptance Scenarios**:
 
-1. **Given** a visitor on any page, **When** they choose "Log in", **Then** a dialog asks for their email address and password, and the page's address stays the same
+1. **Given** a visitor on any page, **When** they choose "Sign in", **Then** a dialog asks for their email address and password, and the page's address stays the same
 2. **Given** correct details, **When** they submit them, **Then** the dialog closes, they are on the same page and the header shows their name
 3. **Given** wrong details, **When** they submit them, **Then** the dialog stays open with a message that does not say whether the account exists, and the email address is kept
 4. **Given** the open dialog, **When** they close it, **Then** they are back on the page as they left it, and the entered details are gone
@@ -80,7 +80,7 @@ A new visitor chooses "Sign up", fills in a dialog and is signed in as a custome
 1. **Given** a visitor on any page, **When** they choose "Sign up", **Then** a dialog asks for their first name, last name, email address and password, shows the password rules, and the page's address stays the same
 2. **Given** acceptable details, **When** they submit them, **Then** the dialog closes and they are signed in on the same page
 3. **Given** a missing or invalid value, **When** they submit the form, **Then** each problem is shown beside its field and nothing is sent
-4. **Given** an email address that already has an account, **When** they submit it, **Then** they are told so and can go to "Log in" with the address filled in
+4. **Given** an email address that already has an account, **When** they submit it, **Then** they are told so and can go to "Sign in" with the address filled in
 
 ---
 
@@ -130,7 +130,7 @@ A visitor who does something that needs an account gets the same dialog, and aft
 **Landing page**
 
 - **FR-001**: Methi's home address MUST lead to the landing page, which replaces the current restaurants page. Existing links to the restaurants page MUST keep working
-- **FR-002**: On every page, the header MUST show the logo, and "Log in" and "Sign up" for visitors who are not signed in. On the landing page only, it MUST also show the city choice from spec 010 and the search box. The "Restaurants" link MUST stay for everyone, and signed-in users MUST keep the other links they have today
+- **FR-002**: On every page, the header MUST show the logo, and "Sign in" and "Sign up" for visitors who are not signed in. On the landing page only, it MUST also show the city choice from spec 010 and the search box. The "Restaurants" link MUST show for everyone on every page except the landing page, and signed-in users MUST keep the other links they have today
 - **FR-002a**: The city choice and the search MUST share one box, the city first. The city part MUST show the chosen city, or "Choose a city" without one, and offer the active cities, narrowed to those containing what is typed, ignoring letter case. On a narrow screen the two parts MUST be stacked
 - **FR-002b**: With a chosen city, the page MUST show a breadcrumb: Home, India and the city's restaurants, such as "Pune Restaurants". Home MUST lead to the landing page of the same city without a search or filters. India MUST be plain text, because it has no page
 - **FR-002c**: The page MUST show the modes Dining Out, Delivery and Nightlife, each with an icon and its name. Delivery MUST be chosen at first and hold everything the landing page offers. Dining Out and Nightlife MUST show only a "Coming soon" message and a way back to Delivery

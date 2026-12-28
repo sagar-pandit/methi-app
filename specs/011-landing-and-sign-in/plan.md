@@ -73,7 +73,7 @@ frontend/methi-app/
         ├── shared/account-dialog/      the dialog with its log in and sign up forms
         ├── shared/header/              wording; shows the landing tools on the landing page
         ├── shared/request-status/      loads again after logging in
-        ├── shared/icons.ts             the icons, as inline SVG
+        ├── shared/icon.ts              the icons, as inline SVG
         ├── features/restaurants/       landing page with breadcrumb and modes, landing tools with the city box,
         │                               cuisine row, card, filter function; services for the address and the cities
         └── features/checkout/          message when the session has ended

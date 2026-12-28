@@ -1,6 +1,4 @@
-import { inject, provideEnvironmentInitializer } from '@angular/core';
-import { MatIconRegistry } from '@angular/material/icon';
-import { DomSanitizer } from '@angular/platform-browser';
+import { Component, computed, input } from '@angular/core';
 
 // Google's Material Icons, drawn here so that no icon font has to be downloaded. See PHOTO-CREDITS.md.
 const paths = {
@@ -19,14 +17,29 @@ const paths = {
   nightlife: 'M21 5V3H3v2l8 9v5H6v2h12v-2h-5v-5l8-9zM7.43 7L5.66 5h12.69l-1.78 2H7.43z',
 };
 
-/** Makes the icons available to `<mat-icon svgIcon="…">`. */
-export function provideIcons() {
-  return provideEnvironmentInitializer(() => {
-    const registry = inject(MatIconRegistry);
-    const sanitizer = inject(DomSanitizer);
-    for (const [name, path] of Object.entries(paths)) {
-      const svg = `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`;
-      registry.addSvgIconLiteral(name, sanitizer.bypassSecurityTrustHtml(svg));
+/** A picture that only repeats what the text or label beside it says. */
+@Component({
+  selector: 'app-icon',
+  template: `<svg viewBox="0 0 24 24"><path [attr.d]="path()" /></svg>`,
+  styles: `
+    :host {
+      display: inline-block;
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: currentColor;
     }
-  });
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  `,
+  // Material's buttons place and size what has this class.
+  host: { class: 'mat-icon', 'aria-hidden': 'true' },
+})
+export class Icon {
+  readonly name = input.required<keyof typeof paths>();
+  protected readonly path = computed(() => paths[this.name()]);
 }

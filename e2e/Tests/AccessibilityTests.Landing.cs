@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Xunit;
 using static Microsoft.Playwright.Assertions;
@@ -112,6 +113,8 @@ public partial class AccessibilityTests
 
         // The name is selected, so typing replaces it.
         await page.TypeWithKeyboardAsync("app-city-box input", "pu");
+        // Enter takes the active option, which follows a moment after the last letter.
+        await Expect(CityBox(page)).ToHaveAttributeAsync("aria-activedescendant", new Regex(".+"));
         await page.Keyboard.PressAsync("Enter");
 
         await Expect(Announced(page, "2 restaurants in Pune")).ToBeVisibleAsync();

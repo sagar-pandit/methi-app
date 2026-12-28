@@ -27,7 +27,7 @@ CC0 allows any use without asking or naming the author. They are named here anyw
 
 ## Icons
 
-In `src/app/shared/icons.ts`: `place`, `search`, `arrow_drop_down`, `expand_more`, `chevron_left`, `chevron_right`,
+In `src/app/shared/icon.ts`: `place`, `search`, `arrow_drop_down`, `expand_more`, `chevron_left`, `chevron_right`,
 `restaurant`, `local_shipping` and `local_bar` from Google's
 [Material Icons](https://github.com/google/material-design-icons), under the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).

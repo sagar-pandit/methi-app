@@ -1,13 +1,13 @@
 import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { Icon } from '../../shared/icon';
 import { photoOf } from './cuisine-photos';
 import { isSame } from './restaurant-filter';
 
 /** Round pictures of cuisines. Choosing the chosen one again takes the choice back. */
 @Component({
   selector: 'app-cuisine-row',
-  imports: [MatButtonModule, MatIconModule],
+  imports: [MatButtonModule, Icon],
   templateUrl: './cuisine-row.html',
   styleUrl: './cuisine-row.scss',
 })
