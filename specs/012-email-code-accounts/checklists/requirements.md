@@ -32,4 +32,4 @@
 ## Notes
 
 - Keycloak is named because removing it is part of the feature's scope.
-- The code rules (FR-011, FR-012) are proposals that the user still has to confirm.
+- The code rules (FR-011, FR-012) were confirmed by the user on 2026-12-28.

@@ -18,6 +18,8 @@
 - Q: What if someone logs in with an email address that has no account? → A: They see the same screens. The email says that there is no account and points to Sign up
 - Q: How long does a customer stay logged in? → A: 30 days, also after closing the browser
 - Q: How do staff, drivers and admins log in? → A: With an email code too, but with today's shorter time limits
+- Q: Are the proposed code rules right (10 minutes, 5 wrong tries, a new code after 60 seconds, 5 codes per hour)? → A: Yes
+- Q: Should admins be able to block an account in this version? → A: No, later
 
 ## User Scenarios & Testing _(mandatory)_
 
