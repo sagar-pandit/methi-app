@@ -49,8 +49,11 @@ public class CaptureTests(ContainerStack stack)
     {
         await using var app = await PaymentApp.StartAsync(stack);
         var order = await HeldAsync(app, MockPaymentProvider.CaptureAnswersLate);
-        await app.PublishAsync(new CapturePayment(order));
-        await WaitForNoAnswerAsync(app, order);
+        await app.WithShortProviderTimeoutAsync(async () =>
+        {
+            await app.PublishAsync(new CapturePayment(order));
+            await WaitForNoAnswerAsync(app, order);
+        });
         Assert.DoesNotContain(nameof(PaymentCaptured), await app.PublishedAsync(order));
 
         app.Clock.Advance(AMinute);
@@ -64,13 +67,16 @@ public class CaptureTests(ContainerStack stack)
     {
         await using var app = await PaymentApp.StartAsync(stack);
         var order = await HeldAsync(app, MockPaymentProvider.CaptureNeverAnswers);
-        await app.PublishAsync(new CapturePayment(order));
-        await WaitForNoAnswerAsync(app, order);
+        await app.WithShortProviderTimeoutAsync(async () =>
+        {
+            await app.PublishAsync(new CapturePayment(order));
+            await WaitForNoAnswerAsync(app, order);
 
-        app.Clock.Advance(AMinute);
-        await ContainerStack.EventuallyAsync(
-            async () => (await app.FindAsync(order))!.NextAttemptAt > PaymentApp.Now.AddSeconds(90),
-            "it is asked again later");
+            app.Clock.Advance(AMinute);
+            await ContainerStack.EventuallyAsync(
+                async () => (await app.FindAsync(order))!.NextAttemptAt > PaymentApp.Now.AddSeconds(90),
+                "it is asked again later");
+        });
 
         Assert.Equal(PaymentStatus.Authorised, (await app.FindAsync(order))!.Status);
         Assert.Equal(ProviderStatus.Approved, await ProviderStatusAsync(app, order));

@@ -54,8 +54,11 @@ public class RefundTests(ContainerStack stack)
     {
         await using var app = await PaymentApp.StartAsync(stack);
         var order = await HeldAsync(app, token);
-        await app.PublishAsync(new CapturePayment(order));
-        await WaitForNextTryAsync(app, order);
+        await app.WithShortProviderTimeoutAsync(async () =>
+        {
+            await app.PublishAsync(new CapturePayment(order));
+            await WaitForNextTryAsync(app, order);
+        });
 
         await app.PublishAsync(new VoidPayment(order));
         await ContainerStack.EventuallyAsync(
@@ -73,8 +76,11 @@ public class RefundTests(ContainerStack stack)
     {
         await using var app = await PaymentApp.StartAsync(stack);
         var order = await TakenAsync(app, MockPaymentProvider.RefundAnswersLate);
-        await app.PublishAsync(new RefundPayment(order));
-        await WaitForAttemptAsync(app, order, 1);
+        await app.WithShortProviderTimeoutAsync(async () =>
+        {
+            await app.PublishAsync(new RefundPayment(order));
+            await WaitForAttemptAsync(app, order, 1);
+        });
         Assert.DoesNotContain(nameof(PaymentRefunded), await app.PublishedAsync(order));
 
         // Asked once more, for example after a restart: that starts nothing by itself.
@@ -95,13 +101,18 @@ public class RefundTests(ContainerStack stack)
     {
         await using var app = await PaymentApp.StartAsync(stack);
         var order = await TakenAsync(app, token);
-        await app.PublishAsync(new RefundPayment(order));
-
-        for (var attempt = 1; attempt <= Payments.Payment.MaxVoidAttempts; attempt++)
-        {
-            await WaitForAttemptAsync(app, order, attempt);
-            app.Clock.Advance(AMinute);
-        }
+        // Every call here is to fail, so one that is only slow does no harm and the limit can be shorter still.
+        await app.WithShortProviderTimeoutAsync(
+            async () =>
+            {
+                await app.PublishAsync(new RefundPayment(order));
+                for (var attempt = 1; attempt <= Payments.Payment.MaxVoidAttempts; attempt++)
+                {
+                    await WaitForAttemptAsync(app, order, attempt);
+                    app.Clock.Advance(AMinute);
+                }
+            },
+            milliseconds: 500);
 
         var payment = (await app.FindAsync(order))!;
         Assert.Equal((PaymentStatus.Captured, true, null), (payment.Status, payment.NeedsAttention, payment.NextAttemptAt));

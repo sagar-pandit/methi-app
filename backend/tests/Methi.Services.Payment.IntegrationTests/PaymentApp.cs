@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Methi.Services.Payment.IntegrationTests;
@@ -36,7 +37,6 @@ public sealed class PaymentApp : IAsyncDisposable
         var connectionString = stack.NewDatabase();
         settings["ConnectionStrings:Default"] = connectionString;
         settings["Payment:Poll"] = "00:00:00.100";
-        settings["Payment:ProviderTimeout"] = "00:00:00.500";
         await MigrateAsync(connectionString);
 
         PaymentApp? app = null;
@@ -62,6 +62,25 @@ public sealed class PaymentApp : IAsyncDisposable
     public async Task PublishAsync<TMessage>(TMessage message)
         where TMessage : IMessage =>
         await Broker.PublishAsync(Services.GetRequiredService<RabbitConnection>(), message);
+
+    /// <summary>
+    /// Runs a step in which the provider is to answer too late, with a short limit on each call. Other calls
+    /// keep the default limit: a slow one that hit the limit would be tried again only when the clock moves.
+    /// </summary>
+    public async Task WithShortProviderTimeoutAsync(Func<Task> step, int milliseconds = 2000)
+    {
+        var options = Services.GetRequiredService<IOptions<PaymentOptions>>().Value;
+        var usual = options.ProviderTimeout;
+        options.ProviderTimeout = TimeSpan.FromMilliseconds(milliseconds);
+        try
+        {
+            await step();
+        }
+        finally
+        {
+            options.ProviderTimeout = usual;
+        }
+    }
 
     public async Task<T> QueryAsync<T>(Func<PaymentDbContext, Task<T>> query)
     {
